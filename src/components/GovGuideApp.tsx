@@ -794,7 +794,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
     }
   })();
   return (
-    <div className="min-h-screen flex flex-col pb-24 sm:pb-12">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col pb-28 sm:pb-12">
       <HotlineBanner
         language={language}
         officeTips={initialData.office_tips}
@@ -2017,7 +2017,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       )}
 
             {/* Mobile Bottom Navigation (5 Tabs - Properly Aligned) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-slate-200/90 bg-white/95 px-1 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] sm:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid w-full grid-cols-5 border-t border-slate-200/90 bg-white/95 px-1 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] sm:hidden">
         <button
           type="button"
           onClick={() => setActiveView("services")}

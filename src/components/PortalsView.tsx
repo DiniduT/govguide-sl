@@ -1,6 +1,13 @@
 "use client";
 
-import { ExternalLink, Globe, PhoneCall, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import {
+  ExternalLink,
+  Globe,
+  Info,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import type { Language, VerifiedSource } from "@/lib/types";
 import { UI_STRINGS } from "@/lib/i18n";
 
@@ -16,63 +23,112 @@ export function PortalsView({
   disclaimer,
 }: PortalsViewProps) {
   const t = UI_STRINGS[language];
+  const [query, setQuery] = useState("");
+
+  const filtered = sources.filter((src) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      src.name.en.toLowerCase().includes(q) ||
+      src.name.si.toLowerCase().includes(q) ||
+      src.name.ta.toLowerCase().includes(q) ||
+      src.url.toLowerCase().includes(q) ||
+      src.scope.en.toLowerCase().includes(q) ||
+      src.scope.si.toLowerCase().includes(q) ||
+      src.scope.ta.toLowerCase().includes(q)
+    );
+  });
 
   return (
-    <div className="space-y-4">
-      <div className="animate-fade-up relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 backdrop-blur-md p-5 shadow-sm">
-        <div className="sl-ribbon-animated absolute left-0 right-0 top-0 h-1" />
-        <div className="flex items-start gap-3.5">
-          <div className="rounded-2xl bg-gradient-to-br from-teal-50 to-emerald-100/70 p-3 text-teal-700">
-            <ShieldCheck className="h-6 w-6" />
+    <div className="w-full max-w-full space-y-4 pb-6 animate-fade-up overflow-x-hidden">
+      {/* Header Banner */}
+      <div className="rounded-3xl bg-gradient-to-br from-[#00534E] via-teal-800 to-[#8D153A] p-4 text-white shadow-lg sm:p-6">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#FFBE29] sm:h-11 sm:w-11">
+            <Globe className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-extrabold leading-snug sm:text-xl">
               {t.portalsTitle}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
+            <p className="mt-1 text-xs leading-relaxed text-teal-100">
               {t.portalsSubtitle}
             </p>
           </div>
         </div>
-        <p className="mt-3.5 rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5 text-xs leading-relaxed text-slate-600">
-          {disclaimer}
-        </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        {sources.map((src, idx) => (
-          <a
-            key={src.id}
-            href={src.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ animationDelay: `${idx * 45}ms` }}
-            className="animate-fade-up group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800">
-                  <Globe className="h-3.5 w-3.5" />
-                  {src.url.replace("https://", "")}
-                </span>
-                <ExternalLink className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal-700" />
-              </div>
-              <h3 className="mt-3 text-sm font-bold text-slate-900 group-hover:text-teal-900">
-                {src.name[language]}
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                {src.scope[language]}
-              </p>
-            </div>
+      {/* Search Bar */}
+      <div className="relative w-full">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={
+            language === "si"
+              ? "නිල .gov.lk වෙබ් අඩවියක් සොයන්න..."
+              : language === "ta"
+                ? "அதிகாரப்பூர்வ .gov.lk தளத்தைத் தேடுங்கள்..."
+                : "Search official .gov.lk portals..."
+          }
+          className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 shadow-2xs focus:border-[#00534E] focus:outline-none"
+        />
+      </div>
 
-            {src.hotline && (
-              <div className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">
-                <PhoneCall className="h-3 w-3" />
-                <span>Hotline: {src.hotline}</span>
+      {/* Portal Cards Grid */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        {filtered.map((src) => {
+          const cleanHost = (() => {
+            try {
+              return new URL(src.url).hostname.replace(/^www\./, "");
+            } catch {
+              return src.url.replace(/^https?:\/\//, "").split("/")[0];
+            }
+          })();
+
+          return (
+            <div
+              key={src.id}
+              className="flex min-w-0 flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:border-teal-300 hover:shadow-md"
+            >
+              <div className="min-w-0 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#00534E]">
+                    <ShieldCheck className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{cleanHost}</span>
+                  </span>
+                </div>
+
+                <h3 className="text-sm font-extrabold leading-snug text-slate-900 break-words sm:text-base">
+                  {src.name[language] || src.name.en}
+                </h3>
+
+                <p className="text-xs leading-relaxed text-slate-600 break-words line-clamp-3">
+                  {src.scope[language] || src.scope.en}
+                </p>
               </div>
-            )}
-          </a>
-        ))}
+
+              <div className="mt-4 pt-2 border-t border-slate-100">
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#00534E] to-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 active:scale-95"
+                >
+                  <span className="truncate">{t.openPortalBtn}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Disclaimer Box */}
+      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-950">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <p className="min-w-0 flex-1 break-words">{disclaimer}</p>
       </div>
     </div>
   );
