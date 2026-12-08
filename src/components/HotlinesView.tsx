@@ -1,7 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PhoneCall, Search, ShieldAlert, Clock, Sparkles } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  PhoneCall,
+  Search,
+  ShieldAlert,
+  Sparkles,
+} from "lucide-react";
 import type { Language, ServiceRecord } from "@/lib/types";
 
 interface HotlinesViewProps {
@@ -231,7 +239,7 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
         </div>
       </div>
 
-      {/* Search + Category Filter Pills */}
+      {/* Search + Category Filter Pills with Handle Arrows */}
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-3.5 shadow-2xs">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -250,24 +258,53 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
           />
         </div>
 
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          {categories.map((cat) => {
-            const label = CATEGORY_LABELS[cat]?.[language] || cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCat(cat)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
-                  selectedCat === cat
-                    ? "bg-[#8D153A] text-white shadow-2xs"
-                    : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
+        <div className="relative flex items-center gap-1.5">
+          <button
+            type="button"
+            aria-label="Scroll hotline categories left"
+            onClick={() => {
+              const el = document.getElementById("hotline-cats-strip");
+              el?.scrollBy({ left: -180, behavior: "smooth" });
+            }}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-[#8D153A] hover:bg-rose-50 hover:text-[#8D153A] active:scale-95"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <div
+            id="hotline-cats-strip"
+            className="flex flex-1 gap-1.5 overflow-x-auto no-scrollbar py-0.5 scroll-smooth"
+          >
+            {categories.map((cat) => {
+              const label = CATEGORY_LABELS[cat]?.[language] || cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCat(cat)}
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                    selectedCat === cat
+                      ? "bg-[#8D153A] text-white shadow-2xs"
+                      : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            aria-label="Scroll hotline categories right"
+            onClick={() => {
+              const el = document.getElementById("hotline-cats-strip");
+              el?.scrollBy({ left: 180, behavior: "smooth" });
+            }}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-[#8D153A] hover:bg-rose-50 hover:text-[#8D153A] active:scale-95"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 

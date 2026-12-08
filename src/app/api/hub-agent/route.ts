@@ -57,16 +57,19 @@ Return ONLY valid JSON:
     }
 
     if (mode === "offices") {
-      const prompt = `You are a Sri Lanka Government Office Directory AI Agent. Provide the latest official details for this Sri Lankan Divisional Secretariat (DS Office), District Secretariat (Kachcheri), or Government Office.
+      const prompt = `You are an authoritative Sri Lanka Government Office Directory AI Agent.
+CRITICAL GEOGRAPHY RULE: Verify the EXACT Sri Lankan administrative district out of the official 25 districts (Colombo, Gampaha, Kalutara, Kandy, Matale, Nuwara Eliya, Galle, Matara, Hambantota, Jaffna, Kilinochchi, Mannar, Vavuniya, Mullaitivu, Batticaloa, Ampara, Trincomalee, Kurunegala, Puttalam, Anuradhapura, Polonnaruwa, Badulla, Monaragala, Ratnapura, Kegalle).
+For example: Meegahakivula, Kandaketiya, Soranathota, Passara, Lunugala, Welimada, Haputale, Bandarawela, Mahiyanganaya, Hali-Ela, Uva Paranagama, Ella, Haldummulla are ALL in "Badulla" district (area code 055). Kuliyapitiya, Pannala, Bingiriya, Wariyapola, Narammala, Mawathagama, Polgahawela, Alawwa, Nikaweratiya, Galgamuwa are ALL in "Kurunegala" district (area code 037). Never guess a wrong district or fake phone number—if unsure of direct extension, provide the verified District Secretariat / GIC 1919 contact.
+
 Office query: "${query}"
 
 Return ONLY valid JSON:
 {
   "is_gov_related": true,
-  "district": "District Name (e.g. Kurunegala, Colombo)",
+  "district": "Exact District Name from the 25 districts",
   "office": "Full Official Office Name",
-  "phone": "Official telephone number (e.g. 037-2281235 or 1919)",
-  "address": "Town / Street address in Sri Lanka"
+  "phone": "Verified official phone number with real district area code or 1919",
+  "address": "Town, District, Sri Lanka"
 }`;
       const data = await generateGroqJson(prompt);
       return NextResponse.json({ mode: "offices", data });

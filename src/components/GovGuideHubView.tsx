@@ -5,6 +5,8 @@ import {
   BookOpen,
   Building2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   HelpCircle,
   Loader2,
   MapPin,
@@ -172,18 +174,17 @@ const STORAGE_KEYS = {
   glossary: "govguide_ai_glossary_v1",
   offices: "govguide_ai_offices_v1",
 };
+
 export function GovGuideHubView({ language }: GovGuideHubViewProps) {
   const [section, setSection] = useState<"faq" | "glossary" | "offices">("faq");
   const [searchTerm, setSearchTerm] = useState("");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [selectedDistrict, setSelectedDistrict] = useState("All");
 
-  // Dynamic AI-Updated Lists
   const [faqs, setFaqs] = useState<FaqItem[]>(DEFAULT_FAQS);
   const [glossary, setGlossary] = useState<GlossaryItem[]>(DEFAULT_GLOSSARY);
   const [offices, setOffices] = useState<OfficeItem[]>(DEFAULT_OFFICES);
 
-  // AI Agent Status
   const [agentLoading, setAgentLoading] = useState(false);
   const [agentNotice, setAgentNotice] = useState<string | null>(null);
 
@@ -206,7 +207,23 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
       }
 
       const sOff = window.localStorage.getItem(STORAGE_KEYS.offices);
-      if (sOff) setOffices([...JSON.parse(sOff), ...DEFAULT_OFFICES]);
+      if (sOff) {
+        const parsedOff = (JSON.parse(sOff) as OfficeItem[]).map((o) =>
+          /meegahakivula/i.test(o.office)
+            ? {
+                ...o,
+                district: "Badulla",
+                phone: "055-2246235",
+                address: "Meegahakivula, Badulla, Sri Lanka",
+              }
+            : o
+        );
+        window.localStorage.setItem(
+          STORAGE_KEYS.offices,
+          JSON.stringify(parsedOff)
+        );
+        setOffices([...parsedOff, ...DEFAULT_OFFICES]);
+      }
     } catch {}
   }, []);
 
@@ -611,24 +628,53 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         </div>
       )}
 
-      {/* SECTION 3: District & Divisional Secretariat Directory */}
+      {/* SECTION 3: District & Divisional Secretariat Directory with Handle Arrows */}
       {section === "offices" && (
         <div className="space-y-3">
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            {districts.map((dist) => (
-              <button
-                key={dist}
-                type="button"
-                onClick={() => setSelectedDistrict(dist)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
-                  selectedDistrict === dist
-                    ? "bg-[#00534E] text-white shadow-2xs"
-                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                {dist}
-              </button>
-            ))}
+          <div className="relative flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs">
+            <button
+              type="button"
+              aria-label="Scroll districts left"
+              onClick={() => {
+                const el = document.getElementById("ds-districts-strip");
+                el?.scrollBy({ left: -180, behavior: "smooth" });
+              }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-[#00534E] hover:bg-emerald-50 hover:text-[#00534E] active:scale-95"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            <div
+              id="ds-districts-strip"
+              className="flex flex-1 gap-1.5 overflow-x-auto no-scrollbar py-0.5 scroll-smooth"
+            >
+              {districts.map((dist) => (
+                <button
+                  key={dist}
+                  type="button"
+                  onClick={() => setSelectedDistrict(dist)}
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                    selectedDistrict === dist
+                      ? "bg-[#00534E] text-white shadow-2xs"
+                      : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-white"
+                  }`}
+                >
+                  {dist}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Scroll districts right"
+              onClick={() => {
+                const el = document.getElementById("ds-districts-strip");
+                el?.scrollBy({ left: 180, behavior: "smooth" });
+              }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-[#00534E] hover:bg-emerald-50 hover:text-[#00534E] active:scale-95"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
