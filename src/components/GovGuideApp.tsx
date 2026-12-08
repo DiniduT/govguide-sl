@@ -2016,60 +2016,66 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation (5 Tabs) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-slate-200/90 bg-white/95 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] sm:hidden">
+            {/* Mobile Bottom Navigation (5 Tabs - Properly Aligned) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-slate-200/90 bg-white/95 px-1 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] sm:hidden">
         <button
           type="button"
           onClick={() => setActiveView("services")}
-          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
             activeView === "services" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <BookOpenCheck className="h-5 w-5" />
-          <span className="truncate">{t.navServices}</span>
+          <BookOpenCheck className="h-5 w-5 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "සේවා" : language === "ta" ? "சேவைகள்" : "Services"}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveView("assistant")}
-          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
             activeView === "assistant" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <MessageSquareText className="h-5 w-5" />
-          <span className="truncate">{t.navAssistant}</span>
+          <MessageSquareText className="h-5 w-5 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "AI සහාය" : language === "ta" ? "AI உதவி" : "AI Guide"}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveView("portals")}
-          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
             activeView === "portals" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <Globe className="h-5 w-5" />
-          <span className="truncate">{t.navPortals}</span>
+          <Globe className="h-5 w-5 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "අඩවි" : language === "ta" ? "தளங்கள்" : "Portals"}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveView("tools")}
-          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
             activeView === "tools" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <Calculator className="h-5 w-5" />
-          <span className="truncate">
+          <Calculator className="h-5 w-5 shrink-0" />
+          <span className="w-full truncate text-center">
             {language === "si" ? "මෙවලම්" : language === "ta" ? "கருவிகள்" : "Tools"}
           </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveView("hotlines")}
-          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
             activeView === "hotlines" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <PhoneCall className="h-5 w-5" />
-          <span className="truncate">
-            {language === "si" ? "අංක" : "Hotlines"}
+          <PhoneCall className="h-5 w-5 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "අංක" : language === "ta" ? "எண்கள்" : "Hotlines"}
           </span>
         </button>
       </nav>
