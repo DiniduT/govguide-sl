@@ -116,7 +116,14 @@ export function PortalsView({
                   rel="noopener noreferrer"
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#00534E] to-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 active:scale-95"
                 >
-                  <span className="truncate">{t.openPortalBtn}</span>
+                  <span className="truncate">
+  {language === "si"
+    ? "නිල වෙබ් අඩවියට පිවිසෙන්න"
+    : language === "ta"
+      ? "அதிகாரப்பூர்வ தளத்தைத் திறக்கவும்"
+      : "Open Official Portal"}
+</span>
+
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                 </a>
               </div>
