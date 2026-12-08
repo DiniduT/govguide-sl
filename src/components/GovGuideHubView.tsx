@@ -6,10 +6,12 @@ import {
   Building2,
   ChevronDown,
   HelpCircle,
+  Loader2,
   MapPin,
   Megaphone,
   PhoneCall,
   Search,
+  Send,
   Sparkles,
 } from "lucide-react";
 import type { Language } from "@/lib/types";
@@ -231,6 +233,49 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [selectedDistrict, setSelectedDistrict] = useState("All");
 
+  const [aiAnswer, setAiAnswer] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+
+  async function handleAskAiShortAnswer(question: string) {
+    const q = question.trim();
+    if (!q || aiLoading) return;
+    setAiLoading(true);
+    setAiAnswer(null);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `Give a very short, direct 3-bullet answer for Sri Lanka regarding: ${q}`,
+          language,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          reply?: string;
+          answer?: string;
+          message?: string;
+        };
+        setAiAnswer(
+          data.reply ||
+            data.answer ||
+            data.message ||
+            "Please check the official .gov.lk portal or call 1919 for immediate assistance."
+        );
+      } else {
+        setAiAnswer(
+          language === "si"
+            ? "කරුණාකර AI සහාය ටැබ් එකට ගොස් විමසන්න නැතිනම් 1919 අමතන්න."
+            : "Unable to fetch instant answer right now. Please try the AI Guide tab or call 1919."
+        );
+      }
+    } catch {
+      setAiAnswer("Network error. Please check your connection and try again.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
   const districts = [
     "All",
     ...Array.from(new Set(DS_OFFICES_DIRECTORY.map((o) => o.district))),
@@ -319,7 +364,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         </p>
       </div>
 
-      {/* Sub-Tabs & Search */}
+      {/* Sub-Tabs & Search with Instant AI Short Answer */}
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-3.5 shadow-2xs">
         <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1">
           <button
@@ -380,22 +425,93 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
           </button>
         </div>
 
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={
-              language === "si"
-                ? "ප්‍රශ්නයක්, වචනයක් හෝ කාර්යාලයක් සොයන්න..."
-                : language === "ta"
-                  ? "கேள்வி, சொல் அல்லது அலுவலகத்தைத் தேடுங்கள்..."
-                  : "Search FAQs, government terms, or DS offices..."
-            }
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#8D153A] focus:bg-white focus:outline-none"
-          />
-        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleAskAiShortAnswer(searchTerm);
+          }}
+          className="flex items-center gap-2"
+        >
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                if (!e.target.value.trim()) setAiAnswer(null);
+              }}
+              placeholder={
+                language === "si"
+                  ? "ප්‍රශ්නයක් අසන්න හෝ සොයන්න (Enter ඔබන්න)..."
+                  : language === "ta"
+                    ? "கேள்வி கேளுங்கள் அல்லது தேடுங்கள்..."
+                    : "Ask a question or search FAQs, terms, DS offices..."
+              }
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#8D153A] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          {searchTerm.trim().length >= 3 && (
+            <button
+              type="submit"
+              disabled={aiLoading}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#8D153A] to-[#EB7400] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95 active:scale-95 disabled:opacity-60"
+            >
+              {aiLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {language === "si"
+                  ? "AI පිළිතුර"
+                  : language === "ta"
+                    ? "AI பதில்"
+                    : "AI Answer"}
+              </span>
+            </button>
+          )}
+        </form>
+
+        {/* Instant AI Short Answer Card */}
+        {(aiLoading || aiAnswer) && (
+          <div className="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50/90 via-amber-50/50 to-white p-4 space-y-2 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#8D153A]">
+                <Sparkles className="h-3.5 w-3.5 text-[#EB7400]" />
+                <span>
+                  {language === "si"
+                    ? "AI කෙටි පිළිතුර (GovGuide AI)"
+                    : language === "ta"
+                      ? "AI சுருக்கமான பதில்"
+                      : "Instant AI Short Answer"}
+                </span>
+              </span>
+              {aiAnswer && (
+                <button
+                  type="button"
+                  onClick={() => setAiAnswer(null)}
+                  className="text-[11px] font-bold text-slate-400 hover:text-slate-700"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {aiLoading ? (
+              <p className="text-xs font-medium text-slate-600 animate-pulse">
+                {language === "si"
+                  ? "නිල .gov.lk තොරතුරු ඇසුරෙන් කෙටි පිළිතුර සකසමින්..."
+                  : "Finding short official answer..."}
+              </p>
+            ) : (
+              <div className="whitespace-pre-line text-xs leading-relaxed text-slate-800 sm:text-sm">
+                {aiAnswer}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* SECTION 1: Citizen FAQs */}
@@ -484,7 +600,10 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
               const mapsUrl = new URL("https://google.com");
               mapsUrl.pathname = "/maps/search/";
               mapsUrl.searchParams.set("api", "1");
-              mapsUrl.searchParams.set("query", `${off.office} ${off.address} Sri Lanka`);
+              mapsUrl.searchParams.set(
+                "query",
+                `${off.office} ${off.address} Sri Lanka`
+              );
 
               return (
                 <div
