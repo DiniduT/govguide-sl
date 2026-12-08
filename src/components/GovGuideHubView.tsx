@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from "react";
 import {
-  Award,
   BookOpen,
   Building2,
-  CheckCircle2,
   ChevronDown,
   HelpCircle,
   Loader2,
@@ -15,7 +13,6 @@ import {
   RefreshCw,
   Search,
   Sparkles,
-  XCircle,
 } from "lucide-react";
 import type { Language } from "@/lib/types";
 
@@ -41,13 +38,6 @@ interface OfficeItem {
   phone: string;
   address: string;
   isAiAdded?: boolean;
-}
-
-interface QuizQuestion {
-  question: { en: string; si: string; ta: string };
-  options: { en: string[]; si: string[]; ta: string[] };
-  correctIndex: number;
-  explanation: { en: string; si: string; ta: string };
 }
 
 const DEFAULT_GLOSSARY: GlossaryItem[] = [
@@ -177,55 +167,13 @@ const DEFAULT_OFFICES: OfficeItem[] = [
   { district: "Badulla", office: "Badulla District Secretariat", phone: "055-2222235", address: "Badulla" },
 ];
 
-const DEFAULT_QUIZ: QuizQuestion[] = [
-  {
-    question: {
-      en: "What is the official 4-digit Government Information Centre (GIC) hotline in Sri Lanka?",
-      si: "ශ්‍රී ලංකාවේ රාජ්‍ය තොරතුරු කේන්ද්‍රයේ (GIC) නිල ඉලක්කම් 4 කෙටි දුරකථන අංකය කුමක්ද?",
-      ta: "இலங்கையின் அரச தகவல் நிலையத்தின் (GIC) அதிகாரப்பூர்வ 4 இலக்க எண் எது?",
-    },
-    options: {
-      en: ["1919", "1990", "1912", "1962"],
-      si: ["1919", "1990", "1912", "1962"],
-      ta: ["1919", "1990", "1912", "1962"],
-    },
-    correctIndex: 0,
-    explanation: {
-      en: "1919 is the official Government Information Centre hotline operating daily from 8:00 AM to 8:00 PM.",
-      si: "1919 යනු දිනපතා පෙ.ව. 8:00 සිට ප.ව. 8:00 දක්වා ක්‍රියාත්මක වන රාජ්‍ය තොරතුරු කේන්ද්‍රයේ නිල අංකයයි.",
-      ta: "1919 என்பது தினமும் காலை 8:00 முதல் இரவு 8:00 வரை இயங்கும் அரச தகவல் நிலைய எண்ணாகும்.",
-    },
-  },
-  {
-    question: {
-      en: "Within how many days must a vehicle buyer submit ownership transfer forms (MTA 6/8) to DMT to avoid a late penalty?",
-      si: "ප්‍රමාද දඩයකින් තොරව වාහනයක හිමිකම පැවරීමට (MTA 6/8) මිලදී ගෙන දින කීයක් ඇතුළත භාර දිය යුතුද?",
-      ta: "தாமதக் கட்டணத்தைத் தவிர்க்க வாகனம் வாங்கிய எத்தனை நாட்களுக்குள் உரிமை மாற்றப் படிவங்களைச் சமர்ப்பிக்க வேண்டும்?",
-    },
-    options: {
-      en: ["7 Days", "14 Days", "30 Days", "60 Days"],
-      si: ["දින 7ක්", "දින 14ක්", "දින 30ක්", "දින 60ක්"],
-      ta: ["7 நாட்கள்", "14 நாட்கள்", "30 நாட்கள்", "60 நாட்கள்"],
-    },
-    correctIndex: 1,
-    explanation: {
-      en: "Under Department of Motor Traffic (DMT) rules, vehicle transfers must be submitted within 14 days of sale.",
-      si: "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තු නීති අනුව විකුණා දින 14ක් ඇතුළත පැවරීම භාර දිය යුතුය.",
-      ta: "மோட்டார் போக்குவரத்துத் திணைக்கள விதிகளின்படி 14 நாட்களுக்குள் சமர்ப்பிக்க வேண்டும்.",
-    },
-  },
-];
 const STORAGE_KEYS = {
   faqs: "govguide_ai_faqs_v1",
   glossary: "govguide_ai_glossary_v1",
   offices: "govguide_ai_offices_v1",
-  quiz: "govguide_ai_quiz_v1",
 };
-
 export function GovGuideHubView({ language }: GovGuideHubViewProps) {
-  const [section, setSection] = useState<"faq" | "glossary" | "offices" | "quiz">(
-    "faq"
-  );
+  const [section, setSection] = useState<"faq" | "glossary" | "offices">("faq");
   const [searchTerm, setSearchTerm] = useState("");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [selectedDistrict, setSelectedDistrict] = useState("All");
@@ -234,12 +182,6 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
   const [faqs, setFaqs] = useState<FaqItem[]>(DEFAULT_FAQS);
   const [glossary, setGlossary] = useState<GlossaryItem[]>(DEFAULT_GLOSSARY);
   const [offices, setOffices] = useState<OfficeItem[]>(DEFAULT_OFFICES);
-  const [quizList, setQuizList] = useState<QuizQuestion[]>(DEFAULT_QUIZ);
-
-  // Quiz Answer Selection State
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>(
-    {}
-  );
 
   // AI Agent Status
   const [agentLoading, setAgentLoading] = useState(false);
@@ -255,9 +197,6 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
 
       const sOff = window.localStorage.getItem(STORAGE_KEYS.offices);
       if (sOff) setOffices([...JSON.parse(sOff), ...DEFAULT_OFFICES]);
-
-      const sQuiz = window.localStorage.getItem(STORAGE_KEYS.quiz);
-      if (sQuiz) setQuizList([...JSON.parse(sQuiz), ...DEFAULT_QUIZ]);
     } catch {}
   }, []);
 
@@ -349,33 +288,6 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
             ? "✓ නව රාජ්‍ය කාර්යාලය නාමාවලියට එක් කරන ලදී!"
             : "✓ Added latest DS/Government Office to directory!"
         );
-      } else if (section === "quiz") {
-        if (d?.is_gov_related === false || !Array.isArray(d?.questions) || d.questions.length === 0) {
-          setAgentNotice(
-            language === "si"
-              ? "⚠️ ශ්‍රී ලංකා රාජ්‍ය සේවා වලට අදාළ මාතෘකාවක් පමණක් ඇතුළත් කරන්න (උදා: Passport, NIC, Driving License)."
-              : "⚠️ Only topics related to Sri Lankan Government Services can be added to the Quiz."
-          );
-        } else {
-          const addedQs = d.questions as QuizQuestion[];
-          setQuizList((prev) => [...addedQs, ...prev]);
-          setSelectedAnswers({});
-          setSearchTerm("");
-          try {
-            const prevSaved = JSON.parse(
-              window.localStorage.getItem(STORAGE_KEYS.quiz) || "[]"
-            );
-            window.localStorage.setItem(
-              STORAGE_KEYS.quiz,
-              JSON.stringify([...addedQs, ...prevSaved])
-            );
-          } catch {}
-          setAgentNotice(
-            language === "si"
-              ? "✓ නව රාජ්‍ය සේවා ප්‍රශ්න Quiz එකට එක් කරන ලදී!"
-              : "✓ Added new Sri Lanka Gov Service Quiz questions!"
-          );
-        }
       }
     } catch {
       setAgentNotice("Network error while contacting AI Agent.");
@@ -444,10 +356,10 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
             </h2>
             <p className="text-xs text-rose-100">
               {language === "si"
-                ? "AI මගින් යාවත්කාලීන වන FAQs • වචන මාලාව • ප්‍රාදේශීය ලේකම් කාර්යාල • රාජ්‍ය සේවා Quiz"
+                ? "AI මගින් යාවත්කාලීන වන FAQs • වචන මාලාව • ප්‍රාදේශීය ලේකම් කාර්යාල"
                 : language === "ta"
-                  ? "AI மூலம் புதுப்பிக்கப்படும் கேள்விகள் • சொற்களஞ்சியம் • அலுவலகங்கள் • வினாடி வினா"
-                  : "AI-Updated FAQs • Gov Glossary • DS Offices • Gov Service Quiz"}
+                  ? "AI மூலம் புதுப்பிக்கப்படும் கேள்விகள் • சொற்களஞ்சியம் • அலுவலகங்கள்"
+                  : "AI-Updated FAQs • Simple Gov Glossary • District & Divisional Secretariats"}
             </p>
           </div>
         </div>
@@ -472,16 +384,16 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         </p>
       </div>
 
-      {/* Sub-Tabs & AI Agent Search Bar */}
+      {/* Sub-Tabs & AI Agent Search Bar (3 Tabs: FAQs, Glossary, DS Offices) */}
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-        <div className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-100 p-1">
+        <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => {
               setSection("faq");
               setAgentNotice(null);
             }}
-            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] sm:text-xs font-extrabold transition ${
+            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
               section === "faq"
                 ? "bg-[#8D153A] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -489,7 +401,11 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
           >
             <HelpCircle className="h-3.5 w-3.5 shrink-0" />
             <span>
-              {language === "si" ? "FAQs" : language === "ta" ? "கேள்விகள்" : "FAQs"}
+              {language === "si"
+                ? "නිතර අසන ප්‍රශ්න"
+                : language === "ta"
+                  ? "கேள்விகள்"
+                  : "FAQs"}
             </span>
           </button>
 
@@ -499,7 +415,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
               setSection("glossary");
               setAgentNotice(null);
             }}
-            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] sm:text-xs font-extrabold transition ${
+            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
               section === "glossary"
                 ? "bg-[#8D153A] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -508,9 +424,9 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span>
               {language === "si"
-                ? "වචන"
+                ? "වචන මාලාව"
                 : language === "ta"
-                  ? "சொற்கள்"
+                  ? "சொற்களஞ்சியம்"
                   : "Glossary"}
             </span>
           </button>
@@ -521,7 +437,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
               setSection("offices");
               setAgentNotice(null);
             }}
-            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] sm:text-xs font-extrabold transition ${
+            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
               section === "offices"
                 ? "bg-[#8D153A] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -530,28 +446,10 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
             <Building2 className="h-3.5 w-3.5 shrink-0" />
             <span>
               {language === "si"
-                ? "කාර්යාල"
+                ? "කාර්යාල (DS)"
                 : language === "ta"
-                  ? "அலுவலகம்"
+                  ? "அலுவலகங்கள்"
                   : "DS Offices"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSection("quiz");
-              setAgentNotice(null);
-            }}
-            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] sm:text-xs font-extrabold transition ${
-              section === "quiz"
-                ? "bg-[#8D153A] text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Award className="h-3.5 w-3.5 shrink-0" />
-            <span>
-              {language === "si" ? "Quiz" : language === "ta" ? "வினா" : "Gov Quiz"}
             </span>
           </button>
         </div>
@@ -578,13 +476,9 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
                     ? language === "si"
                       ? "රාජ්‍ය වචනයක් සොයන්න හෝ AI මගින් එක් කරන්න..."
                       : "Search or type a gov term & press Enter to add..."
-                    : section === "offices"
-                      ? language === "si"
-                        ? "ප්‍රාදේශීය ලේකම් කාර්යාලයක් සොයන්න හෝ එක් කරන්න..."
-                        : "Search or type a DS Office name & press Enter to add..."
-                      : language === "si"
-                        ? "රාජ්‍ය සේවා මාතෘකාවක් ගසා Quiz ප්‍රශ්න එක් කරන්න..."
-                        : "Enter a Sri Lanka Gov Service topic to add Quiz..."
+                    : language === "si"
+                      ? "ප්‍රාදේශීය ලේකම් කාර්යාලයක් සොයන්න හෝ එක් කරන්න..."
+                      : "Search or type a DS Office name & press Enter to add..."
               }
               className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#8D153A] focus:bg-white focus:outline-none"
             />
@@ -619,7 +513,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         )}
       </div>
 
-      {/* SECTION 1: Citizen FAQs (Clean Short Answers like Screenshot) */}
+      {/* SECTION 1: Citizen FAQs */}
       {section === "faq" && (
         <div className="space-y-2.5">
           {filteredFaqs.map((item, idx) => {
@@ -661,7 +555,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         </div>
       )}
 
-      {/* SECTION 2: Simple Gov Glossary (Official Terms Cards like Screenshot) */}
+      {/* SECTION 2: Simple Gov Glossary */}
       {section === "glossary" && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {filteredGlossary.map((g, idx) => (
@@ -770,72 +664,6 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
               );
             })}
           </div>
-        </div>
-      )}
-
-      {/* SECTION 4: Sri Lanka Government Services Quiz */}
-      {section === "quiz" && (
-        <div className="space-y-4">
-          {quizList.map((qItem, qIdx) => {
-            const chosen = selectedAnswers[qIdx];
-            const opts = qItem.options[language] || qItem.options.en;
-            return (
-              <div
-                key={qIdx}
-                className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs space-y-3"
-              >
-                <p className="text-xs font-extrabold text-slate-900 sm:text-sm">
-                  {qIdx + 1}. {qItem.question[language] || qItem.question.en}
-                </p>
-
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {opts.map((opt, oIdx) => {
-                    const isSelected = chosen === oIdx;
-                    const isCorrect = qItem.correctIndex === oIdx;
-                    let btnClass =
-                      "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100";
-                    if (chosen !== undefined) {
-                      if (isCorrect) {
-                        btnClass =
-                          "border-emerald-400 bg-emerald-50 text-emerald-950 font-bold";
-                      } else if (isSelected) {
-                        btnClass =
-                          "border-rose-400 bg-rose-50 text-rose-950 font-bold";
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={oIdx}
-                        type="button"
-                        onClick={() =>
-                          setSelectedAnswers((prev) => ({
-                            ...prev,
-                            [qIdx]: oIdx,
-                          }))
-                        }
-                        className={`flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-xs transition ${btnClass}`}
-                      >
-                        <span>{opt}</span>
-                        {chosen !== undefined && isCorrect && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                        )}
-                        {chosen !== undefined && isSelected && !isCorrect && (
-                          <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {chosen !== undefined && (
-                  <p className="rounded-xl bg-amber-50/80 border border-amber-200 px-3 py-2 text-[11px] text-amber-950">
-                    💡 {qItem.explanation[language] || qItem.explanation.en}
-                  </p>
-                )}
-              </div>
-            );
-          })}
         </div>
       )}
     </div>
