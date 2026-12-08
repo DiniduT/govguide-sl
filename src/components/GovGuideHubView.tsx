@@ -4,13 +4,16 @@ import { useEffect, useState } from "react";
 import {
   BookOpen,
   Building2,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   HelpCircle,
   Loader2,
   MapPin,
   Megaphone,
+  Newspaper,
   PhoneCall,
   RefreshCw,
   Search,
@@ -40,6 +43,16 @@ interface OfficeItem {
   phone: string;
   address: string;
   isAiAdded?: boolean;
+}
+
+interface GovNewsItem {
+  id: string;
+  title: { en: string; si: string; ta: string };
+  summary: { en: string; si: string; ta: string };
+  source: string;
+  url: string;
+  date: string;
+  category: string;
 }
 
 const DEFAULT_GLOSSARY: GlossaryItem[] = [
@@ -154,9 +167,95 @@ const DEFAULT_FAQS: FaqItem[] = [
       ta: "இலங்கையின் எந்தவொரு பிரதேச செயலகத்திற்கும் சென்று பிறப்பு இலக்கம் மற்றும் பிறந்த திகதியை வழங்கி ரூ. 100 கட்டணத்தில் உடனடியாகப் பிரதியைப் பெற்றுக்கொள்ளலாம்.",
     },
   },
+  {
+    q: {
+      en: "How do I renew my Sri Lankan Driving License and get the NTMI medical?",
+      si: "රියදුරු බලපත්‍රය (Driving License) අලුත් කරගන්නේ සහ NTMI වෛද්‍ය සහතිකය ගන්නේ කොහොමද?",
+      ta: "சாரதி அனுமதிப்பத்திரத்தைப் புதுப்பிப்பது மற்றும் NTMI மருத்துவ சான்றிதழ் பெறுவது எப்படி?",
+    },
+    a: {
+      en: "Book an appointment at the National Transport Medical Institute (NTMI) via echannelling or 225, obtain your medical fitness certificate, and visit DMT Werahera or a district DMT office with your old license and NIC.",
+      si: "පළමුව NTMI ආයතනයෙන් (225 හෝ eChannelling හරහා) වෛද්‍ය පරීක්ෂණ වේලාවක් වෙන් කරගෙන වෛද්‍ය සහතිකය ලබාගන්න. ඉන්පසු පරණ රියදුරු බලපත්‍රය සහ NIC සමඟ වේරහැර හෝ දිස්ත්‍රික් DMT කාර්යාලයට ගොස් අලුත් කරගත හැක.",
+      ta: "முதலில் NTMI நிறுவனத்தில் மருத்துவ சான்றிதழைப் பெற்று, பழைய சாரதி அனுமதிப்பத்திரம் மற்றும் NIC உடன் DMT அலுவலகத்திற்குச் செல்லவும்.",
+    },
+  },
+  {
+    q: {
+      en: "How can I apply for a Sri Lanka Police Clearance Certificate?",
+      si: "පොලිස් නිෂ්කාශන වාර්තාවක් (Police Clearance) ලබාගන්නේ කොහොමද?",
+      ta: "பொலிஸ் நற்சான்றிதழ் (Police Clearance) விண்ணப்பிப்பது எப்படி?",
+    },
+    a: {
+      en: "Apply online at police.lk by uploading your NIC, Birth Certificate, and Grama Niladhari certificate, and pay the prescribed fee online or at a People's Bank branch.",
+      si: "police.lk නිල වෙබ් අඩවියට පිවිස ඔබේ NIC, උප්පැන්න සහතිකය සහ ග්‍රාම නිලධාරී සහතිකය upload කර මාර්ගගතව හෝ මහජන බැංකුව හරහා ගාස්තු ගෙවා අයදුම් කළ හැක.",
+      ta: "police.lk இணையதளத்தில் NIC, பிறப்புச் சான்றிதழ் மற்றும் கிராம அலுவலர் சான்றிதழைப் பதிவேற்றி விண்ணப்பிக்கலாம்.",
+    },
+  },
+  {
+    q: {
+      en: "What happens if I delay transferring vehicle ownership after buying?",
+      si: "වාහනයක් මිලදී ගෙන දින 14 ඇතුළත පැවරීම (Transfer) නොකළොත් මොකද වෙන්නේ?",
+      ta: "வாகனம் வாங்கிய 14 நாட்களுக்குள் பெயர் மாற்றம் செய்யாவிட்டால் என்ன நடக்கும்?",
+    },
+    a: {
+      en: "Under DMT regulations, you must submit MTA 6 & MTA 8 transfer forms within 14 days of purchase. After 14 days, a late penalty is charged per month of delay.",
+      si: "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තු නීති අනුව මිලදී ගෙන දින 14ක් ඇතුළත MTA 6 සහ MTA 8 පෝරම භාර දිය යුතුය. දින 14 ඉක්මවූ පසු මාසික ප්‍රමාද දඩයක් අය කෙරේ.",
+      ta: "வாங்கிய 14 நாட்களுக்குள் MTA 6 மற்றும் MTA 8 படிவங்களைச் சமர்ப்பிக்க வேண்டும். தாமதமானால் மாதாந்த தாமதக் கட்டணம் அறவிடப்படும்.",
+    },
+  },
+  {
+    q: {
+      en: "Who can certify photocopies for Sri Lankan government applications?",
+      si: "රජයේ අයදුම්පත් සඳහා ඡායා පිටපත් සත්‍ය පිටපත් ලෙස සහතික කළ හැක්කේ කාටද?",
+      ta: "அரச விண்ணப்பங்களுக்கான நகல்களை யார் சான்றுப்படுத்த முடியும்?",
+    },
+    a: {
+      en: "A Justice of the Peace (JP), Attorney-at-Law, Notary Public, Grama Niladhari (for local documents), School Principal, or a Staff-Grade Government Officer.",
+      si: "සාමදාන විනිශ්චයකාරවරයෙකු (JP), නීතිඥවරයෙකු, ප්‍රසිද්ධ නොතාරිස්වරයෙකු, පාසල් විදුහල්පතිවරයෙකු හෝ මාණ්ඩලික රාජ්‍ය නිලධාරියෙකුට ඡායා පිටපත් සහතික කළ හැක.",
+      ta: "சமாதான நீதவான் (JP), சட்டத்தரணி, பாடசாலை அதிபர் அல்லது பதவிநிலை அரச அதிகாரியால் சான்றுப்படுத்த முடியும்.",
+    },
+  },
+  {
+    q: {
+      en: "What documents are needed for a Child's Sri Lankan Passport (under 16)?",
+      si: "වයස අවුරුදු 16ට අඩු දරුවෙකුට Passport එකක් හදන්න අවශ්‍ය ලේඛන මොනවාද?",
+      ta: "16 வயதுக்குட்பட்ட குழந்தைக்கு கடவுச்சீட்டு பெற தேவையான ஆவணங்கள் என்ன?",
+    },
+    a: {
+      en: "Original Birth Certificate of the child, ICAO photo studio receipt, consent letter signed by both parents, and original NICs/Passports of both mother and father.",
+      si: "දරුවාගේ මුල් උප්පැන්න සහතිකය, ICAO ඡායාරූප රිසිට්පත, දෙමව්පියන් දෙදෙනාම අත්සන් කළ කැමැත්ත ප්‍රකාශය, සහ මවගේ හා පියාගේ මුල් NIC / විදේශ ගමන් බලපත්‍ර අවශ්‍ය වේ.",
+      ta: "குழந்தையின் மூல பிறப்புச் சான்றிதழ், ICAO புகைப்பட ரசீது, பெற்றோரின் சம்மதக் கடிதம் மற்றும் பெற்றோரின் NIC/கடவுச்சீட்டுகள் தேவை.",
+    },
+  },
+  {
+    q: {
+      en: "How can I check my EPF balance or apply for an EPF refund?",
+      si: "EPF ශේෂය පරීක්ෂා කරගන්නේ හෝ EPF මුදල් ලබාගන්නේ කොහොමද?",
+      ta: "EPF மீதியைச் சரிபார்ப்பது அல்லது EPF பணத்தைப் பெறுவது எப்படி?",
+    },
+    a: {
+      en: "Register via epf.lk for online balance checks, or visit the nearest Labour Department office with your NIC, B-Card, and bank passbook copy to submit Form K for retirement/marriage claims.",
+      si: "epf.lk වෙබ් අඩවියේ ලියාපදිංචි වී ශේෂය බලාගත හැක. විශ්‍රාම හෝ විවාහ ප්‍රතිලාභ සඳහා ඔබේ NIC, B-කාඩ්පත සහ බැංකු පොතේ පිටපතක් සමඟ ළඟම කම්කරු කාර්යාලයට K පෝරමය භාර දෙන්න.",
+      ta: "epf.lk மூலம் மீதியைச் சரிபார்க்கலாம். உரிமைகோரல்களுக்கு NIC, B-அட்டை மற்றும் வங்கிப் புத்தக நகலுடன் தொழிலாளர் திணைக்களத்திற்குச் செல்லவும்.",
+    },
+  },
+  {
+    q: {
+      en: "Is GovGuide SL an official Sri Lankan government website?",
+      si: "GovGuide SL යනු රජයේ නිල වෙබ් අඩවියක්ද?",
+      ta: "GovGuide SL என்பது இலங்கையின் அதிகாரப்பூர்வ அரச இணையதளமா?",
+    },
+    a: {
+      en: "No. GovGuide SL is a free, independent citizen guide designed to organize verified procedures, document checklists, and official .gov.lk links in Sinhala, Tamil, and English.",
+      si: "නැත. GovGuide SL යනු පුරවැසියන්ට පහසුවෙන් රාජ්‍ය සේවා තොරතුරු, ලේඛන ලැයිස්තු සහ නිල .gov.lk සබැඳි සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂාවන්ගෙන් ලබා දෙන ස්වාධීන මාර්ගෝපදේශක වේදිකාවකි.",
+      ta: "இல்லை. இது குடிமக்களுக்கு அரச சேவைத் தகவல்கள் மற்றும் அதிகாரப்பூர்வ .gov.lk இணைப்புகளை எளிதாக வழங்கும் ஒரு சுயாதீன வழிகாட்டி தளமாகும்.",
+    },
+  },
 ];
 
 const DEFAULT_OFFICES: OfficeItem[] = [
+  { district: "Badulla", office: "Meegahakivula Divisional Secretariat", phone: "055-2246235", address: "Meegahakivula, Badulla" },
+  { district: "Badulla", office: "Badulla District Secretariat (Kachcheri)", phone: "055-2222235", address: "Badulla" },
   { district: "Kurunegala", office: "Kuliyapitiya West Divisional Secretariat", phone: "037-2281235", address: "Kuliyapitiya" },
   { district: "Kurunegala", office: "Kuliyapitiya East Divisional Secretariat", phone: "037-2281410", address: "Assedduma, Kuliyapitiya" },
   { district: "Kurunegala", office: "Kurunegala District Secretariat (Kachcheri)", phone: "037-2222235", address: "Kurunegala" },
@@ -166,70 +265,104 @@ const DEFAULT_OFFICES: OfficeItem[] = [
   { district: "Kandy", office: "Kandy District Secretariat (Kachcheri)", phone: "081-2222235", address: "Kandy" },
   { district: "Galle", office: "Galle District Secretariat (Kachcheri)", phone: "091-2234235", address: "Galle Fort" },
   { district: "Jaffna", office: "Jaffna District Secretariat (Kachcheri)", phone: "021-2222235", address: "Kandy Road, Jaffna" },
-  { district: "Badulla", office: "Badulla District Secretariat", phone: "055-2222235", address: "Badulla" },
 ];
 
 const STORAGE_KEYS = {
-  faqs: "govguide_ai_faqs_v1",
-  glossary: "govguide_ai_glossary_v1",
-  offices: "govguide_ai_offices_v1",
+  faqs: "govguide_ai_faqs_v2",
+  glossary: "govguide_ai_glossary_v2",
+  offices: "govguide_ai_offices_v2",
 };
-
 export function GovGuideHubView({ language }: GovGuideHubViewProps) {
-  const [section, setSection] = useState<"faq" | "glossary" | "offices">("faq");
+  const [section, setSection] = useState<"faq" | "glossary" | "offices" | "news">(
+    "faq"
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [selectedDistrict, setSelectedDistrict] = useState("All");
 
+  // Dynamic AI-Updated Lists (Auto-Synced with Server & LocalStorage)
   const [faqs, setFaqs] = useState<FaqItem[]>(DEFAULT_FAQS);
   const [glossary, setGlossary] = useState<GlossaryItem[]>(DEFAULT_GLOSSARY);
   const [offices, setOffices] = useState<OfficeItem[]>(DEFAULT_OFFICES);
+  const [govNews, setGovNews] = useState<GovNewsItem[]>([]);
+  const [newsLoading, setNewsLoading] = useState(false);
 
   const [agentLoading, setAgentLoading] = useState(false);
   const [agentNotice, setAgentNotice] = useState<string | null>(null);
 
   useEffect(() => {
+    // 1. Load locally cached items immediately
     try {
-      const sFaq = window.localStorage.getItem(STORAGE_KEYS.faqs);
-      if (sFaq) setFaqs([...JSON.parse(sFaq), ...DEFAULT_FAQS]);
+      const sFaq = JSON.parse(
+        window.localStorage.getItem(STORAGE_KEYS.faqs) || "[]"
+      ) as FaqItem[];
+      const sGloss = (
+        JSON.parse(
+          window.localStorage.getItem(STORAGE_KEYS.glossary) || "[]"
+        ) as GlossaryItem[]
+      ).filter(
+        (item) =>
+          !/lost|how to|what to do|renew|apply/i.test(item.term?.en || "")
+      );
+      const sOff = (
+        JSON.parse(
+          window.localStorage.getItem(STORAGE_KEYS.offices) || "[]"
+        ) as OfficeItem[]
+      ).filter((o) => !/meegahakivula/i.test(o.office));
 
-      const sGloss = window.localStorage.getItem(STORAGE_KEYS.glossary);
-      if (sGloss) {
-        const parsedGloss = (JSON.parse(sGloss) as GlossaryItem[]).filter(
-          (item) =>
-            !/lost|how to|what to do|renew|apply/i.test(item.term?.en || "")
-        );
-        window.localStorage.setItem(
-          STORAGE_KEYS.glossary,
-          JSON.stringify(parsedGloss)
-        );
-        setGlossary([...parsedGloss, ...DEFAULT_GLOSSARY]);
-      }
-
-      const sOff = window.localStorage.getItem(STORAGE_KEYS.offices);
-      if (sOff) {
-        const parsedOff = (JSON.parse(sOff) as OfficeItem[]).map((o) =>
-          /meegahakivula/i.test(o.office)
-            ? {
-                ...o,
-                district: "Badulla",
-                phone: "055-2246235",
-                address: "Meegahakivula, Badulla, Sri Lanka",
-              }
-            : o
-        );
-        window.localStorage.setItem(
-          STORAGE_KEYS.offices,
-          JSON.stringify(parsedOff)
-        );
-        setOffices([...parsedOff, ...DEFAULT_OFFICES]);
-      }
+      if (sFaq.length) setFaqs([...sFaq, ...DEFAULT_FAQS]);
+      if (sGloss.length) setGlossary([...sGloss, ...DEFAULT_GLOSSARY]);
+      if (sOff.length) setOffices([...sOff, ...DEFAULT_OFFICES]);
     } catch {}
+
+    // 2. Sync with Server-Side Hub Store (/api/hub-agent) so all saved items persist across devices
+    fetch("/api/hub-agent")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          serverData: {
+            faqs?: FaqItem[];
+            glossary?: GlossaryItem[];
+            offices?: OfficeItem[];
+          } | null
+        ) => {
+          if (!serverData) return;
+          if (Array.isArray(serverData.faqs) && serverData.faqs.length > 0) {
+            setFaqs([...serverData.faqs, ...DEFAULT_FAQS]);
+          }
+          if (
+            Array.isArray(serverData.glossary) &&
+            serverData.glossary.length > 0
+          ) {
+            setGlossary([...serverData.glossary, ...DEFAULT_GLOSSARY]);
+          }
+          if (
+            Array.isArray(serverData.offices) &&
+            serverData.offices.length > 0
+          ) {
+            const cleanServerOff = serverData.offices.filter(
+              (o) => !/meegahakivula/i.test(o.office)
+            );
+            setOffices([...cleanServerOff, ...DEFAULT_OFFICES]);
+          }
+        }
+      )
+      .catch(() => {});
+
+    // 3. Auto-fetch Latest Sri Lanka Government News
+    setNewsLoading(true);
+    fetch("/api/gov-news")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { news?: GovNewsItem[] } | null) => {
+        if (d?.news) setGovNews(d.news);
+      })
+      .catch(() => {})
+      .finally(() => setNewsLoading(false));
   }, []);
 
   async function handleRunAiAgent(rawQuery: string) {
     const q = rawQuery.trim();
-    if (!q || q.length < 3 || agentLoading) return;
+    if (!q || q.length < 3 || agentLoading || section === "news") return;
     setAgentLoading(true);
     setAgentNotice(null);
 
@@ -265,8 +398,8 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         } catch {}
         setAgentNotice(
           language === "si"
-            ? "✓ නව කෙටි පිළිතුර FAQs ලැයිස්තුවට එක් කරන ලදී!"
-            : "✓ Added latest short answer to FAQs!"
+            ? "✓ නව කෙටි පිළිතුර FAQs ලැයිස්තුවට ස්ථිරව සුරැකුණි!"
+            : "✓ Short answer saved permanently to FAQs!"
         );
       } else if (section === "glossary") {
         if (
@@ -277,7 +410,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         ) {
           setAgentNotice(
             language === "si"
-              ? "⚠️ මෙය රාජ්‍ය වචනයක් (Term) නොවේ — ප්‍රශ්න සඳහා 'නිතර අසන ප්‍රශ්න (FAQs)' ටැබ් එක භාවිතා කරන්න."
+              ? "⚠️ මෙය රාජ්‍ය වචනයක් (Term) නොවේ — ප්‍රශ්න සඳහා 'FAQs' ටැබ් එක භාවිතා කරන්න."
               : "⚠️ Only official government terms/acronyms can be added to Glossary. Use the 'FAQs' tab for questions!"
           );
         } else {
@@ -299,15 +432,15 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
           } catch {}
           setAgentNotice(
             language === "si"
-              ? "✓ නව රාජ්‍ය වචනය වචන මාලාවට එක් කරන ලදී!"
-              : "✓ Added new official term to Glossary!"
+              ? "✓ නව රාජ්‍ය වචනය වචන මාලාවට ස්ථිරව සුරැකුණි!"
+              : "✓ Official term saved permanently to Glossary!"
           );
         }
       } else if (section === "offices" && d?.office) {
         const newOffice: OfficeItem = {
           district: d.district || "Sri Lanka",
           office: d.office,
-          phone: d.phone || "1919",
+          phone: d.phone || "011-2691111",
           address: d.address || d.district || "Sri Lanka",
           isAiAdded: true,
         };
@@ -325,8 +458,8 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         } catch {}
         setAgentNotice(
           language === "si"
-            ? "✓ නව රාජ්‍ය කාර්යාලය නාමාවලියට එක් කරන ලදී!"
-            : "✓ Added latest DS/Government Office to directory!"
+            ? "✓ නව කාර්යාලය සහ දුරකථන අංකය ස්ථිරව සුරැකුණි!"
+            : "✓ DS Office & phone number saved permanently!"
         );
       }
     } catch {
@@ -378,6 +511,17 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
     );
   });
 
+  const filteredNews = govNews.filter((n) => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      n.title.en.toLowerCase().includes(q) ||
+      n.title.si.toLowerCase().includes(q) ||
+      n.summary.en.toLowerCase().includes(q) ||
+      n.category.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="space-y-5 pb-6 animate-fade-up">
       {/* Attractive Gradient Header */}
@@ -389,17 +533,17 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
           <div>
             <h2 className="text-lg font-extrabold sm:text-xl">
               {language === "si"
-                ? "පුරවැසි මගපෙන්වීම සහ කාර්යාල නාමාවලිය"
+                ? "පුරවැසි මගපෙන්වීම, කාර්යාල සහ රාජ්‍ය පුවත්"
                 : language === "ta"
-                  ? "குடிமக்கள் வழிகாட்டி & அலுவலக விபரங்கள்"
-                  : "Citizen Knowledge Hub & Office Directory"}
+                  ? "குடிமக்கள் வழிகாட்டி, அலுவலகங்கள் & அரச செய்திகள்"
+                  : "Citizen Knowledge Hub, DS Offices & Gov News"}
             </h2>
             <p className="text-xs text-rose-100">
               {language === "si"
-                ? "AI මගින් යාවත්කාලීන වන FAQs • වචන මාලාව • ප්‍රාදේශීය ලේකම් කාර්යාල"
+                ? "AI මගින් සුරැකෙන FAQs • වචන මාලාව • ප්‍රාදේශීය ලේකම් කාර්යාල • නවතම රාජ්‍ය පුවත්"
                 : language === "ta"
-                  ? "AI மூலம் புதுப்பிக்கப்படும் கேள்விகள் • சொற்களஞ்சியம் • அலுவலகங்கள்"
-                  : "AI-Updated FAQs • Simple Gov Glossary • District & Divisional Secretariats"}
+                  ? "AI கேள்விகள் • சொற்களஞ்சியம் • அலுவலகங்கள் • அரச செய்திகள்"
+                  : "Auto-Saved FAQs • Official Glossary • DS Offices • Latest Sri Lanka Gov News"}
             </p>
           </div>
         </div>
@@ -424,16 +568,16 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         </p>
       </div>
 
-      {/* Sub-Tabs & AI Agent Search Bar (3 Tabs: FAQs, Glossary, DS Offices) */}
+      {/* Sub-Tabs & AI Agent Search Bar (4 Tabs: FAQs, Glossary, DS Offices, Gov News) */}
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-        <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1">
+        <div className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => {
               setSection("faq");
               setAgentNotice(null);
             }}
-            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
+            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] sm:text-xs font-extrabold transition ${
               section === "faq"
                 ? "bg-[#8D153A] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -441,11 +585,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
           >
             <HelpCircle className="h-3.5 w-3.5 shrink-0" />
             <span>
-              {language === "si"
-                ? "නිතර අසන ප්‍රශ්න"
-                : language === "ta"
-                  ? "கேள்விகள்"
-                  : "FAQs"}
+              {language === "si" ? "FAQs" : language === "ta" ? "கேள்விகள்" : "FAQs"}
             </span>
           </button>
 
@@ -455,7 +595,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
               setSection("glossary");
               setAgentNotice(null);
             }}
-            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
+            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] sm:text-xs font-extrabold transition ${
               section === "glossary"
                 ? "bg-[#8D153A] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -464,9 +604,9 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span>
               {language === "si"
-                ? "වචන මාලාව"
+                ? "වචන"
                 : language === "ta"
-                  ? "சொற்களஞ்சியம்"
+                  ? "சொற்கள்"
                   : "Glossary"}
             </span>
           </button>
@@ -477,7 +617,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
               setSection("offices");
               setAgentNotice(null);
             }}
-            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
+            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] sm:text-xs font-extrabold transition ${
               section === "offices"
                 ? "bg-[#8D153A] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -486,10 +626,32 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
             <Building2 className="h-3.5 w-3.5 shrink-0" />
             <span>
               {language === "si"
-                ? "කාර්යාල (DS)"
+                ? "කාර්යාල"
                 : language === "ta"
-                  ? "அலுவலகங்கள்"
+                  ? "அலுவலகம்"
                   : "DS Offices"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSection("news");
+              setAgentNotice(null);
+            }}
+            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] sm:text-xs font-extrabold transition ${
+              section === "news"
+                ? "bg-[#8D153A] text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <Newspaper className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              {language === "si"
+                ? "පුවත්"
+                : language === "ta"
+                  ? "செய்திகள்"
+                  : "Gov News"}
             </span>
           </button>
         </div>
@@ -510,21 +672,25 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
               placeholder={
                 section === "faq"
                   ? language === "si"
-                    ? "ප්‍රශ්නයක් අසා Enter ඔබන්න (AI මගින් FAQ වෙත එක් වේ)..."
-                    : "Ask a question & press Enter to add short FAQ answer..."
+                    ? "ප්‍රශ්නයක් අසා Enter ඔබන්න (AI මගින් FAQ වෙත සුරැකේ)..."
+                    : "Ask a question & press Enter to auto-save short FAQ..."
                   : section === "glossary"
                     ? language === "si"
-                      ? "රාජ්‍ය වචනයක් සොයන්න හෝ AI මගින් එක් කරන්න..."
-                      : "Search or type a gov term & press Enter to add..."
-                    : language === "si"
-                      ? "ප්‍රාදේශීය ලේකම් කාර්යාලයක් සොයන්න හෝ එක් කරන්න..."
-                      : "Search or type a DS Office name & press Enter to add..."
+                      ? "රාජ්‍ය වචනයක් සොයන්න හෝ AI මගින් සුරකින්න..."
+                      : "Search or type an official term & press Enter to save..."
+                    : section === "offices"
+                      ? language === "si"
+                        ? "ප්‍රාදේශීය ලේකම් කාර්යාලයක් සොයන්න හෝ සුරකින්න..."
+                        : "Search or type a DS Office name & press Enter to save..."
+                      : language === "si"
+                        ? "නවතම රාජ්‍ය පුවත් සොයන්න..."
+                        : "Search latest Sri Lanka government updates..."
               }
               className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#8D153A] focus:bg-white focus:outline-none"
             />
           </div>
 
-          {searchTerm.trim().length >= 3 && (
+          {section !== "news" && searchTerm.trim().length >= 3 && (
             <button
               type="submit"
               disabled={agentLoading}
@@ -537,10 +703,10 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
               )}
               <span>
                 {agentLoading
-                  ? "Updating..."
+                  ? "Saving..."
                   : language === "si"
-                    ? "AI එක් කරන්න"
-                    : "AI Add"}
+                    ? "AI සුරකින්න"
+                    : "AI Save"}
               </span>
             </button>
           )}
@@ -574,7 +740,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
                     </span>
                     {item.isAiAdded && (
                       <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-900">
-                        AI Updated
+                        Saved
                       </span>
                     )}
                   </div>
@@ -613,7 +779,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
                 </span>
                 {g.isAiAdded && (
                   <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-900">
-                    AI Added
+                    Saved
                   </span>
                 )}
               </div>
@@ -628,7 +794,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
         </div>
       )}
 
-      {/* SECTION 3: District & Divisional Secretariat Directory with Handle Arrows */}
+      {/* SECTION 3: District & Divisional Secretariat Directory */}
       {section === "offices" && (
         <div className="space-y-3">
           <div className="relative flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs">
@@ -699,7 +865,7 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
                       </span>
                       {off.isAiAdded && (
                         <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-900">
-                          AI Added
+                          Saved
                         </span>
                       )}
                     </div>
@@ -732,6 +898,74 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 4: Auto-Updating Sri Lanka Government News */}
+      {section === "news" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <span>
+                {language === "si"
+                  ? "නිල .gov.lk මූලාශ්‍ර හරහා ස්වයංක්‍රීයව යාවත්කාලීන වන රාජ්‍ය පුවත්"
+                  : language === "ta"
+                    ? "அதிகாரப்பூர்வ .gov.lk மூலங்களிலிருந்து புதுப்பிக்கப்படும் செய்திகள்"
+                    : "Auto-Synced Official Sri Lanka Government Updates"}
+              </span>
+            </span>
+            {newsLoading && (
+              <Loader2 className="h-4 w-4 animate-spin text-[#8D153A]" />
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {filteredNews.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:border-teal-300 hover:shadow-md space-y-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="rounded-lg bg-rose-50 border border-rose-200 px-2 py-0.5 font-extrabold text-[#8D153A]">
+                      {item.category}
+                    </span>
+                    <span className="font-semibold text-slate-400">
+                      {item.date}
+                    </span>
+                  </div>
+
+                  <h3 className="text-sm font-extrabold leading-snug text-slate-900">
+                    {item.title[language] || item.title.en}
+                  </h3>
+
+                  <p className="text-xs leading-relaxed text-slate-600">
+                    {item.summary[language] || item.summary.en}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
+                  <span className="font-bold text-[#00534E]">{item.source}</span>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-extrabold text-[#8D153A] hover:underline"
+                  >
+                    <span>
+                      {language === "si"
+                        ? "වැඩි විස්තර"
+                        : language === "ta"
+                          ? "மேலும் அறிய"
+                          : "Read Notice"}
+                    </span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       )}
