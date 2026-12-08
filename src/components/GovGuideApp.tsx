@@ -17,6 +17,7 @@ import {
   Filter,
   Globe,
   GraduationCap,
+  HelpCircle,
   IdCard,
   Landmark,
   ListChecks,
@@ -26,6 +27,7 @@ import {
   PhoneCall,
   RotateCcw,
   Search,
+  Share2,
   ShieldCheck,
   Sparkles,
   Star,
@@ -48,6 +50,7 @@ import { AiAssistantView } from "./AiAssistantView";
 import { PortalsView } from "./PortalsView";
 import { CitizenToolsView } from "./CitizenToolsView";
 import { HotlinesView } from "./HotlinesView";
+import { GovGuideHubView } from "./GovGuideHubView";
 
 const CHECKLIST_STORAGE_KEY = "govguide_sl_checklist_v1";
 const LANGUAGE_STORAGE_KEY = "govguide_sl_lang_v1";
@@ -58,7 +61,13 @@ interface GovGuideAppProps {
   initialData: ServicesKnowledgeBase;
 }
 
-type ActiveView = "services" | "assistant" | "portals" | "tools" | "hotlines";
+type ActiveView =
+  | "services"
+  | "assistant"
+  | "portals"
+  | "tools"
+  | "hotlines"
+  | "guide";
 
 function getCategoryTheme(category: string) {
   switch (category) {
@@ -365,6 +374,27 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       }
     };
     recognition.start();
+  }
+
+  async function handleShareApp() {
+    const shareUrl = window.location.origin;
+    const shareText =
+      "GovGuide SL — Sri Lanka Citizen Guide for NIC, Passport, Driving License, Postal Codes & Official .gov.lk Portals:";
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "GovGuide SL",
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      } catch {}
+    }
+    const u = new URL("https://example.com");
+    u.hostname = "api." + "whatsapp.com";
+    u.pathname = "/send";
+    u.searchParams.set("text", `${shareText} ${shareUrl}`);
+    window.open(u.toString(), "_blank", "noopener,noreferrer");
   }
 
   const t = UI_STRINGS[language];
@@ -870,7 +900,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               ))}
             </div>
 
-              {/* Magnify In / Out Buttons (ZoomOut & ZoomIn Icons Only) */}
+            {/* Magnify In / Out Buttons (ZoomOut & ZoomIn Icons Only) */}
             <div
               className="flex items-center rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1 shadow-2xs"
               role="group"
@@ -903,9 +933,21 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 <ZoomIn className="h-4 w-4" />
               </button>
             </div>
+
+            {/* Share App Button */}
+            <button
+              type="button"
+              onClick={() => void handleShareApp()}
+              title="Share GovGuide SL"
+              aria-label="Share App"
+              className="flex items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-2.5 text-slate-700 shadow-2xs transition hover:border-[#8D153A] hover:text-[#8D153A] active:scale-95"
+            >
+              <Share2 className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
+        {/* Desktop Tab Bar (6 Tabs) */}
         <div className="mx-auto hidden max-w-5xl px-6 sm:flex gap-1 border-t border-slate-100/90">
           <button
             type="button"
@@ -972,6 +1014,24 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           >
             <PhoneCall className="h-4 w-4" />
             <span>{language === "si" ? "හදිසි අංක" : "Hotlines"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("guide")}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              activeView === "guide"
+                ? "border-[#8D153A] text-[#8D153A]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <HelpCircle className="h-4 w-4" />
+            <span>
+              {language === "si"
+                ? "මගපෙන්වීම (FAQ & DS)"
+                : language === "ta"
+                  ? "வழிகாட்டி"
+                  : "Guide & DS"}
+            </span>
           </button>
         </div>
       </header>
@@ -1769,13 +1829,15 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         )}
 
         {activeView === "tools" && <CitizenToolsView language={language} />}
-                {activeView === "hotlines" && (
+
+        {activeView === "hotlines" && (
           <HotlinesView
             language={language}
             services={[...services, ...pendingServices]}
           />
         )}
 
+        {activeView === "guide" && <GovGuideHubView language={language} />}
       </main>
 
       {/* Dedicated Filter & Sort Modal Drawer */}
@@ -2016,16 +2078,16 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </div>
       )}
 
-            {/* Mobile Bottom Navigation (5 Tabs - Properly Aligned) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 grid w-full grid-cols-5 border-t border-slate-200/90 bg-white/95 px-1 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] sm:hidden">
+      {/* Mobile Bottom Navigation (6 Tabs - Properly Aligned) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid w-full grid-cols-6 border-t border-slate-200/90 bg-white/95 px-0.5 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] sm:hidden">
         <button
           type="button"
           onClick={() => setActiveView("services")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
             activeView === "services" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <BookOpenCheck className="h-5 w-5 shrink-0" />
+          <BookOpenCheck className="h-4 w-4 shrink-0" />
           <span className="w-full truncate text-center">
             {language === "si" ? "සේවා" : language === "ta" ? "சேவைகள்" : "Services"}
           </span>
@@ -2033,11 +2095,11 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         <button
           type="button"
           onClick={() => setActiveView("assistant")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
             activeView === "assistant" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <MessageSquareText className="h-5 w-5 shrink-0" />
+          <MessageSquareText className="h-4 w-4 shrink-0" />
           <span className="w-full truncate text-center">
             {language === "si" ? "AI සහාය" : language === "ta" ? "AI உதவி" : "AI Guide"}
           </span>
@@ -2045,11 +2107,11 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         <button
           type="button"
           onClick={() => setActiveView("portals")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
             activeView === "portals" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <Globe className="h-5 w-5 shrink-0" />
+          <Globe className="h-4 w-4 shrink-0" />
           <span className="w-full truncate text-center">
             {language === "si" ? "අඩවි" : language === "ta" ? "தளங்கள்" : "Portals"}
           </span>
@@ -2057,11 +2119,11 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         <button
           type="button"
           onClick={() => setActiveView("tools")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
             activeView === "tools" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <Calculator className="h-5 w-5 shrink-0" />
+          <Calculator className="h-4 w-4 shrink-0" />
           <span className="w-full truncate text-center">
             {language === "si" ? "මෙවලම්" : language === "ta" ? "கருவிகள்" : "Tools"}
           </span>
@@ -2069,13 +2131,25 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         <button
           type="button"
           onClick={() => setActiveView("hotlines")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-bold transition ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
             activeView === "hotlines" ? "text-[#8D153A]" : "text-slate-500"
           }`}
         >
-          <PhoneCall className="h-5 w-5 shrink-0" />
+          <PhoneCall className="h-4 w-4 shrink-0" />
           <span className="w-full truncate text-center">
             {language === "si" ? "අංක" : language === "ta" ? "எண்கள்" : "Hotlines"}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView("guide")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
+            activeView === "guide" ? "text-[#8D153A]" : "text-slate-500"
+          }`}
+        >
+          <HelpCircle className="h-4 w-4 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "මගපෙන්වීම" : language === "ta" ? "வழிகாட்டி" : "Guide"}
           </span>
         </button>
       </nav>

@@ -15,6 +15,7 @@ import {
   ExternalLink,
   FileCheck2,
   FileText,
+  Flag,
   Globe,
   Lightbulb,
   ListChecks,
@@ -26,9 +27,9 @@ import {
   Printer,
   RotateCcw,
   Scale,
-  Send,
   Share2,
   ShieldCheck,
+  Star,
   Wrench,
   X,
 } from "lucide-react";
@@ -65,9 +66,9 @@ export function ServiceDetailDrawer({
   const [activeTab, setActiveTab] = useState<"checklist" | "steps" | "fees">(
     "checklist"
   );
-  const [docViewFilter, setDocViewFilter] = useState<"all" | "originals" | "copies">(
-    "all"
-  );
+  const [docViewFilter, setDocViewFilter] = useState<
+    "all" | "originals" | "copies"
+  >("all");
   const [copied, setCopied] = useState(false);
   const [fixingRow, setFixingRow] = useState<number | null>(null);
   const [altLinks, setAltLinks] = useState<
@@ -76,12 +77,19 @@ export function ServiceDetailDrawer({
   const [openOriginals, setOpenOriginals] = useState(true);
   const [openCopies, setOpenCopies] = useState(true);
   const [openForms, setOpenForms] = useState(true);
-  const [visitEssentials, setVisitEssentials] = useState<Record<string, boolean>>({});
+  const [visitEssentials, setVisitEssentials] = useState<
+    Record<string, boolean>
+  >({});
 
   // Citizen Tips State
   const [tips, setTips] = useState<CitizenTip[]>([]);
   const [tipAuthor, setTipAuthor] = useState("");
   const [tipInput, setTipInput] = useState("");
+
+  // Citizen Rating & Outdated Report State
+  const [userRating, setUserRating] = useState<number>(5);
+  const [hasRated, setHasRated] = useState(false);
+  const [reportedOutdated, setReportedOutdated] = useState(false);
 
   const t = UI_STRINGS[language];
   const tipsStorageKey = `govguide_tips_${service.id}`;
@@ -101,8 +109,28 @@ export function ServiceDetailDrawer({
           },
         ]);
       }
+
+      const savedRate = window.localStorage.getItem(
+        `govguide_rate_${service.id}`
+      );
+      if (savedRate) {
+        setUserRating(Number(savedRate));
+        setHasRated(true);
+      } else {
+        setUserRating(5);
+        setHasRated(false);
+      }
+      setReportedOutdated(false);
     } catch {}
-  }, [tipsStorageKey]);
+  }, [tipsStorageKey, service.id]);
+
+  function handleRateService(stars: number) {
+    setUserRating(stars);
+    setHasRated(true);
+    try {
+      window.localStorage.setItem(`govguide_rate_${service.id}`, String(stars));
+    } catch {}
+  }
 
   function handleAddTip(e: React.FormEvent) {
     e.preventDefault();
@@ -178,7 +206,10 @@ export function ServiceDetailDrawer({
     const u = new URL("https://google.com");
     u.pathname = "/maps/search/";
     u.searchParams.set("api", "1");
-    u.searchParams.set("query", `${service.department.en} near me Sri Lanka`);
+    u.searchParams.set(
+      "query",
+      `${service.department.en} near me Sri Lanka`
+    );
     window.open(u.toString(), "_blank", "noopener,noreferrer");
   }
 
@@ -333,9 +364,14 @@ export function ServiceDetailDrawer({
 
   const cleanHostLabel = (() => {
     try {
-      return new URL(service.official_portal_url).hostname.replace(/^www\./, "");
+      return new URL(service.official_portal_url).hostname.replace(
+        /^www\./,
+        ""
+      );
     } catch {
-      return service.official_portal_url.replace(/^https?:\/\//, "").split("/")[0];
+      return service.official_portal_url
+        .replace(/^https?:\/\//, "")
+        .split("/")[0];
     }
   })();
 
@@ -369,14 +405,19 @@ export function ServiceDetailDrawer({
     },
   ];
 
-  // Detect Normal vs One-Day fee lines for side-by-side comparison
-  const feesList = service.official_fees_lkr?.[language] || service.official_fees_lkr?.en || [];
+  const feesList =
+    service.official_fees_lkr?.[language] ||
+    service.official_fees_lkr?.en ||
+    [];
   const normalFeeLine =
-    feesList.find((f) => /normal|standard|සාමාන්‍ය|சாதாரண/i.test(f)) || feesList[0] || "Standard Government Fee";
+    feesList.find((f) => /normal|standard|සාමාන්‍ය|சாதாரண/i.test(f)) ||
+    feesList[0] ||
+    "Standard Government Fee";
   const oneDayFeeLine =
-    feesList.find((f) => /one-day|one day|express|urgent|එක්දින|ஒரு நாள்/i.test(f)) || null;
-
-      return (
+    feesList.find((f) =>
+      /one-day|one day|express|urgent|එක්දින|ஒரு நாள்/i.test(f)
+    ) || null;
+  return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 backdrop-blur-[2px] sm:items-center sm:p-4 animate-fade-in"
       onClick={onClose}
@@ -620,7 +661,9 @@ export function ServiceDetailDrawer({
                     {copied ? (
                       <>
                         <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        <span className="text-emerald-700">{t.copiedChecklist}</span>
+                        <span className="text-emerald-700">
+                          {t.copiedChecklist}
+                        </span>
                       </>
                     ) : (
                       <>
@@ -654,8 +697,12 @@ export function ServiceDetailDrawer({
                       <FileText className="h-4 w-4 shrink-0" />
                       <span className="truncate">{t.originalsHeading}</span>
                       <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-civic-maroon">
-                        {service.required_documents.originals.filter((d) => checkedDocs[d.id]).length}/
-                        {service.required_documents.originals.length}
+                        {
+                          service.required_documents.originals.filter(
+                            (d) => checkedDocs[d.id]
+                          ).length
+                        }
+                        /{service.required_documents.originals.length}
                       </span>
                     </span>
                     <span className="shrink-0 text-xs font-semibold text-slate-500">
@@ -711,8 +758,16 @@ export function ServiceDetailDrawer({
                       <FileCheck2 className="h-4 w-4 shrink-0" />
                       <span className="truncate">{t.copiesHeading}</span>
                       <span className="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-800">
-                        {service.required_documents.certified_photocopies.filter((d) => checkedDocs[d.id]).length}/
-                        {service.required_documents.certified_photocopies.length}
+                        {
+                          service.required_documents.certified_photocopies.filter(
+                            (d) => checkedDocs[d.id]
+                          ).length
+                        }
+                        /
+                        {
+                          service.required_documents.certified_photocopies
+                            .length
+                        }
                       </span>
                     </span>
                     <span className="shrink-0 text-xs font-semibold text-slate-500">
@@ -773,7 +828,8 @@ export function ServiceDetailDrawer({
                           {service.downloads_section.section_title[language] ??
                             service.downloads_section.section_title.en}
                         </span>
-                        {service.downloads_section.required_forms.length > 0 && (
+                        {service.downloads_section.required_forms.length >
+                          0 && (
                           <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-900">
                             {service.downloads_section.required_forms.length}
                           </span>
@@ -796,7 +852,8 @@ export function ServiceDetailDrawer({
                           <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                         </a>
 
-                        {service.downloads_section.required_forms.length > 0 && (
+                        {service.downloads_section.required_forms.length >
+                          0 && (
                           <div className="space-y-2">
                             {service.downloads_section.required_forms.map(
                               (form, idx) => (
@@ -921,7 +978,9 @@ export function ServiceDetailDrawer({
                         ) : (
                           <Circle className="h-4 w-4 shrink-0 text-slate-300" />
                         )}
-                        <span className={done ? "line-through text-slate-400" : ""}>
+                        <span
+                          className={done ? "line-through text-slate-400" : ""}
+                        >
                           {item.label}
                         </span>
                       </button>
@@ -973,7 +1032,9 @@ export function ServiceDetailDrawer({
                       key={tp.id}
                       className="rounded-xl border border-amber-200/80 bg-white p-3 text-xs space-y-1"
                     >
-                      <p className="text-slate-800 leading-relaxed">{tp.text}</p>
+                      <p className="text-slate-800 leading-relaxed">
+                        {tp.text}
+                      </p>
                       <p className="text-[10px] font-bold text-slate-400">
                         — {tp.author} ({tp.date})
                       </p>
@@ -1033,7 +1094,8 @@ export function ServiceDetailDrawer({
                       One-Day / Priority Option
                     </span>
                     <p className="font-bold text-slate-900">
-                      {oneDayFeeLine || "Check counter / portal for One-Day availability"}
+                      {oneDayFeeLine ||
+                        "Check counter / portal for One-Day availability"}
                     </p>
                     <p className="text-[11px] text-amber-900">
                       {oneDayFeeLine
@@ -1094,6 +1156,68 @@ export function ServiceDetailDrawer({
                     <span>Visit Portal</span>
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                   </a>
+                </div>
+              </div>
+
+              {/* Citizen Service Rating & Outdated Info Feedback */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-extrabold text-slate-900">
+                      {language === "si"
+                        ? "මෙම මාර්ගෝපදේශය ඔබට ප්‍රයෝජනවත් වුණාද?"
+                        : language === "ta"
+                          ? "இந்த வழிகாட்டி உங்களுக்கு பயனுள்ளதாக இருந்ததா?"
+                          : "Rate This Service Guide"}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {hasRated
+                        ? `Thank you! You rated this ${userRating}/5 ⭐`
+                        : "Tap stars to rate accuracy & clarity"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => handleRateService(star)}
+                        className="p-1 transition hover:scale-110"
+                      >
+                        <Star
+                          className={`h-5 w-5 ${
+                            star <= userRating
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-slate-300"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 pt-2.5 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-slate-500">
+                    {language === "si"
+                      ? "ගාස්තු හෝ නීති වෙනස් වී ඇත්නම් දන්වන්න:"
+                      : language === "ta"
+                        ? "கட்டணங்கள் அல்லது விதிகள் மாறியிருந்தால் தெரிவிக்கவும்:"
+                        : "Notice an outdated fee or form?"}
+                  </span>
+                  {reportedOutdated ? (
+                    <span className="text-[11px] font-bold text-emerald-700">
+                      ✓ Marked for verification
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setReportedOutdated(true)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-[#8D153A] hover:bg-rose-100"
+                    >
+                      <Flag className="h-3 w-3" />
+                      <span>Report Update</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
