@@ -1,0 +1,2097 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowUpDown,
+  BookOpenCheck,
+  Briefcase,
+  Building2,
+  Calculator,
+  Car,
+  Check,
+  ChevronRight,
+  Clock,
+  Coins,
+  Download,
+  FileCheck2,
+  Filter,
+  Globe,
+  GraduationCap,
+  IdCard,
+  Landmark,
+  ListChecks,
+  MapPin,
+  MessageSquareText,
+  Mic,
+  PhoneCall,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Wifi,
+  X,
+  Zap,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+
+import type {
+  Language,
+  ServiceRecord,
+  ServicesKnowledgeBase,
+} from "@/lib/types";
+import { UI_STRINGS } from "@/lib/i18n";
+import { HotlineBanner } from "./HotlineBanner";
+import { ServiceDetailDrawer } from "./ServiceDetailDrawer";
+import { AiAssistantView } from "./AiAssistantView";
+import { PortalsView } from "./PortalsView";
+import { CitizenToolsView } from "./CitizenToolsView";
+import { HotlinesView } from "./HotlinesView";
+
+const CHECKLIST_STORAGE_KEY = "govguide_sl_checklist_v1";
+const LANGUAGE_STORAGE_KEY = "govguide_sl_lang_v1";
+const ACCESS_COUNTS_STORAGE_KEY = "service_access_counts";
+const SAVED_SERVICES_STORAGE_KEY = "govguide_saved_services_v1";
+
+interface GovGuideAppProps {
+  initialData: ServicesKnowledgeBase;
+}
+
+type ActiveView = "services" | "assistant" | "portals" | "tools" | "hotlines";
+
+function getCategoryTheme(category: string) {
+  switch (category) {
+    case "identity-civil":
+      return {
+        icon: IdCard,
+        topBar: "from-[#8D153A] via-rose-500 to-[#FFBE29]",
+        iconBg:
+          "bg-gradient-to-br from-[#8D153A] to-rose-600 text-white shadow-sm",
+        pillBg: "bg-rose-50 text-[#8D153A] border-rose-200/80",
+        ringHover: "hover:border-[#8D153A]/45",
+      };
+    case "vehicles":
+      return {
+        icon: Car,
+        topBar: "from-[#EB7400] via-amber-500 to-[#FFBE29]",
+        iconBg:
+          "bg-gradient-to-br from-[#EB7400] to-amber-500 text-white shadow-sm",
+        pillBg: "bg-amber-50 text-amber-900 border-amber-200/80",
+        ringHover: "hover:border-amber-400/70",
+      };
+    case "business-tax":
+      return {
+        icon: Briefcase,
+        topBar: "from-indigo-600 via-sky-500 to-cyan-400",
+        iconBg:
+          "bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-sm",
+        pillBg: "bg-indigo-50 text-indigo-800 border-indigo-200/80",
+        ringHover: "hover:border-indigo-400/60",
+      };
+    case "land-utilities":
+      return {
+        icon: MapPin,
+        topBar: "from-[#00534E] via-emerald-500 to-teal-400",
+        iconBg:
+          "bg-gradient-to-br from-[#00534E] to-emerald-600 text-white shadow-sm",
+        pillBg: "bg-emerald-50 text-[#00534E] border-emerald-200/80",
+        ringHover: "hover:border-emerald-400/60",
+      };
+    case "welfare-education":
+      return {
+        icon: GraduationCap,
+        topBar: "from-violet-600 via-fuchsia-500 to-rose-400",
+        iconBg:
+          "bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-sm",
+        pillBg: "bg-violet-50 text-violet-800 border-violet-200/80",
+        ringHover: "hover:border-violet-400/60",
+      };
+    case "health-environment":
+      return {
+        icon: Sparkles,
+        topBar: "from-teal-600 via-green-500 to-lime-400",
+        iconBg:
+          "bg-gradient-to-br from-teal-600 to-green-600 text-white shadow-sm",
+        pillBg: "bg-teal-50 text-teal-900 border-teal-200/80",
+        ringHover: "hover:border-teal-400/60",
+      };
+    case "employment-legal":
+      return {
+        icon: ShieldCheck,
+        topBar: "from-sky-700 via-blue-600 to-indigo-500",
+        iconBg:
+          "bg-gradient-to-br from-sky-700 to-blue-600 text-white shadow-sm",
+        pillBg: "bg-sky-50 text-sky-900 border-sky-200/80",
+        ringHover: "hover:border-sky-400/60",
+      };
+    default:
+      return {
+        icon: BookOpenCheck,
+        topBar: "from-slate-700 to-slate-500",
+        iconBg: "bg-slate-700 text-white",
+        pillBg: "bg-slate-100 text-slate-800 border-slate-200",
+        ringHover: "hover:border-slate-300",
+      };
+  }
+}
+
+export function GovGuideApp({ initialData }: GovGuideAppProps) {
+  const [services, setServices] = useState<ServiceRecord[]>(
+    initialData.services
+  );
+  const [pendingServices, setPendingServices] = useState<
+    Array<ServiceRecord & { raw_user_query?: string }>
+  >([]);
+  const [directoryTab, setDirectoryTab] = useState<"main" | "explored" | "saved">(
+    "main"
+  );
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [isListening, setIsListening] = useState(false);
+  const [largeText, setLargeText] = useState(false);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.style.fontSize = largeText ? "18.5px" : "16px";
+    }
+  }, [largeText]);
+
+  const [language, setLanguage] = useState<Language>("en");
+  const [activeView, setActiveView] = useState<ActiveView>("services");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
+  const [deptSearchTerm, setDeptSearchTerm] = useState("");
+
+  const [serviceMode, setServiceMode] = useState<"all" | "online" | "forms">(
+    "all"
+  );
+  const [speedFilter, setSpeedFilter] = useState<"all" | "oneday" | "fast">(
+    "all"
+  );
+  const [freeOnly, setFreeOnly] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<"default" | "az" | "docs" | "readiness">(
+    "default"
+  );
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState<boolean>(false);
+
+  const [selectedService, setSelectedService] = useState<ServiceRecord | null>(
+    null
+  );
+  const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>({});
+  const [accessCounts, setAccessCounts] = useState<Record<string, number>>({});
+  const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
+  const [fetchingAiService, setFetchingAiService] = useState(false);
+  const [discoverStatus, setDiscoverStatus] = useState("");
+  const [discoverError, setDiscoverError] = useState<string | null>(null);
+  const [quickAccessPage, setQuickAccessPage] = useState(0);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
+
+  async function handleFetchAndAddService(query: string) {
+    const trimmed = query.trim();
+    if (!trimmed || fetchingAiService) return;
+    setFetchingAiService(true);
+    setDiscoverError(null);
+    setDiscoverStatus("Finding official .gov.lk procedure & forms...");
+    const t1 = setTimeout(
+      () => setDiscoverStatus("Reading steps & documents from official site..."),
+      1800
+    );
+    const t2 = setTimeout(
+      () =>
+        setDiscoverStatus(
+          "Translating to Sinhala, Tamil & English and adding to directory..."
+        ),
+      3800
+    );
+    try {
+      const res = await fetch("/api/discover-service", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: trimmed }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          success?: boolean;
+          service?: ServiceRecord;
+        };
+        const added = data.service as
+          | (ServiceRecord & { raw_user_query?: string })
+          | undefined;
+        if (added) {
+          setPendingServices((prev) => {
+            const exists = prev.some((s) => s.id === added.id);
+            if (exists) {
+              return prev.map((s) => (s.id === added.id ? added : s));
+            }
+            return [added, ...prev];
+          });
+          setDirectoryTab("explored");
+          setSelectedService(added);
+          setSearchQuery("");
+        }
+      } else {
+        const errData = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setDiscoverError(
+          errData.error || `Failed to discover service (${res.status}).`
+        );
+      }
+    } catch (err) {
+      console.error("Failed to discover and add service:", err);
+      setDiscoverError("Network error while searching for service.");
+    } finally {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      setDiscoverStatus("");
+      setFetchingAiService(false);
+    }
+  }
+
+  useEffect(() => {
+    fetch("/api/pending-services")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          d: {
+            services?: Array<ServiceRecord & { raw_user_query?: string }>;
+          } | null
+        ) => {
+          if (d?.services) setPendingServices(d.services);
+        }
+      )
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    try {
+      const savedLang = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (savedLang === "en" || savedLang === "si" || savedLang === "ta") {
+        setLanguage(savedLang);
+      }
+      const savedChecklist = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
+      if (savedChecklist) {
+        setCheckedDocs(JSON.parse(savedChecklist) as Record<string, boolean>);
+      }
+      const savedCounts = window.localStorage.getItem(
+        ACCESS_COUNTS_STORAGE_KEY
+      );
+      if (savedCounts) {
+        setAccessCounts(JSON.parse(savedCounts) as Record<string, number>);
+      }
+      const savedBookmarks = window.localStorage.getItem(
+        SAVED_SERVICES_STORAGE_KEY
+      );
+      if (savedBookmarks) {
+        setSavedIds(JSON.parse(savedBookmarks) as string[]);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    } catch {}
+  }, [language, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(
+        CHECKLIST_STORAGE_KEY,
+        JSON.stringify(checkedDocs)
+      );
+    } catch {}
+  }, [checkedDocs, hydrated]);
+
+  function toggleSaveService(e: React.MouseEvent, id: string) {
+    e.stopPropagation();
+    setSavedIds((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : [id, ...prev];
+      try {
+        window.localStorage.setItem(
+          SAVED_SERVICES_STORAGE_KEY,
+          JSON.stringify(next)
+        );
+      } catch {}
+      return next;
+    });
+  }
+
+  function handleVoiceSearch() {
+    type SpeechRecInstance = {
+      lang: string;
+      interimResults: boolean;
+      onstart: () => void;
+      onend: () => void;
+      onerror: () => void;
+      onresult: (e: { results: Array<Array<{ transcript: string }>> }) => void;
+      start: () => void;
+    };
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecInstance;
+      webkitSpeechRecognition?: new () => SpeechRecInstance;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      alert("Voice search works on Google Chrome, Edge, and Android browsers.");
+      return;
+    }
+    const recognition = new SpeechRec();
+    recognition.lang =
+      language === "si" ? "si-LK" : language === "ta" ? "ta-LK" : "en-LK";
+    recognition.interimResults = false;
+    recognition.onstart = () => setIsListening(true);
+    recognition.onend = () => setIsListening(false);
+    recognition.onerror = () => setIsListening(false);
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (transcript) {
+        setSearchQuery(transcript);
+      }
+    };
+    recognition.start();
+  }
+
+  const t = UI_STRINGS[language];
+
+  const categories = useMemo(() => {
+    const knownLabels: Record<string, string> = {
+      "identity-civil": t.catIdentityCivil,
+      vehicles: t.catVehicles,
+      "business-tax": t.catBusinessTax,
+      "land-utilities": t.catLandUtilities,
+      "welfare-education": t.catWelfareEducation,
+      "health-environment":
+        language === "si"
+          ? "සෞඛ්‍ය සහ පරිසර"
+          : language === "ta"
+            ? "சுகாதாரம் & சுற்றுச்சூழல்"
+            : "Health & Environment",
+      "employment-legal":
+        language === "si"
+          ? "රැකියා සහ නීති"
+          : language === "ta"
+            ? "வேலைவாய்ப்பு & சட்டம்"
+            : "Employment & Legal",
+    };
+
+    const counts = new Map<string, number>();
+    for (const svc of services) {
+      const catId = (svc.category || "identity-civil").trim();
+      counts.set(catId, (counts.get(catId) ?? 0) + 1);
+    }
+
+    const dynamicList: Array<{ id: string; label: string; count: number }> = [
+      { id: "all", label: t.allCategories, count: services.length },
+    ];
+
+    for (const [id, label] of Object.entries(knownLabels)) {
+      dynamicList.push({ id, label, count: counts.get(id) ?? 0 });
+      counts.delete(id);
+    }
+
+    for (const [newCatId, count] of counts.entries()) {
+      const formattedLabel = newCatId
+        .split("-")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" & ");
+      dynamicList.push({ id: newCatId, label: formattedLabel, count });
+    }
+
+    return dynamicList;
+  }, [services, t, language]);
+
+  const departmentOptions = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; count: number }>();
+    for (const svc of services) {
+      if (selectedCategory !== "all" && svc.category !== selectedCategory) {
+        continue;
+      }
+      const deptKey = svc.department.en.trim();
+      const deptLabel = (svc.department[language] || svc.department.en).trim();
+      if (!deptKey) continue;
+      const existing = map.get(deptKey);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(deptKey, { key: deptKey, label: deptLabel, count: 1 });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      a.label.localeCompare(b.label)
+    );
+  }, [services, selectedCategory, language]);
+
+  const filteredDepartmentOptions = useMemo(() => {
+    const q = deptSearchTerm.trim().toLowerCase();
+    if (!q) return departmentOptions;
+    return departmentOptions.filter(
+      (d) =>
+        d.label.toLowerCase().includes(q) || d.key.toLowerCase().includes(q)
+    );
+  }, [departmentOptions, deptSearchTerm]);
+
+  const quickAccessServices = useMemo(() => {
+    return [...services].sort(
+      (a, b) => (accessCounts[b.id] ?? 0) - (accessCounts[a.id] ?? 0)
+    );
+  }, [services, accessCounts]);
+
+  const dynamicVerifiedSources = useMemo(() => {
+    const initialByHost = new Map<
+      string,
+      (typeof initialData.verified_sources)[number]
+    >();
+    for (const src of initialData.verified_sources) {
+      try {
+        const host = new URL(src.url).hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
+        if (host) initialByHost.set(host, src);
+      } catch {}
+    }
+
+    const result: typeof initialData.verified_sources = [];
+    const seenHosts = new Set<string>();
+    const gic = initialByHost.get("gic.gov.lk");
+    if (gic) {
+      result.push(gic);
+      seenHosts.add("gic.gov.lk");
+    }
+    for (const s of services) {
+      const rawUrl =
+        s.official_portal_url ||
+        s.online_service?.online_url ||
+        s.downloads_section?.downloads_page_url;
+      if (!rawUrl) continue;
+      try {
+        const parsed = new URL(rawUrl);
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+        if (!host || seenHosts.has(host)) continue;
+        seenHosts.add(host);
+        const existing = initialByHost.get(host);
+        if (existing) {
+          result.push(existing);
+        } else {
+          result.push({
+            id: `portal-${host}`,
+            name: s.department,
+            url: rawUrl,
+            scope: s.summary || s.title,
+          });
+        }
+      } catch {}
+    }
+    return result;
+  }, [initialData.verified_sources, services]);
+
+  const uniquePortalCount = dynamicVerifiedSources.length;
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const searchParam =
+      params.get("search") ||
+      window.sessionStorage.getItem("govguide_pending_search");
+    if (searchParam) {
+      setActiveView("services");
+      setDirectoryTab("main");
+      setSearchQuery(searchParam);
+      try {
+        window.sessionStorage.removeItem("govguide_pending_search");
+      } catch {}
+      window.history.replaceState({}, "", "/");
+    }
+    const handler = (e: Event) => {
+      const q = (e as CustomEvent<{ query?: string }>).detail?.query || "";
+      setActiveView("services");
+      setDirectoryTab("main");
+      if (q) setSearchQuery(q);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.addEventListener("govguide:search-homepage", handler);
+    return () =>
+      window.removeEventListener("govguide:search-homepage", handler);
+  }, []);
+
+  const filteredServices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = services.filter((svc) => {
+      if (selectedCategory !== "all" && svc.category !== selectedCategory) {
+        return false;
+      }
+      if (
+        selectedDepartment !== "all" &&
+        svc.department.en.trim() !== selectedDepartment
+      ) {
+        return false;
+      }
+      if (serviceMode === "online" && !svc.online_service?.is_available) {
+        return false;
+      }
+      if (
+        serviceMode === "forms" &&
+        !((svc.downloads_section?.required_forms?.length ?? 0) > 0)
+      ) {
+        return false;
+      }
+      if (speedFilter !== "all") {
+        const timeEn = (svc.estimated_processing_time?.en || "").toLowerCase();
+        if (
+          speedFilter === "oneday" &&
+          !/(same day|one-day|one day|instant|immediate|24 hours|minutes)/i.test(
+            timeEn
+          )
+        ) {
+          return false;
+        }
+        if (
+          speedFilter === "fast" &&
+          !/(same day|one-day|one day|instant|1-3|2-3|3-5|5-7|7-10|1 week|2 weeks|days)/i.test(
+            timeEn
+          )
+        ) {
+          return false;
+        }
+      }
+      if (freeOnly) {
+        const feeText = (svc.official_fees_lkr?.en || []).join(" ").toLowerCase();
+        if (!/(free|no fee|lkr 0|rs\.?\s*0\b)/i.test(feeText)) {
+          return false;
+        }
+      }
+      if (!q) return true;
+      const searchable = [
+        svc.title.en,
+        svc.title.si,
+        svc.title.ta,
+        svc.department.en,
+        svc.department.si,
+        svc.department.ta,
+        svc.summary.en,
+        svc.summary.si,
+        svc.summary.ta,
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (searchable.includes(q)) return true;
+      const stopWords = new Set([
+        "sri",
+        "lanka",
+        "and",
+        "the",
+        "for",
+        "of",
+        "in",
+        "registration",
+        "renewal",
+        "application",
+        "certificate",
+        "permit",
+        "license",
+        "national",
+        "authority",
+        "department",
+        "ministry",
+        "board",
+        "service",
+      ]);
+      const tokens = q
+        .replace(/[^a-z0-9\u0D80-\u0DFF\u0B80-\u0BFF]+/gi, " ")
+        .split(/\s+/)
+        .filter((w) => w.length >= 2 && !stopWords.has(w));
+      if (tokens.length === 0) return false;
+      return tokens.every((t) => searchable.includes(t));
+    });
+
+    if (sortBy === "az") {
+      return [...list].sort((a, b) =>
+        (a.title[language] || a.title.en).localeCompare(
+          b.title[language] || b.title.en
+        )
+      );
+    }
+    if (sortBy === "docs") {
+      return [...list].sort((a, b) => {
+        const countA =
+          a.required_documents.originals.length +
+          a.required_documents.certified_photocopies.length;
+        const countB =
+          b.required_documents.originals.length +
+          b.required_documents.certified_photocopies.length;
+        return countA - countB;
+      });
+    }
+    if (sortBy === "readiness") {
+      return [...list].sort((a, b) => {
+        const idsA = [
+          ...a.required_documents.originals.map((d) => d.id),
+          ...a.required_documents.certified_photocopies.map((d) => d.id),
+        ];
+        const idsB = [
+          ...b.required_documents.originals.map((d) => d.id),
+          ...b.required_documents.certified_photocopies.map((d) => d.id),
+        ];
+        const pctA =
+          idsA.length > 0
+            ? idsA.filter((id) => checkedDocs[id]).length / idsA.length
+            : 0;
+        const pctB =
+          idsB.length > 0
+            ? idsB.filter((id) => checkedDocs[id]).length / idsB.length
+            : 0;
+        return pctB - pctA;
+      });
+    }
+    return list;
+  }, [
+    services,
+    searchQuery,
+    selectedCategory,
+    selectedDepartment,
+    serviceMode,
+    speedFilter,
+    freeOnly,
+    sortBy,
+    language,
+    checkedDocs,
+  ]);
+
+  const savedServicesList = useMemo(() => {
+    const all = [...services, ...pendingServices];
+    return savedIds
+      .map((id) => all.find((s) => s.id === id))
+      .filter((s): s is ServiceRecord => Boolean(s));
+  }, [services, pendingServices, savedIds]);
+
+  const activeFilterCount =
+    (selectedCategory !== "all" ? 1 : 0) +
+    (selectedDepartment !== "all" ? 1 : 0) +
+    (serviceMode !== "all" ? 1 : 0) +
+    (speedFilter !== "all" ? 1 : 0) +
+    (freeOnly ? 1 : 0);
+
+  function resetAllFilters() {
+    setSelectedCategory("all");
+    setSelectedDepartment("all");
+    setDeptSearchTerm("");
+    setServiceMode("all");
+    setSpeedFilter("all");
+    setFreeOnly(false);
+    setSortBy("default");
+    setSearchQuery("");
+  }
+
+  const hasExactTitleMatch = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (q.length < 3) return false;
+    return [...services, ...pendingServices].some(
+      (svc) =>
+        svc.title.en.toLowerCase() === q ||
+        svc.title.si.toLowerCase() === q ||
+        svc.title.ta.toLowerCase() === q
+    );
+  }, [searchQuery, services, pendingServices]);
+
+  function handleOpenService(service: ServiceRecord) {
+    setSelectedService(service);
+    setAccessCounts((prev) => {
+      const next = { ...prev, [service.id]: (prev[service.id] ?? 0) + 1 };
+      try {
+        window.localStorage.setItem(
+          ACCESS_COUNTS_STORAGE_KEY,
+          JSON.stringify(next)
+        );
+      } catch {}
+      return next;
+    });
+  }
+
+  function handleServiceCached(_newService: ServiceRecord) {
+    // Disabled
+  }
+
+  function handleToggleDoc(docId: string) {
+    setCheckedDocs((prev) => ({
+      ...prev,
+      [docId]: !prev[docId],
+    }));
+  }
+
+  function handleResetServiceDocs(docIds: string[]) {
+    setCheckedDocs((prev) => {
+      const next = { ...prev };
+      for (const id of docIds) {
+        delete next[id];
+      }
+      return next;
+    });
+  }
+
+  function handleAskAiFromService(service: ServiceRecord) {
+    const prompts: Record<Language, string> = {
+      en: `Explain the documents, steps, and fees for: ${service.title.en}`,
+      si: `${service.title.si} සඳහා අවශ්‍ය ලේඛන, පියවර සහ ගාස්තු පැහැදිලි කරන්න`,
+      ta: `${service.title.ta} என்பதற்கான ஆவணங்கள், படிகள் மற்றும் கட்டணங்களை விளக்கவும்`,
+    };
+    setSelectedService(null);
+    setQueuedPrompt(prompts[language]);
+    setActiveView("assistant");
+  }
+
+  // Live SL Gov Office Hours & Expiry Alert Check
+  const [expiringAlerts, setExpiringAlerts] = useState<
+    Array<{ id: string; type: string; label: string; daysLeft: number }>
+  >([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("govguide_doc_expiry_v1");
+      if (!raw) return;
+      const docs = JSON.parse(raw) as Array<{
+        id: string;
+        type: string;
+        label: string;
+        expiryDate: string;
+      }>;
+      const urgent = docs
+        .map((d) => ({
+          ...d,
+          daysLeft: Math.ceil(
+            (new Date(d.expiryDate).getTime() - Date.now()) /
+              (1000 * 60 * 60 * 24)
+          ),
+        }))
+        .filter((d) => d.daysLeft <= 30);
+      setExpiringAlerts(urgent);
+    } catch {}
+  }, [activeView]);
+
+  const isSlOfficeOpen = (() => {
+    try {
+      const slDate = new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" })
+      );
+      const day = slDate.getDay();
+      const mins = slDate.getHours() * 60 + slDate.getMinutes();
+      return day >= 1 && day <= 5 && mins >= 8 * 60 + 30 && mins <= 16 * 60 + 15;
+    } catch {
+      return false;
+    }
+  })();
+  return (
+    <div className="min-h-screen flex flex-col pb-24 sm:pb-12">
+      <HotlineBanner
+        language={language}
+        officeTips={initialData.office_tips}
+      />
+
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-2xs">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveView("services")}
+              className="flex items-center gap-3 text-left group"
+            >
+              <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8D153A] via-[#7A1132] to-[#EB7400] text-white shadow-md transition-transform duration-200 group-hover:scale-105">
+                <Landmark className="h-5 w-5" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#FFBE29]" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                    {t.appName}
+                  </h1>
+                  <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#00534E] border border-emerald-200">
+                    LK .gov.lk
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold border ${
+                      isSlOfficeOpen
+                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                        : "bg-amber-50 text-amber-800 border-amber-200"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isSlOfficeOpen ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                      }`}
+                    />
+                    {isSlOfficeOpen ? "Offices Open" : "Offices Closed"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 sm:text-xs">
+                  {t.tagline}
+                </p>
+              </div>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <div
+              className="flex items-center rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1 shadow-2xs"
+              role="group"
+              aria-label="Language switcher"
+            >
+              {(
+                [
+                  { code: "en", label: "English" },
+                  { code: "si", label: "සිංහල" },
+                  { code: "ta", label: "தமிழ்" },
+                ] as const
+              ).map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => setLanguage(lang.code)}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all duration-200 ${
+                    language === lang.code
+                      ? "bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] text-white shadow-sm scale-[1.02]"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              ))}
+            </div>
+
+              {/* Magnify In / Out Buttons (ZoomOut & ZoomIn Icons Only) */}
+            <div
+              className="flex items-center rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1 shadow-2xs"
+              role="group"
+              aria-label="Text size switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setLargeText(false)}
+                title="Normal Text Size"
+                aria-label="Zoom Out Text"
+                className={`flex items-center justify-center rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
+                  !largeText
+                    ? "bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <ZoomOut className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLargeText(true)}
+                title="Magnify Text"
+                aria-label="Zoom In Text"
+                className={`flex items-center justify-center rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
+                  largeText
+                    ? "bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <ZoomIn className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mx-auto hidden max-w-5xl px-6 sm:flex gap-1 border-t border-slate-100/90">
+          <button
+            type="button"
+            onClick={() => setActiveView("services")}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              activeView === "services"
+                ? "border-[#8D153A] text-[#8D153A]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <BookOpenCheck className="h-4 w-4" />
+            <span>{t.navServices}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("assistant")}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              activeView === "assistant"
+                ? "border-[#8D153A] text-[#8D153A]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <MessageSquareText className="h-4 w-4" />
+            <span>{t.navAssistant}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("portals")}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              activeView === "portals"
+                ? "border-[#8D153A] text-[#8D153A]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <Globe className="h-4 w-4" />
+            <span>{t.navPortals}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("tools")}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              activeView === "tools"
+                ? "border-[#8D153A] text-[#8D153A]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <Calculator className="h-4 w-4" />
+            <span>
+              {language === "si"
+                ? "මෙවලම් (Tools)"
+                : language === "ta"
+                  ? "கருவிகள்"
+                  : "Tools"}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("hotlines")}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              activeView === "hotlines"
+                ? "border-[#8D153A] text-[#8D153A]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <PhoneCall className="h-4 w-4" />
+            <span>{language === "si" ? "හදිසි අංක" : "Hotlines"}</span>
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-4 sm:px-6 sm:py-6">
+        {activeView === "services" && (
+          <div className="space-y-5">
+            {expiringAlerts.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950 shadow-2xs">
+                <div className="font-semibold">
+                  ⚠️{" "}
+                  {expiringAlerts[0].daysLeft < 0
+                    ? `Your ${expiringAlerts[0].type} (${expiringAlerts[0].label}) expired ${Math.abs(expiringAlerts[0].daysLeft)} days ago!`
+                    : `Your ${expiringAlerts[0].type} (${expiringAlerts[0].label}) expires in ${expiringAlerts[0].daysLeft} days!`}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveView("tools")}
+                  className="rounded-xl bg-amber-500 px-3 py-1 text-[11px] font-extrabold text-slate-950 hover:bg-amber-400"
+                >
+                  View Tracker →
+                </button>
+              </div>
+            )}
+
+            <section className="animate-fade-up relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#8D153A] via-[#6E102D] to-[#00534E] p-5 text-white shadow-xl sm:p-7">
+              <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#FFBE29]/25 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-16 left-1/4 h-48 w-48 rounded-full bg-[#EB7400]/25 blur-3xl" />
+              <div className="sl-ribbon-animated absolute left-0 right-0 top-0 h-1.5" />
+
+              <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="max-w-xl space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide text-[#FFE699] backdrop-blur-xs">
+                      <Sparkles className="h-3.5 w-3.5 text-[#FFBE29]" />
+                      <span>{t.heroGreeting}</span>
+                    </span>
+                  </div>
+                  <h2 className="text-xl font-extrabold leading-tight sm:text-2xl">
+                    {t.heroTitle}
+                  </h2>
+                  <p className="text-xs leading-relaxed text-rose-50/95 sm:text-sm">
+                    {t.heroSubtitle}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-amber-100 backdrop-blur-xs">
+                      <ListChecks className="h-3.5 w-3.5 text-[#FFBE29]" />
+                      <strong>{services.length}</strong> {t.totalServicesLabel}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-emerald-100 backdrop-blur-xs">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                      <strong>{uniquePortalCount}</strong>{" "}
+                      {language === "si"
+                        ? ".gov.lk වෙබ් අඩවි"
+                        : language === "ta"
+                          ? ".gov.lk தளங்கள்"
+                          : ".gov.lk Portals"}
+                    </span>
+                    <a
+                      href="tel:1919"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-white backdrop-blur-xs transition hover:border-[#FFBE29]/50 hover:bg-black/40"
+                    >
+                      <PhoneCall className="h-3.5 w-3.5 text-amber-300" />
+                      {t.statsHotline}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2.5 sm:items-end shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("assistant")}
+                    className="btn-shimmer relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FFBE29] to-[#F59E0B] px-5 py-3 text-xs font-extrabold text-slate-950 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 sm:text-sm"
+                  >
+                    <MessageSquareText className="h-4 w-4" />
+                    <span>{t.heroAiCta}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const input = document.querySelector<HTMLInputElement>(
+                        'input[type="search"], input[type="text"]'
+                      );
+                      input?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                      input?.focus();
+                    }}
+                    className="group inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-300/40 bg-gradient-to-r from-[#00534E] to-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200/70 hover:shadow-lg active:scale-95"
+                  >
+                    <Sparkles className="h-4 w-4 text-[#FFBE29]" />
+                    <span>
+                      {language === "si"
+                        ? "නව සේවාවක් එක් කරන්න"
+                        : language === "ta"
+                          ? "புதிய சேவையைச் சேர்க்கவும்"
+                          : "Add New Service"}
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5 text-emerald-200 transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative mt-5 border-t border-white/15 pt-3.5">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-[#FFBE29]" />
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-100/95">
+                      {t.quickAccessLabel}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label="Previous Quick Access Services"
+                      disabled={quickAccessPage === 0}
+                      onClick={() =>
+                        setQuickAccessPage((p) => Math.max(0, p - 1))
+                      }
+                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white/80 transition hover:border-[#FFBE29]/60 hover:bg-white/20 hover:text-white active:scale-95 disabled:opacity-35 disabled:pointer-events-none"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5 rotate-180" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next Quick Access Services"
+                      disabled={
+                        quickAccessPage >=
+                        Math.max(
+                          1,
+                          Math.ceil(quickAccessServices.length / 3)
+                        ) -
+                          1
+                      }
+                      onClick={() => {
+                        const totalPages = Math.max(
+                          1,
+                          Math.ceil(quickAccessServices.length / 3)
+                        );
+                        setQuickAccessPage((p) =>
+                          Math.min(totalPages - 1, p + 1)
+                        );
+                      }}
+                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white/80 transition hover:border-[#FFBE29]/60 hover:bg-white/20 hover:text-white active:scale-95 disabled:opacity-35 disabled:pointer-events-none"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <div
+                  id="quick-access-scroll"
+                  className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+                >
+                  {quickAccessServices
+                    .slice(quickAccessPage * 3, quickAccessPage * 3 + 3)
+                    .map((svc) => {
+                      const Icon = getCategoryTheme(svc.category).icon;
+                      return (
+                        <button
+                          key={svc.id}
+                          type="button"
+                          onClick={() => handleOpenService(svc)}
+                          className="group flex w-full items-center justify-between gap-2 rounded-xl border border-white/20 bg-gradient-to-r from-white/15 to-white/10 px-3 py-2 text-[11px] font-semibold text-white shadow-xs backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FFBE29]/60 hover:from-white/25 hover:to-white/15 hover:shadow-md active:scale-95"
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-[#FFBE29]/20 text-[#FFBE29] transition group-hover:bg-[#FFBE29] group-hover:text-slate-950">
+                              <Icon className="h-3 w-3" />
+                            </span>
+                            <span className="truncate">
+                              {svc.title[language]}
+                            </span>
+                          </div>
+                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/60 transition-transform group-hover:translate-x-0.5 group-hover:text-[#FFBE29]" />
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+            </section>
+            {/* Search Bar (with Voice Search Mic) + Filters Trigger Button */}
+            <div
+              className="space-y-3 animate-fade-up rounded-3xl border border-slate-200/90 bg-white/95 p-3.5 shadow-sm backdrop-blur-md sm:p-4"
+              style={{ animationDelay: "60ms" }}
+            >
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={
+                      isListening
+                        ? language === "si"
+                          ? "කතා කරන්න... (Listening...)"
+                          : "Listening..."
+                        : t.searchPlaceholder
+                    }
+                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-3 pl-10 pr-16 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-[#8D153A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8D153A]/15"
+                  />
+                  {/* Voice Search Mic Button */}
+                  <button
+                    type="button"
+                    onClick={handleVoiceSearch}
+                    title="Voice Search (Sinhala / Tamil / English)"
+                    aria-label="Voice Search"
+                    className={`absolute ${
+                      searchQuery ? "right-9" : "right-2.5"
+                    } top-1/2 -translate-y-1/2 rounded-full p-1.5 transition ${
+                      isListening
+                        ? "bg-rose-600 text-white animate-pulse"
+                        : "text-slate-500 hover:bg-slate-200 hover:text-[#8D153A]"
+                    }`}
+                  >
+                    <Mic className="h-4 w-4" />
+                  </button>
+
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
+                      aria-label={t.clearSearch}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Open Dedicated Filter Modal Button */}
+                <button
+                  type="button"
+                  onClick={() => setIsFilterModalOpen(true)}
+                  className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-3 py-3 sm:px-4 text-xs font-extrabold shadow-2xs transition active:scale-95 ${
+                    activeFilterCount > 0 || sortBy !== "default"
+                      ? "border-[#8D153A] bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] text-white"
+                      : "border-slate-200 bg-white text-slate-800 hover:border-[#8D153A]/40 hover:bg-rose-50/40"
+                  }`}
+                >
+                  <Filter className="h-4 w-4 shrink-0" />
+                  <span>
+                    {language === "si"
+                      ? "පෙරහන්"
+                      : language === "ta"
+                        ? "வடிகட்டி"
+                        : "Filters"}
+                  </span>
+                  {activeFilterCount > 0 && (
+                    <span className="flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-white text-[10px] sm:text-[11px] font-extrabold text-[#8D153A]">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Scrollable Category Bar with Mobile & Desktop Handle Arrows */}
+              <div className="relative flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Scroll categories left"
+                  onClick={() => {
+                    const el = document.getElementById("category-pills-strip");
+                    el?.scrollBy({ left: -180, behavior: "smooth" });
+                  }}
+                  className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs transition hover:border-[#8D153A] hover:text-[#8D153A] active:scale-95"
+                >
+                  <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 rotate-180" />
+                </button>
+
+                <div
+                  id="category-pills-strip"
+                  className="flex flex-1 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 scroll-smooth"
+                >
+                  {categories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat.id);
+                        setSelectedDepartment("all");
+                      }}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all duration-200 active:scale-95 ${
+                        selectedCategory === cat.id
+                          ? "bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white"
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                          selectedCategory === cat.id
+                            ? "bg-white/20 text-white"
+                            : "bg-slate-200/80 text-slate-600"
+                        }`}
+                      >
+                        {cat.count}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Scroll categories right"
+                  onClick={() => {
+                    const el = document.getElementById("category-pills-strip");
+                    el?.scrollBy({ left: 180, behavior: "smooth" });
+                  }}
+                  className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs transition hover:border-[#8D153A] hover:text-[#8D153A] active:scale-95"
+                >
+                  <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </button>
+              </div>
+
+              {/* Active Filter Summary Chips */}
+              {(activeFilterCount > 0 || sortBy !== "default") && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                      {filteredServices.length} / {services.length}
+                    </span>
+
+                    {selectedDepartment !== "all" && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDepartment("all")}
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-900 hover:bg-emerald-200"
+                      >
+                        <Building2 className="h-3 w-3 shrink-0" />
+                        <span className="max-w-[160px] truncate">
+                          {departmentOptions.find(
+                            (d) => d.key === selectedDepartment
+                          )?.label || selectedDepartment}
+                        </span>
+                        <X className="h-3 w-3 shrink-0" />
+                      </button>
+                    )}
+
+                    {serviceMode !== "all" && (
+                      <button
+                        type="button"
+                        onClick={() => setServiceMode("all")}
+                        className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-bold text-[#8D153A] hover:bg-rose-200"
+                      >
+                        <span>
+                          {serviceMode === "online"
+                            ? "Online Portal"
+                            : "Forms Available"}
+                        </span>
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+
+                    {speedFilter !== "all" && (
+                      <button
+                        type="button"
+                        onClick={() => setSpeedFilter("all")}
+                        className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-200"
+                      >
+                        <span>
+                          {speedFilter === "oneday"
+                            ? "One-Day Service"
+                            : "Within 1-2 Weeks"}
+                        </span>
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+
+                    {freeOnly && (
+                      <button
+                        type="button"
+                        onClick={() => setFreeOnly(false)}
+                        className="inline-flex items-center gap-1 rounded-full bg-teal-100 px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-200"
+                      >
+                        <span>Free Services</span>
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-[#8D153A] transition hover:bg-rose-100"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Reset</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Live Explore Banner */}
+            {searchQuery.trim().replace(/[^a-zA-Z0-9\u0D80-\u0DFF\u0B80-\u0BFF]/g, "").length >= 3 && !hasExactTitleMatch && (
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-2.5 shadow-xs">
+                <p className="text-xs font-medium text-amber-900">
+                  {language === "si"
+                    ? `ලැයිස්තුවේ නැද්ද? "${searchQuery.trim()}" සඳහා නිල .gov.lk මාර්ගෝපදේශය සොයන්න`
+                    : language === "ta"
+                      ? `பட்டியலில் இல்லையா? "${searchQuery.trim()}" க்கான அதிகாரப்பூர்வ வழிகாட்டியைத் தேடுங்கள்`
+                      : `Not in our list yet? Find the official .gov.lk guide for "${searchQuery.trim()}"`}
+                </p>
+                <button
+                  type="button"
+                  disabled={fetchingAiService}
+                  onClick={() => void handleFetchAndAddService(searchQuery)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#EB7400] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 active:scale-95 disabled:opacity-60"
+                >
+                  {fetchingAiService
+                    ? discoverStatus || "Searching..."
+                    : language === "si"
+                      ? "AI මගින් සොයන්න"
+                      : language === "ta"
+                        ? "AI மூலம் தேடுங்கள்"
+                        : "Explore with AI"}
+                </button>
+              </div>
+            )}
+
+            {/* Directory Tabs: Main Services | Saved (⭐) | Explored by Users */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/90 p-2 shadow-xs backdrop-blur-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDirectoryTab("main")}
+                  className={`rounded-xl px-3 py-2 text-xs font-bold transition ${
+                    directoryTab === "main"
+                      ? "bg-[#8D153A] text-white shadow-xs"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  {language === "si"
+                    ? `ප්‍රධාන සේවා (${services.length})`
+                    : language === "ta"
+                      ? `முதன்மை சேவைகள் (${services.length})`
+                      : `Main Services (${services.length})`}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDirectoryTab("saved")}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                    directoryTab === "saved"
+                      ? "bg-amber-500 text-slate-950 shadow-xs"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  <Star className="h-3.5 w-3.5 fill-current" />
+                  <span>
+                    {language === "si"
+                      ? `සුරැකි (${savedServicesList.length})`
+                      : language === "ta"
+                        ? `சேமித்தவை (${savedServicesList.length})`
+                        : `Saved (${savedServicesList.length})`}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDirectoryTab("explored")}
+                  className={`rounded-xl px-3 py-2 text-xs font-bold transition ${
+                    directoryTab === "explored"
+                      ? "bg-[#00534E] text-white shadow-xs"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  {language === "si"
+                    ? `නව සේවාවන් (${pendingServices.length})`
+                    : language === "ta"
+                      ? `புதிய சேவைகள் (${pendingServices.length})`
+                      : `Explored by Users (${pendingServices.length})`}
+                </button>
+              </div>
+            </div>
+
+            {directoryTab === "saved" ? (
+              savedServicesList.length === 0 ? (
+                <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-10 text-center shadow-xs space-y-2">
+                  <Star className="mx-auto h-8 w-8 text-amber-400" />
+                  <p className="text-sm font-bold text-slate-800">
+                    No saved services yet
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Tap the Star (⭐) icon on any service card to bookmark it here for quick access.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {savedServicesList.map((service) => {
+                    const theme = getCategoryTheme(service.category);
+                    const Icon = theme.icon;
+                    return (
+                      <article
+                        key={service.id}
+                        onClick={() => handleOpenService(service)}
+                        className="cursor-pointer rounded-3xl border border-amber-200 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-md space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${theme.iconBg}`}
+                            >
+                              <Icon className="h-5 w-5" />
+                            </div>
+                            <span className="truncate text-xs font-bold text-[#00534E]">
+                              {service.department[language] || service.department.en}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => toggleSaveService(e, service.id)}
+                            className="rounded-xl bg-amber-50 p-2 text-amber-500 hover:bg-amber-100"
+                            title="Remove from Saved"
+                          >
+                            <Star className="h-4 w-4 fill-amber-400" />
+                          </button>
+                        </div>
+                        <h3 className="text-base font-bold text-slate-900">
+                          {service.title[language] || service.title.en}
+                        </h3>
+                        <p className="text-xs text-slate-600 line-clamp-2">
+                          {service.summary[language] || service.summary.en}
+                        </p>
+                      </article>
+                    );
+                  })}
+                </div>
+              )
+            ) : directoryTab === "explored" ? (
+              pendingServices.length === 0 ? (
+                <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-10 text-center shadow-xs">
+                  <p className="text-sm font-medium text-slate-600">
+                    No user-explored services pending verification yet. Search
+                    for any missing service above to discover and add it here.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {pendingServices.map((svc) => (
+                    <div
+                      key={svc.id}
+                      onClick={() => handleOpenService(svc)}
+                      className="cursor-pointer flex flex-col justify-between rounded-3xl border border-emerald-200/80 bg-white/95 p-5 shadow-xs transition hover:shadow-md"
+                    >
+                      <div className="space-y-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+                          Community Explored • Pending Verification
+                        </span>
+                        <h3 className="text-base font-extrabold text-slate-900">
+                          {svc.title[language] || svc.title.en}
+                        </h3>
+                        {svc.raw_user_query && (
+                          <p className="text-[11px] font-medium text-slate-500">
+                            Searched via: &ldquo;{svc.raw_user_query}&rdquo;
+                          </p>
+                        )}
+                        <p className="text-xs font-semibold text-[#00534E]">
+                          {svc.department[language] || svc.department.en}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : filteredServices.length === 0 ? (
+              <div className="animate-fade-up rounded-3xl border border-slate-200 bg-white/90 backdrop-blur-md p-8 text-center shadow-xs">
+                <p className="text-sm font-medium text-slate-600">
+                  {t.noResults}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  {searchQuery.trim().replace(/[^a-zA-Z0-9\u0D80-\u0DFF\u0B80-\u0BFF]/g, "").length >= 3 && (
+                    <button
+                      type="button"
+                      disabled={fetchingAiService}
+                      onClick={() => void handleFetchAndAddService(searchQuery)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#EB7400] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 active:scale-95 disabled:opacity-60"
+                    >
+                      {fetchingAiService ? (
+                        <span>
+                          {discoverStatus ||
+                            "Finding official .gov.lk procedure & forms..."}
+                        </span>
+                      ) : (
+                        <span>
+                          {language === "si"
+                            ? `"${searchQuery.trim()}" සේවාව සොයන්න`
+                            : language === "ta"
+                              ? `"${searchQuery.trim()}" சேவையைக் கண்டறியவும்`
+                              : `Discover "${searchQuery.trim()}" Guide`}
+                        </span>
+                      )}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 active:scale-95"
+                  >
+                    {t.clearSearch}
+                  </button>
+                </div>
+                {discoverError && (
+                  <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                    {discoverError}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {filteredServices.map((service, idx) => {
+                  const theme = getCategoryTheme(service.category);
+                  const Icon = theme.icon;
+                  const isSaved = savedIds.includes(service.id);
+                  const allDocIds = [
+                    ...service.required_documents.originals.map((d) => d.id),
+                    ...service.required_documents.certified_photocopies.map(
+                      (d) => d.id
+                    ),
+                  ];
+                  const readyCount = allDocIds.filter(
+                    (id) => checkedDocs[id]
+                  ).length;
+                  const pct =
+                    allDocIds.length > 0
+                      ? Math.round((readyCount / allDocIds.length) * 100)
+                      : 0;
+                  const isReady =
+                    allDocIds.length > 0 && readyCount === allDocIds.length;
+                  const primaryFee =
+                    service.official_fees_lkr?.[language]?.[0] ?? "";
+
+                  return (
+                    <article
+                      key={service.id}
+                      style={{ animationDelay: `${(idx + 1) * 40}ms` }}
+                      onClick={() => handleOpenService(service)}
+                      className={`animate-fade-up group relative cursor-pointer overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 backdrop-blur-md shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-xl flex flex-col justify-between ${theme.ringHover}`}
+                    >
+                      <div
+                        className={`h-1.5 w-full bg-gradient-to-r ${theme.topBar}`}
+                      />
+
+                      <div className="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div
+                                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${theme.iconBg}`}
+                              >
+                                <Icon className="h-5 w-5" />
+                              </div>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold min-w-0 ${theme.pillBg}`}
+                              >
+                                <ShieldCheck className="h-3 w-3 shrink-0" />
+                                <span className="truncate">
+                                  {service.department[language] ||
+                                    service.department.en}
+                                </span>
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={(e) => toggleSaveService(e, service.id)}
+                              aria-label={isSaved ? "Remove bookmark" : "Save service"}
+                              className={`shrink-0 rounded-xl p-2 transition active:scale-90 ${
+                                isSaved
+                                  ? "bg-amber-50 text-amber-500"
+                                  : "text-slate-300 hover:bg-slate-100 hover:text-amber-500"
+                              }`}
+                            >
+                              <Star
+                                className={`h-4 w-4 ${
+                                  isSaved ? "fill-amber-400" : ""
+                                }`}
+                              />
+                            </button>
+                          </div>
+
+                          <h3 className="mt-3.5 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#8D153A]">
+                            {service.title[language] || service.title.en}
+                          </h3>
+                          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 line-clamp-2">
+                            {service.summary[language] || service.summary.en}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 space-y-3">
+                          <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-slate-700">
+                              <ListChecks className="h-3 w-3 text-[#8D153A]" />
+                              {allDocIds.length} {t.docsCountLabel}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-slate-700">
+                              <FileCheck2 className="h-3 w-3 text-[#00534E]" />
+                              {service.step_by_step_process?.length ?? 0}{" "}
+                              {t.stepsCountLabel}
+                            </span>
+                            {service.online_service?.is_available && (
+                              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-1 text-emerald-800">
+                                <Wifi className="h-3 w-3" />
+                                Online
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="space-y-1.5 text-[11px] text-slate-600">
+                            <div className="flex items-center gap-1.5">
+                              <Clock className="h-3.5 w-3.5 text-[#00534E] shrink-0" />
+                              <span className="truncate font-medium">
+                                {service.estimated_processing_time?.[language] ??
+                                  ""}
+                              </span>
+                            </div>
+                            {primaryFee && (
+                              <div className="flex items-center gap-1.5">
+                                <Coins className="h-3.5 w-3.5 text-[#EB7400] shrink-0" />
+                                <span className="truncate font-medium">
+                                  {primaryFee}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div
+                            className={`rounded-2xl p-3 transition-colors ${
+                              isReady
+                                ? "bg-emerald-50 border border-emerald-200"
+                                : "bg-slate-50/90 border border-slate-100"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span
+                                className={
+                                  isReady
+                                    ? "text-emerald-900"
+                                    : "text-slate-700"
+                                }
+                              >
+                                {readyCount}/{allDocIds.length} {t.docsReady}
+                              </span>
+                              <span
+                                className={
+                                  isReady
+                                    ? "text-emerald-700 font-bold"
+                                    : "text-[#00534E]"
+                                }
+                              >
+                                {isReady ? t.allReadyBadge : `${pct}%`}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#00534E] via-emerald-500 to-teal-400 transition-all duration-500 ease-out"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-0.5 text-xs font-bold text-[#8D153A]">
+                            <span>{t.viewChecklist}</span>
+                            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeView === "assistant" && (
+          <AiAssistantView
+            language={language}
+            checkedDocs={checkedDocs}
+            onToggleDoc={handleToggleDoc}
+            queuedPrompt={queuedPrompt}
+            onConsumeQueuedPrompt={() => setQueuedPrompt(null)}
+            onServiceCached={handleServiceCached}
+          />
+        )}
+
+        {activeView === "portals" && (
+          <PortalsView
+            language={language}
+            sources={dynamicVerifiedSources}
+            disclaimer={initialData.metadata.disclaimer[language]}
+          />
+        )}
+
+        {activeView === "tools" && <CitizenToolsView language={language} />}
+                {activeView === "hotlines" && (
+          <HotlinesView
+            language={language}
+            services={[...services, ...pendingServices]}
+          />
+        )}
+
+      </main>
+
+      {/* Dedicated Filter & Sort Modal Drawer */}
+      {isFilterModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 backdrop-blur-[2px] sm:items-center sm:p-4 animate-fade-in"
+          onClick={() => setIsFilterModalOpen(false)}
+        >
+          <div
+            className="flex max-h-[90dvh] w-full max-w-xl flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl overflow-hidden animate-sheet-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] px-5 py-4 text-white">
+              <div className="flex items-center gap-2.5">
+                <Filter className="h-5 w-5 text-[#FFBE29]" />
+                <div>
+                  <h3 className="text-sm font-extrabold sm:text-base">
+                    {language === "si"
+                      ? "සේවා පෙරහන් සහ පෙළගැස්වීම"
+                      : language === "ta"
+                        ? "சேவை வடிகட்டி & வரிசைப்படுத்தல்"
+                        : "Filter & Sort Services"}
+                  </h3>
+                  <p className="text-[11px] text-rose-100">
+                    {filteredServices.length} of {services.length} services match
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFilterModalOpen(false)}
+                className="rounded-xl bg-white/15 p-2 text-white hover:bg-white/25"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+              {/* Category Filter */}
+              <div className="space-y-2">
+                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                  <BookOpenCheck className="h-3.5 w-3.5 text-[#8D153A]" />
+                  <span>Category</span>
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat.id);
+                        setSelectedDepartment("all");
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                        selectedCategory === cat.id
+                          ? "bg-[#8D153A] text-white shadow-xs"
+                          : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      <span className="opacity-75 text-[10px]">({cat.count})</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sort By */}
+              <div className="space-y-2">
+                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                  <ArrowUpDown className="h-3.5 w-3.5 text-[#8D153A]" />
+                  <span>Sort Order</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: "default", label: "Recommended" },
+                      { id: "az", label: "Name (A → Z)" },
+                      { id: "docs", label: "Fewest Documents" },
+                      { id: "readiness", label: "Checklist Progress %" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSortBy(opt.id)}
+                      className={`rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition ${
+                        sortBy === opt.id
+                          ? "border-[#8D153A] bg-rose-50 text-[#8D153A]"
+                          : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Service Mode & Speed */}
+              <div className="space-y-2">
+                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                  <Zap className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Service Type &amp; Processing Speed</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setServiceMode((m) => (m === "online" ? "all" : "online"))
+                    }
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                      serviceMode === "online"
+                        ? "border-emerald-600 bg-emerald-50 text-emerald-900"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <Wifi className="h-4 w-4 text-emerald-600" />
+                    <span>Online Portal Available</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setServiceMode((m) => (m === "forms" ? "all" : "forms"))
+                    }
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                      serviceMode === "forms"
+                        ? "border-indigo-600 bg-indigo-50 text-indigo-900"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <Download className="h-4 w-4 text-indigo-600" />
+                    <span>Downloadable Forms</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSpeedFilter((s) => (s === "oneday" ? "all" : "oneday"))
+                    }
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                      speedFilter === "oneday"
+                        ? "border-amber-500 bg-amber-50 text-amber-900"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <Zap className="h-4 w-4 text-amber-500" />
+                    <span>One-Day / Same-Day</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setFreeOnly((v) => !v)}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                      freeOnly
+                        ? "border-teal-600 bg-teal-50 text-teal-900"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <Coins className="h-4 w-4 text-teal-600" />
+                    <span>Free / No Gov Fee</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Ministry / Department Selector */}
+              <div className="space-y-2">
+                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                  <Building2 className="h-3.5 w-3.5 text-[#00534E]" />
+                  <span>
+                    Ministry / Department ({departmentOptions.length})
+                  </span>
+                </label>
+
+                <input
+                  type="text"
+                  value={deptSearchTerm}
+                  onChange={(e) => setDeptSearchTerm(e.target.value)}
+                  placeholder="Search ministry or department..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 focus:border-[#00534E] focus:bg-white focus:outline-none"
+                />
+
+                <div className="max-h-48 overflow-y-auto rounded-2xl border border-slate-200 divide-y divide-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDepartment("all")}
+                    className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold ${
+                      selectedDepartment === "all"
+                        ? "bg-emerald-50 text-[#00534E]"
+                        : "text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span>All Departments &amp; Ministries</span>
+                    {selectedDepartment === "all" && (
+                      <Check className="h-4 w-4" />
+                    )}
+                  </button>
+
+                  {filteredDepartmentOptions.map((dept) => (
+                    <button
+                      key={dept.key}
+                      type="button"
+                      onClick={() => setSelectedDepartment(dept.key)}
+                      className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs ${
+                        selectedDepartment === dept.key
+                          ? "bg-emerald-50 font-bold text-[#00534E]"
+                          : "text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span className="leading-snug">{dept.label}</span>
+                      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                        {dept.count}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3.5">
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Reset All</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsFilterModalOpen(false)}
+                className="flex-1 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] px-5 py-2.5 text-xs font-extrabold text-white shadow-md hover:opacity-95"
+              >
+                Show {filteredServices.length} Services
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Bottom Navigation (5 Tabs) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-slate-200/90 bg-white/95 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] sm:hidden">
+        <button
+          type="button"
+          onClick={() => setActiveView("services")}
+          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+            activeView === "services" ? "text-[#8D153A]" : "text-slate-500"
+          }`}
+        >
+          <BookOpenCheck className="h-5 w-5" />
+          <span className="truncate">{t.navServices}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView("assistant")}
+          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+            activeView === "assistant" ? "text-[#8D153A]" : "text-slate-500"
+          }`}
+        >
+          <MessageSquareText className="h-5 w-5" />
+          <span className="truncate">{t.navAssistant}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView("portals")}
+          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+            activeView === "portals" ? "text-[#8D153A]" : "text-slate-500"
+          }`}
+        >
+          <Globe className="h-5 w-5" />
+          <span className="truncate">{t.navPortals}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView("tools")}
+          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+            activeView === "tools" ? "text-[#8D153A]" : "text-slate-500"
+          }`}
+        >
+          <Calculator className="h-5 w-5" />
+          <span className="truncate">
+            {language === "si" ? "මෙවලම්" : language === "ta" ? "கருவிகள்" : "Tools"}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView("hotlines")}
+          className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-bold transition ${
+            activeView === "hotlines" ? "text-[#8D153A]" : "text-slate-500"
+          }`}
+        >
+          <PhoneCall className="h-5 w-5" />
+          <span className="truncate">
+            {language === "si" ? "අංක" : "Hotlines"}
+          </span>
+        </button>
+      </nav>
+
+      {/* Service Detail & Interactive Checklist Drawer */}
+      {selectedService && (
+        <ServiceDetailDrawer
+          service={selectedService}
+          language={language}
+          checkedDocs={checkedDocs}
+          onToggleDoc={handleToggleDoc}
+          onResetServiceDocs={handleResetServiceDocs}
+          onServiceUpdated={(updated) => {
+            setServices((prev) =>
+              prev.map((s) => (s.id === updated.id ? updated : s))
+            );
+            setSelectedService(updated);
+          }}
+          onClose={() => setSelectedService(null)}
+          onAskAi={handleAskAiFromService}
+        />
+      )}
+    </div>
+  );
+}
