@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {
-      mode?: "faq" | "glossary" | "offices" | "quiz";
+      mode?: "faq" | "glossary" | "offices";
       query?: string;
       language?: "en" | "si" | "ta";
     };
@@ -40,14 +40,17 @@ Return ONLY valid JSON:
     }
 
     if (mode === "glossary") {
-      const prompt = `You are a Sri Lanka Government Service AI Agent. Define this Sri Lankan official/government term simply in 1-2 sentences for ordinary citizens.
-Term: "${query}"
+      const prompt = `You are a Sri Lanka Official Government Glossary AI Agent.
+STRICT RULE: Only accept genuine Sri Lankan government/legal/administrative TERMS, TITLES, CERTIFICATES, or ACRONYMS (e.g. "Affidavit", "Gazette", "Extract", "TIN", "JP", "Power of Attorney", "EPF", "Deed", "Grama Niladhari").
+REJECT questions, sentences, or "how-to / lost document" problems (e.g. "Lost Driving Licence", "How to get passport", "What to do if..."). If the input is a question or problem rather than a glossary term, set "is_valid_term": false!
+
+Input: "${query}"
 
 Return ONLY valid JSON:
 {
-  "is_gov_related": true,
+  "is_valid_term": true,
   "term": { "en": "Official Term in English", "si": "Sinhala term", "ta": "Tamil term" },
-  "meaning": { "en": "Simple 1-2 sentence meaning in English", "si": "Simple meaning in Sinhala", "ta": "Simple meaning in Tamil" }
+  "meaning": { "en": "Simple 1-2 sentence definition in English", "si": "Simple definition in Sinhala", "ta": "Simple definition in Tamil" }
 }`;
       const data = await generateGroqJson(prompt);
       return NextResponse.json({ mode: "glossary", data });
@@ -67,32 +70,6 @@ Return ONLY valid JSON:
 }`;
       const data = await generateGroqJson(prompt);
       return NextResponse.json({ mode: "offices", data });
-    }
-
-    if (mode === "quiz") {
-      const prompt = `You are a Sri Lanka Government Services Quiz Generator.
-STRICT RULE: Only generate quiz questions if the topic is strictly related to Sri Lankan Government Services, Documents (NIC, Passport, Driving License, Birth/Marriage Certificate, Land Deeds, Taxes, Divisional Secretariat, Elections, Public Utilities, .gov.lk portals). If the topic is NOT related to Sri Lankan government services (e.g. movies, sports, general science), set "is_gov_related": false and return empty questions.
-
-Topic: "${query}"
-
-Return ONLY valid JSON:
-{
-  "is_gov_related": true,
-  "questions": [
-    {
-      "question": { "en": "...", "si": "...", "ta": "..." },
-      "options": {
-        "en": ["Option A", "Option B", "Option C", "Option D"],
-        "si": ["විකල්පය A", "විකල්පය B", "විකල්පය C", "විකල්පය D"],
-        "ta": ["விருப்பம் A", "விருப்பம் B", "விருப்பம் C", "விருப்பம் D"]
-      },
-      "correctIndex": 0,
-      "explanation": { "en": "Short 1-sentence reason", "si": "කෙටි පැහැදිලි කිරීම", "ta": "சுருக்கமான விளக்கம்" }
-    }
-  ]
-}`;
-      const data = await generateGroqJson(prompt);
-      return NextResponse.json({ mode: "quiz", data });
     }
 
     return NextResponse.json({ error: "Invalid mode" }, { status: 400 });

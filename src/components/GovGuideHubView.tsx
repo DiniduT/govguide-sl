@@ -193,7 +193,17 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
       if (sFaq) setFaqs([...JSON.parse(sFaq), ...DEFAULT_FAQS]);
 
       const sGloss = window.localStorage.getItem(STORAGE_KEYS.glossary);
-      if (sGloss) setGlossary([...JSON.parse(sGloss), ...DEFAULT_GLOSSARY]);
+      if (sGloss) {
+        const parsedGloss = (JSON.parse(sGloss) as GlossaryItem[]).filter(
+          (item) =>
+            !/lost|how to|what to do|renew|apply/i.test(item.term?.en || "")
+        );
+        window.localStorage.setItem(
+          STORAGE_KEYS.glossary,
+          JSON.stringify(parsedGloss)
+        );
+        setGlossary([...parsedGloss, ...DEFAULT_GLOSSARY]);
+      }
 
       const sOff = window.localStorage.getItem(STORAGE_KEYS.offices);
       if (sOff) setOffices([...JSON.parse(sOff), ...DEFAULT_OFFICES]);
@@ -241,28 +251,41 @@ export function GovGuideHubView({ language }: GovGuideHubViewProps) {
             ? "✓ නව කෙටි පිළිතුර FAQs ලැයිස්තුවට එක් කරන ලදී!"
             : "✓ Added latest short answer to FAQs!"
         );
-      } else if (section === "glossary" && d?.term && d?.meaning) {
-        const newTerm: GlossaryItem = {
-          term: d.term,
-          meaning: d.meaning,
-          isAiAdded: true,
-        };
-        setGlossary((prev) => [newTerm, ...prev]);
-        setSearchTerm("");
-        try {
-          const prevSaved = JSON.parse(
-            window.localStorage.getItem(STORAGE_KEYS.glossary) || "[]"
+      } else if (section === "glossary") {
+        if (
+          d?.is_valid_term === false ||
+          !d?.term ||
+          !d?.meaning ||
+          /lost|how to|what to do|renew|apply/i.test(d.term?.en || "")
+        ) {
+          setAgentNotice(
+            language === "si"
+              ? "⚠️ මෙය රාජ්‍ය වචනයක් (Term) නොවේ — ප්‍රශ්න සඳහා 'නිතර අසන ප්‍රශ්න (FAQs)' ටැබ් එක භාවිතා කරන්න."
+              : "⚠️ Only official government terms/acronyms can be added to Glossary. Use the 'FAQs' tab for questions!"
           );
-          window.localStorage.setItem(
-            STORAGE_KEYS.glossary,
-            JSON.stringify([newTerm, ...prevSaved])
+        } else {
+          const newTerm: GlossaryItem = {
+            term: d.term,
+            meaning: d.meaning,
+            isAiAdded: true,
+          };
+          setGlossary((prev) => [newTerm, ...prev]);
+          setSearchTerm("");
+          try {
+            const prevSaved = JSON.parse(
+              window.localStorage.getItem(STORAGE_KEYS.glossary) || "[]"
+            );
+            window.localStorage.setItem(
+              STORAGE_KEYS.glossary,
+              JSON.stringify([newTerm, ...prevSaved])
+            );
+          } catch {}
+          setAgentNotice(
+            language === "si"
+              ? "✓ නව රාජ්‍ය වචනය වචන මාලාවට එක් කරන ලදී!"
+              : "✓ Added new official term to Glossary!"
           );
-        } catch {}
-        setAgentNotice(
-          language === "si"
-            ? "✓ නව රාජ්‍ය වචනය වචන මාලාවට එක් කරන ලදී!"
-            : "✓ Added new official term to Glossary!"
-        );
+        }
       } else if (section === "offices" && d?.office) {
         const newOffice: OfficeItem = {
           district: d.district || "Sri Lanka",
