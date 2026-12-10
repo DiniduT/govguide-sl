@@ -2,10 +2,10 @@ export function AnimatedBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-[#fffcf7] via-[#fdf8f5] to-[#f4fbf9]"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-[#F8FAFC] via-[#fdf8f5] to-[#f4fbf9] dark:from-[#090D16] dark:via-[#0B1120] dark:to-[#090D16]"
     >
       {/* Subtle architectural dot lattice */}
-      <div className="bg-dot-grid absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_100%)]" />
+      <div className="bg-dot-grid absolute inset-0 opacity-70 dark:opacity-25 [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_100%)]" />
 
       {/* Sri Lankan Flag & Tropical Aurora Orbs */}
       <div className="animate-orb-a absolute -left-28 -top-24 h-[26rem] w-[26rem] rounded-full bg-gradient-to-br from-[#8D153A]/30 via-rose-300/35 to-[#FFBE29]/30 blur-3xl sm:h-[36rem] sm:w-[36rem]" />

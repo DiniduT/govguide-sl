@@ -889,7 +889,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       />
 
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-2xs dark:border-slate-800 dark:bg-slate-900/85">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
@@ -1038,7 +1038,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </div>
 
         {/* Desktop Tab Bar */}
-        <div className="mx-auto hidden max-w-5xl px-6 sm:flex gap-1 border-t border-slate-100/90 dark:border-slate-800">
+        <div className="mx-auto hidden max-w-6xl px-4 sm:px-6 sm:flex gap-1 border-t border-slate-100/90 dark:border-slate-800">
           <button
             type="button"
             onClick={() => setActiveView("home")}
@@ -1150,7 +1150,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-4 sm:px-6 sm:py-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-7">
         {activeView === "home" && (
           <LandingShowcase
             lang={language}
