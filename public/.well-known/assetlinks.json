@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.govguide_sl_t2x8.twa",
+        "sha256_cert_fingerprints": ["9D:3C:2C:B1:4B:1E:9E:8E:10:E7:9D:73:99:EB:26:85:D6:9D:57:87:4F:98:F8:37:1D:B0:B2:61:B8:6E:4F:EB"]
+      }
+    }]
