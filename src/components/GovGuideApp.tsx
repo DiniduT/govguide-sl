@@ -18,9 +18,12 @@ import {
   Globe,
   GraduationCap,
   HelpCircle,
+  Home,
   IdCard,
   Landmark,
   ListChecks,
+  LogIn,
+  LogOut,
   MapPin,
   MessageSquareText,
   Mic,
@@ -49,6 +52,11 @@ import { PortalsView } from "./PortalsView";
 import { CitizenToolsView } from "./CitizenToolsView";
 import { HotlinesView } from "./HotlinesView";
 import { GovGuideHubView } from "./GovGuideHubView";
+import { ThemeToggle } from "./ThemeToggle";
+import { AuthModal } from "./AuthModal";
+import { LandingShowcase } from "./LandingShowcase";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 const CHECKLIST_STORAGE_KEY = "govguide_sl_checklist_v1";
 const LANGUAGE_STORAGE_KEY = "govguide_sl_lang_v1";
@@ -60,6 +68,7 @@ interface GovGuideAppProps {
 }
 
 type ActiveView =
+  | "home"
   | "services"
   | "assistant"
   | "portals"
@@ -164,7 +173,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   }, [largeText]);
 
   const [language, setLanguage] = useState<Language>("en");
-  const [activeView, setActiveView] = useState<ActiveView>("services");
+  const [activeView, setActiveView] = useState<ActiveView>("home");
+  const [user, setUser] = useState<User | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
@@ -199,6 +211,50 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
   }, []);
+
+  useEffect(() => {
+    if (!auth) return;
+    const unsub = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+      if (firebaseUser) {
+        try {
+          const savedRaw = window.localStorage.getItem(
+            `govguide_saved_services_${firebaseUser.uid}`
+          );
+          if (savedRaw) {
+            setSavedIds(JSON.parse(savedRaw));
+          }
+          const checkRaw = window.localStorage.getItem(
+            `govguide_checklist_${firebaseUser.uid}`
+          );
+          if (checkRaw) {
+            setCheckedDocs(JSON.parse(checkRaw));
+          }
+        } catch {}
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    try {
+      window.localStorage.setItem(
+        `govguide_saved_services_${user.uid}`,
+        JSON.stringify(savedIds)
+      );
+    } catch {}
+  }, [user, savedIds]);
+
+  useEffect(() => {
+    if (!user) return;
+    try {
+      window.localStorage.setItem(
+        `govguide_checklist_${user.uid}`,
+        JSON.stringify(checkedDocs)
+      );
+    } catch {}
+  }, [user, checkedDocs]);
 
   async function handleFetchAndAddService(query: string) {
     const trimmed = query.trim();
@@ -828,12 +884,12 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         officeTips={initialData.office_tips}
       />
 
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-2xs">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-2xs dark:border-slate-800 dark:bg-slate-900/85">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => setActiveView("services")}
+              onClick={() => setActiveView("home")}
               className="flex items-center gap-3 text-left group"
             >
               <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8D153A] via-[#7A1132] to-[#EB7400] text-white shadow-md transition-transform duration-200 group-hover:scale-105">
@@ -898,21 +954,105 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               ))}
             </div>
 
+            {/* Theme Toggle */}
+            <ThemeToggle />
+
             {/* Share App Button */}
             <button
               type="button"
               onClick={() => void handleShareApp()}
               title="Share GovGuide SL"
               aria-label="Share App"
-              className="flex items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-2.5 text-slate-700 shadow-2xs transition hover:border-[#8D153A] hover:text-[#8D153A] active:scale-95"
+              className="flex items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-2.5 text-slate-700 shadow-2xs transition hover:border-[#8D153A] hover:text-[#8D153A] active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-amber-400 dark:hover:text-amber-400"
             >
               <Share2 className="h-4 w-4" />
             </button>
+
+            {/* Auth / Profile Button */}
+            {user ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((v) => !v)}
+                  className="flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-[#8D153A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                >
+                  {user.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName || "User"}
+                      className="h-6 w-6 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-civic-maroon text-[11px] font-bold text-white">
+                      {(user.displayName || user.email || "U")[0].toUpperCase()}
+                    </span>
+                  )}
+                  <span className="hidden max-w-[90px] truncate sm:inline">
+                    {user.displayName || user.email?.split("@")[0]}
+                  </span>
+                </button>
+
+                {profileMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveView("services");
+                        setDirectoryTab("saved");
+                        setProfileMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <Star className="h-3.5 w-3.5 text-amber-500" />
+                      Saved Services ({savedIds.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (auth) void signOut(auth);
+                        setProfileMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Sign Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-civic-maroon px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign In</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Desktop Tab Bar (6 Tabs) */}
-        <div className="mx-auto hidden max-w-5xl px-6 sm:flex gap-1 border-t border-slate-100/90">
+        {/* Desktop Tab Bar */}
+        <div className="mx-auto hidden max-w-5xl px-6 sm:flex gap-1 border-t border-slate-100/90 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={() => setActiveView("home")}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              activeView === "home"
+                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-400"
+                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            }`}
+          >
+            <Home className="h-4 w-4" />
+            <span>
+              {language === "si"
+                ? "මුල් පිටුව"
+                : language === "ta"
+                  ? "முகப்பு"
+                  : "Home"}
+            </span>
+          </button>
           <button
             type="button"
             onClick={() => setActiveView("services")}
@@ -1001,6 +1141,34 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-4 sm:px-6 sm:py-6">
+        {activeView === "home" && (
+          <LandingShowcase
+            lang={language}
+            services={services}
+            isSignedIn={Boolean(user)}
+            onExploreServices={() => {
+              setActiveView("services");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onOpenAI={() => {
+              setActiveView("assistant");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onSelectService={(serviceId) => {
+              const found = services.find((s) => s.id === serviceId);
+              setActiveView("services");
+              if (found) {
+                setSelectedService(found);
+              }
+            }}
+            onNavigateTab={(tab) => {
+              setActiveView(tab);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
+        )}
+
         {activeView === "services" && (
           <div className="space-y-5">
             {expiringAlerts.length > 0 && (
@@ -2136,6 +2304,12 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           onAskAi={handleAskAiFromService}
         />
       )}
+      <AuthModal
+        open={authModalOpen}
+        lang={language}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthSuccess={(u) => setUser(u)}
+      />
     </div>
   );
 }
