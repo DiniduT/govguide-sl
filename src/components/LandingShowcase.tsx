@@ -18,6 +18,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import type { Language, ServiceRecord } from "@/lib/types";
+import { AppRatingWidget } from "./AppRatingWidget";
 
 interface LandingShowcaseProps {
   lang: Language;
@@ -519,6 +520,53 @@ export function LandingShowcase({
           </div>
         </div>
       </section>
+
+      {/* 5. About GovGuide SL */}
+      <section className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/80 sm:p-8">
+        <div className="grid gap-6 md:grid-cols-3">
+          <div className="space-y-2 md:col-span-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-teal/10 px-3 py-1 text-xs font-bold text-civic-teal dark:bg-teal-950 dark:text-teal-300">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {lang === "si"
+                ? "GovGuide SL පිළිබඳව"
+                : lang === "ta"
+                  ? "GovGuide SL பற்றி"
+                  : "About GovGuide SL"}
+            </span>
+            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+              {lang === "si"
+                ? "ස්වාධීන, නොමිලේ සහ ත්‍රිභාෂා පුරවැසි මාර්ගෝපදේශය"
+                : lang === "ta"
+                  ? "சுயாதீன, இலவச மற்றும் மும்மொழி குடிமகன் வழிகாட்டி"
+                  : "Independent, Free & Trilingual Citizen Guide"}
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {lang === "si"
+                ? "GovGuide SL යනු ශ්‍රී ලංකාවේ රාජ්‍ය සේවා පහසුවෙන් අවබෝධ කර ගැනීමට නිර්මාණය කළ ස්වාධීන වේදිකාවකි. තහවුරු කළ .gov.lk මූලාශ්‍ර, නොබැඳි PWA සහාය සහ පෞද්ගලිකත්වයට මුල්තැන දෙන නිර්මාණය."
+                : lang === "ta"
+                  ? "GovGuide SL என்பது இலங்கை அரச சேவைகளை எளிதாகப் புரிந்துகொள்ள உருவாக்கப்பட்ட சுயாதீன தளமாகும். சரிபார்க்கப்பட்ட .gov.lk ஆதாரங்கள், ஆஃப்லைன் PWA ஆதரவு மற்றும் தனியுரிமைக்கு முன்னுரிமை."
+                  : "GovGuide SL is an independent civic platform built to help Sri Lankans navigate public services with clarity — powered by verified .gov.lk sources, offline PWA support, and a privacy-first design."}
+            </p>
+          </div>
+          <div className="flex flex-col justify-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-4 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <span>Verified .gov.lk Portals</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <span>Offline PWA Support</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <span>Privacy-First & 100% Free</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Interactive User Rating & Feedback */}
+      <AppRatingWidget language={lang} />
     </div>
   );
 }

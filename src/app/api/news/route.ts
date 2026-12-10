@@ -1,0 +1,228 @@
+import { NextResponse } from "next/server";
+import { GoogleGenAI } from "@google/genai";
+
+export const runtime = "nodejs";
+
+export interface NewsItem {
+  id: string;
+  category: "identity" | "transport" | "education" | "notices";
+  title: string;
+  summary: string;
+  date: string;
+  source: string;
+  url: string;
+}
+
+const FALLBACK_NEWS: Record<string, NewsItem[]> = {
+  en: [
+    {
+      id: "n-1",
+      category: "identity",
+      title: "Online Passport Appointment System — Department of Immigration",
+      summary:
+        "Applicants for normal and one-day passport services can reserve time slots online through the official Immigration portal before visiting Battaramulla.",
+      date: "2026-12-01",
+      source: "immigration.gov.lk",
+      url: "https://www.immigration.gov.lk",
+    },
+    {
+      id: "n-2",
+      category: "identity",
+      title: "National Identity Card (NIC) One-Day Service Guidelines",
+      summary:
+        "Department for Registration of Persons reminds citizens to obtain Grama Niladhari certification and ICAO-compliant studio photos before submitting.",
+      date: "2026-11-28",
+      source: "drp.gov.lk",
+      url: "https://www.drp.gov.lk",
+    },
+    {
+      id: "n-3",
+      category: "transport",
+      title: "Driving License Renewal & Medical Certificate Booking",
+      summary:
+        "Department of Motor Traffic (DMT) advises drivers to book NTMI medical appointments in advance for Werahera and district offices.",
+      date: "2026-11-25",
+      source: "dmt.gov.lk",
+      url: "https://dmt.gov.lk",
+    },
+    {
+      id: "n-4",
+      category: "education",
+      title: "G.C.E. A/L & O/L Certificate Verification Online",
+      summary:
+        "Department of Examinations provides online certificate verification and certified copy requests for local and foreign use.",
+      date: "2026-11-20",
+      source: "doenets.lk",
+      url: "https://www.doenets.lk",
+    },
+    {
+      id: "n-5",
+      category: "notices",
+      title: "Government Information Center (1919) Extended Support",
+      summary:
+        "Dial 1919 from any phone in Sri Lanka for verified public service office hours, required documents, and circular updates.",
+      date: "2026-11-18",
+      source: "gic.gov.lk",
+      url: "https://www.gic.gov.lk",
+    },
+  ],
+  si: [
+    {
+      id: "n-1",
+      category: "identity",
+      title: "මාර්ගගත විදේශ ගමන් බලපත්‍ර වෙන්කරවා ගැනීම — ආගමන විගමන දෙපාර්තමේන්තුව",
+      summary:
+        "සාමාන්‍ය සහ එක්දින විදේශ ගමන් බලපත්‍ර සේවා සඳහා බත්තරමුල්ල කාර්යාලයට පැමිණීමට පෙර නිල වෙබ් අඩවියෙන් දිනයක් වෙන් කරගත හැක.",
+      date: "2026-12-01",
+      source: "immigration.gov.lk",
+      url: "https://www.immigration.gov.lk",
+    },
+    {
+      id: "n-2",
+      category: "identity",
+      title: "ජාතික හැඳුනුම්පත් (NIC) එක්දින සේවා මාර්ගෝපදේශ",
+      summary:
+        "අයදුම්පත් ඉදිරිපත් කිරීමට පෙර ග්‍රාම නිලධාරී සහතිකය සහ ICAO ප්‍රමිතියේ ඡායාරූප ලබා ගන්නා ලෙස පුද්ගලයන් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව දන්වයි.",
+      date: "2026-11-28",
+      source: "drp.gov.lk",
+      url: "https://www.drp.gov.lk",
+    },
+    {
+      id: "n-3",
+      category: "transport",
+      title: "රියදුරු බලපත්‍ර අලුත් කිරීම සහ වෛද්‍ය සහතික වෙන්කිරීම",
+      summary:
+        "වේරහැර සහ දිස්ත්‍රික් කාර්යාල සඳහා NTMI වෛද්‍ය පරීක්ෂණ දිනයන් කල්තියා වෙන් කරගන්නා ලෙස මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව දන්වයි.",
+      date: "2026-11-25",
+      source: "dmt.gov.lk",
+      url: "https://dmt.gov.lk",
+    },
+    {
+      id: "n-4",
+      category: "education",
+      title: "අ.පො.ස. උ/පෙළ සහ සා/පෙළ සහතික මාර්ගගතව තහවුරු කිරීම",
+      summary:
+        "දේශීය සහ විදේශීය කටයුතු සඳහා විභාග දෙපාර්තමේන්තුව මගින් මාර්ගගත සහතික පත්‍ර සත්‍යාපන සේවා සපයයි.",
+      date: "2026-11-20",
+      source: "doenets.lk",
+      url: "https://www.doenets.lk",
+    },
+    {
+      id: "n-5",
+      category: "notices",
+      title: "රාජ්‍ය තොරතුරු කේන්ද්‍රය (1919) සේවා තොරතුරු",
+      summary:
+        "ඕනෑම දුරකථනයකින් 1919 අමතා රජයේ කාර්යාල වේලාවන්, අවශ්‍ය ලේඛන සහ චක්‍රලේඛ තොරතුරු ලබා ගන්න.",
+      date: "2026-11-18",
+      source: "gic.gov.lk",
+      url: "https://www.gic.gov.lk",
+    },
+  ],
+  ta: [
+    {
+      id: "n-1",
+      category: "identity",
+      title: "ஆன்லைன் கடவுச்சீட்டு முன்பதிவு — குடிவரவு குடியகல்வு திணைக்களம்",
+      summary:
+        "சாதாரண மற்றும் ஒரு நாள் கடவுச்சீட்டு சேவைகளுக்கு பத்தரமுல்ல அலுவலகத்திற்குச் செல்லும் முன் அதிகாரப்பூர்வ இணையதளத்தில் நேரம் ஒதுக்கலாம்.",
+      date: "2026-12-01",
+      source: "immigration.gov.lk",
+      url: "https://www.immigration.gov.lk",
+    },
+    {
+      id: "n-2",
+      category: "identity",
+      title: "தேசிய அடையாள அட்டை (NIC) ஒரு நாள் சேவை வழிகாட்டுதல்கள்",
+      summary:
+        "விண்ணப்பிக்கும் முன் கிராம உத்தியோகத்தர் சான்றிதழ் மற்றும் ICAO தர புகைப்படத்தைப் பெறுமாறு ஆட்பதிவுத் திணைக்களம் அறிவுறுத்துகிறது.",
+      date: "2026-11-28",
+      source: "drp.gov.lk",
+      url: "https://www.drp.gov.lk",
+    },
+    {
+      id: "n-3",
+      category: "transport",
+      title: "சாரதி அனுமதிப்பத்திரம் புதுப்பித்தல் & மருத்துவ சான்றிதழ்",
+      summary:
+        "வேரஹெர மற்றும் மாவட்ட அலுவலகங்களுக்கு NTMI மருத்துவப் பரிசோதனை நேரத்தை முன்கூட்டியே பதிவு செய்யுமாறு மோட்டார் போக்குவரத்துத் திணைக்களம் அறிவித்துள்ளது.",
+      date: "2026-11-25",
+      source: "dmt.gov.lk",
+      url: "https://dmt.gov.lk",
+    },
+    {
+      id: "n-4",
+      category: "education",
+      title: "க.பொ.த உயர்தர & சாதாரண தர சான்றிதழ் சரிபார்ப்பு",
+      summary:
+        "உள்நாட்டு மற்றும் வெளிநாட்டு தேவைகளுக்காக பரீட்சைத் திணைக்களம் ஆன்லைன் சான்றிதழ் சரிபார்ப்பு சேவையை வழங்குகிறது.",
+      date: "2026-11-20",
+      source: "doenets.lk",
+      url: "https://www.doenets.lk",
+    },
+    {
+      id: "n-5",
+      category: "notices",
+      title: "அரச தகவல் மையம் (1919) சேவை விவரங்கள்",
+      summary:
+        "எந்த தொலைபேசியிலிருந்தும் 1919 ஐ அழைத்து அரச அலுவலக நேரங்கள் மற்றும் தேவையான ஆவணங்கள் பற்றிய விவரங்களைப் பெறலாம்.",
+      date: "2026-11-18",
+      source: "gic.gov.lk",
+      url: "https://www.gic.gov.lk",
+    },
+  ],
+};
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const lang = searchParams.get("lang") || "en";
+  const langName =
+    lang === "si" ? "Sinhala" : lang === "ta" ? "Tamil" : "English";
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json({
+      items: FALLBACK_NEWS[lang] || FALLBACK_NEWS.en,
+      grounded: false,
+    });
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const prompt = `Search for the latest 6 official Sri Lankan government news, gazette updates, public holiday notices, passport/NIC/DMT/examination announcements from .gov.lk or reliable Sri Lankan news sources.
+Return ONLY a valid JSON array (no markdown fences) of objects with:
+- "id": short unique string
+- "category": one of "identity", "transport", "education", "notices"
+- "title": concise headline in ${langName}
+- "summary": 1-2 sentence summary in ${langName}
+- "date": YYYY-MM-DD
+- "source": domain or agency name
+- "url": full https URL`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+      config: {
+        tools: [{ googleSearch: {} }],
+        temperature: 0.2,
+      },
+    });
+
+    const raw = (response.text || "").trim();
+    const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    const parsed = JSON.parse(cleaned) as NewsItem[];
+
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return NextResponse.json({
+        items: parsed.slice(0, 8),
+        grounded: true,
+      });
+    }
+  } catch {
+    // Fall back gracefully
+  }
+
+  return NextResponse.json({
+    items: FALLBACK_NEWS[lang] || FALLBACK_NEWS.en,
+    grounded: false,
+  });
+}

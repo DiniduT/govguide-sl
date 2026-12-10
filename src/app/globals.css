@@ -10,7 +10,35 @@
 
   body {
     @apply bg-[#fffcf7] text-slate-900 antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100;
+    font-family: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
   }
+}
+
+.lang-en {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.lang-si {
+  font-family: "Noto Sans Sinhala", "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.72;
+}
+
+.lang-si h1,
+.lang-si h2,
+.lang-si h3 {
+  font-family: "Abhaya Libre", "Noto Sans Sinhala", system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+.lang-ta {
+  font-family: "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.7;
+}
+
+.lang-ta h1,
+.lang-ta h2,
+.lang-ta h3 {
+  line-height: 1.45;
 }
 
 .no-scrollbar::-webkit-scrollbar {

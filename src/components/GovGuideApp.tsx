@@ -27,6 +27,7 @@ import {
   MapPin,
   MessageSquareText,
   Mic,
+  Newspaper,
   PhoneCall,
   RotateCcw,
   Search,
@@ -55,6 +56,7 @@ import { GovGuideHubView } from "./GovGuideHubView";
 import { ThemeToggle } from "./ThemeToggle";
 import { AuthModal } from "./AuthModal";
 import { LandingShowcase } from "./LandingShowcase";
+import { GovNewsSection } from "./GovNewsSection";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
@@ -70,11 +72,12 @@ interface GovGuideAppProps {
 type ActiveView =
   | "home"
   | "services"
+  | "ds-offices"
+  | "news"
   | "assistant"
-  | "portals"
   | "tools"
-  | "hotlines"
-  | "guide";
+  | "portals"
+  | "hotlines";
 
 function getCategoryTheme(category: string) {
   switch (category) {
@@ -878,7 +881,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
     }
   })();
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col pb-28 sm:pb-12">
+    <div className={`min-h-screen w-full max-w-full overflow-x-hidden flex flex-col pb-28 sm:pb-12 lang-${language}`}>
       <HotlineBanner
         language={language}
         officeTips={initialData.office_tips}
@@ -1109,32 +1112,38 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           </button>
           <button
             type="button"
-            onClick={() => setActiveView("hotlines")}
+            onClick={() => setActiveView("ds-offices")}
             className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
-              activeView === "hotlines"
-                ? "border-[#8D153A] text-[#8D153A]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+              activeView === "ds-offices"
+                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-400"
+                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            <PhoneCall className="h-4 w-4" />
-            <span>{language === "si" ? "හදිසි අංක" : "Hotlines"}</span>
+            <Building2 className="h-4 w-4" />
+            <span>
+              {language === "si"
+                ? "ප්‍රාදේශීය ලේකම්"
+                : language === "ta"
+                  ? "பிரதேச செயலகம்"
+                  : "DS Offices"}
+            </span>
           </button>
           <button
             type="button"
-            onClick={() => setActiveView("guide")}
+            onClick={() => setActiveView("news")}
             className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
-              activeView === "guide"
-                ? "border-[#8D153A] text-[#8D153A]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+              activeView === "news"
+                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-400"
+                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            <HelpCircle className="h-4 w-4" />
+            <Newspaper className="h-4 w-4" />
             <span>
               {language === "si"
-                ? "මගපෙන්වීම (FAQ & DS)"
+                ? "පුවත්"
                 : language === "ta"
-                  ? "வழிகாட்டி"
-                  : "Guide & DS"}
+                  ? "செய்திகள்"
+                  : "News"}
             </span>
           </button>
         </div>
@@ -1167,6 +1176,14 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
             }}
             onOpenAuth={() => setAuthModalOpen(true)}
           />
+        )}
+
+        {activeView === "ds-offices" && (
+          <GovGuideHubView language={language} />
+        )}
+
+        {activeView === "news" && (
+          <GovNewsSection language={language} />
         )}
 
         {activeView === "services" && (
@@ -1969,7 +1986,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           />
         )}
 
-        {activeView === "guide" && <GovGuideHubView language={language} />}
       </main>
 
       {/* Dedicated Filter & Sort Modal Drawer */}
@@ -2210,13 +2226,29 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation (6 Tabs - Properly Aligned) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 grid w-full grid-cols-6 border-t border-slate-200/90 bg-white/95 px-0.5 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] sm:hidden">
+      {/* Mobile Bottom Navigation (6 Tabs: Home, Services, DS Offices, News, AI Guide, Tools) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid w-full grid-cols-6 border-t border-slate-200/90 bg-white/95 px-0.5 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900/95 sm:hidden">
+        <button
+          type="button"
+          onClick={() => setActiveView("home")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
+            activeView === "home"
+              ? "text-[#8D153A] dark:text-amber-400"
+              : "text-slate-500 dark:text-slate-400"
+          }`}
+        >
+          <Home className="h-4 w-4 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "මුල්" : language === "ta" ? "முகப்பு" : "Home"}
+          </span>
+        </button>
         <button
           type="button"
           onClick={() => setActiveView("services")}
           className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
-            activeView === "services" ? "text-[#8D153A]" : "text-slate-500"
+            activeView === "services"
+              ? "text-[#8D153A] dark:text-amber-400"
+              : "text-slate-500 dark:text-slate-400"
           }`}
         >
           <BookOpenCheck className="h-4 w-4 shrink-0" />
@@ -2226,9 +2258,39 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </button>
         <button
           type="button"
+          onClick={() => setActiveView("ds-offices")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
+            activeView === "ds-offices"
+              ? "text-[#8D153A] dark:text-amber-400"
+              : "text-slate-500 dark:text-slate-400"
+          }`}
+        >
+          <Building2 className="h-4 w-4 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "කාර්යාල" : language === "ta" ? "செயலகம்" : "DS Offices"}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView("news")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
+            activeView === "news"
+              ? "text-[#8D153A] dark:text-amber-400"
+              : "text-slate-500 dark:text-slate-400"
+          }`}
+        >
+          <Newspaper className="h-4 w-4 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "පුවත්" : language === "ta" ? "செய்திகள்" : "News"}
+          </span>
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveView("assistant")}
           className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
-            activeView === "assistant" ? "text-[#8D153A]" : "text-slate-500"
+            activeView === "assistant"
+              ? "text-[#8D153A] dark:text-amber-400"
+              : "text-slate-500 dark:text-slate-400"
           }`}
         >
           <MessageSquareText className="h-4 w-4 shrink-0" />
@@ -2238,50 +2300,16 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </button>
         <button
           type="button"
-          onClick={() => setActiveView("portals")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
-            activeView === "portals" ? "text-[#8D153A]" : "text-slate-500"
-          }`}
-        >
-          <Globe className="h-4 w-4 shrink-0" />
-          <span className="w-full truncate text-center">
-            {language === "si" ? "අඩවි" : language === "ta" ? "தளங்கள்" : "Portals"}
-          </span>
-        </button>
-        <button
-          type="button"
           onClick={() => setActiveView("tools")}
           className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
-            activeView === "tools" ? "text-[#8D153A]" : "text-slate-500"
+            activeView === "tools"
+              ? "text-[#8D153A] dark:text-amber-400"
+              : "text-slate-500 dark:text-slate-400"
           }`}
         >
           <Calculator className="h-4 w-4 shrink-0" />
           <span className="w-full truncate text-center">
             {language === "si" ? "මෙවලම්" : language === "ta" ? "கருவிகள்" : "Tools"}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView("hotlines")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
-            activeView === "hotlines" ? "text-[#8D153A]" : "text-slate-500"
-          }`}
-        >
-          <PhoneCall className="h-4 w-4 shrink-0" />
-          <span className="w-full truncate text-center">
-            {language === "si" ? "අංක" : language === "ta" ? "எண்கள்" : "Hotlines"}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView("guide")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
-            activeView === "guide" ? "text-[#8D153A]" : "text-slate-500"
-          }`}
-        >
-          <HelpCircle className="h-4 w-4 shrink-0" />
-          <span className="w-full truncate text-center">
-            {language === "si" ? "මගපෙන්වීම" : language === "ta" ? "வழிகாட்டி" : "Guide"}
           </span>
         </button>
       </nav>

@@ -42,21 +42,20 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://googleapis.com" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
-          href="https://gstatic.com"
+          href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        <link href="https://googleapis.com" rel="stylesheet" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
       </head>
       <body
         suppressHydrationWarning
-        className="relative min-h-screen bg-transparent text-slate-900"
-        style={{
-          fontFamily:
-            "'Plus Jakarta Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif",
-        }}
+        className="relative min-h-screen bg-[#fffcf7] text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100"
       >
         <script
           type="application/ld+json"
