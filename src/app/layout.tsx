@@ -1,4 +1,5 @@
 import DownloadAppButton from "@/components/DownloadAppButton";
+import MaintenanceOverlay from "@/components/MaintenanceOverlay";
 import type { Metadata, Viewport } from "next";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import "./globals.css";
@@ -48,10 +49,7 @@ export default function RootLayout({
           href="https://gstatic.com"
           crossOrigin="anonymous"
         />
-        <link
-          href="https://googleapis.com"
-          rel="stylesheet"
-        />
+        <link href="https://googleapis.com" rel="stylesheet" />
       </head>
       <body
         suppressHydrationWarning
@@ -82,10 +80,8 @@ export default function RootLayout({
         />
         <AnimatedBackground />
         {children}
-
-        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2">
-          <DownloadAppButton />
-        </div>
+        <MaintenanceOverlay />
+        <DownloadAppButton />
         <script
           dangerouslySetInnerHTML={{
             __html: `if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }`,
