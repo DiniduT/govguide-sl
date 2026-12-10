@@ -1,128 +1,254 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CheckCircle2, MessageSquareHeart, Send, Star } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  collection,
+  doc,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  type Timestamp,
+} from "firebase/firestore";
+import type { User } from "firebase/auth";
+import {
+  CheckCircle2,
+  ChevronDown,
+  LogIn,
+  MessageSquareHeart,
+  Send,
+  Star,
+} from "lucide-react";
+import { db } from "@/lib/firebase";
 import type { Language } from "@/lib/types";
 
 interface AppRatingWidgetProps {
   language: Language;
+  user: User | null;
+  onOpenAuth: () => void;
 }
 
-const STORAGE_KEY = "govguide_app_rating_v1";
+interface ReviewItem {
+  uid: string;
+  displayName: string;
+  photoURL: string | null;
+  rating: number;
+  comment: string;
+  createdAtMs: number;
+}
 
 const COPY: Record<
   Language,
   {
     title: string;
     subtitle: string;
-    avgLabel: string;
+    emptyTitle: string;
+    reviewsCount: string;
+    signInPrompt: string;
+    signInBtn: string;
     placeholder: string;
     submit: string;
-    thanks: string;
+    update: string;
+    saved: string;
+    showMore: string;
+    showLess: string;
     emojis: string[];
   }
 > = {
   en: {
-    title: "Rate Your GovGuide SL Experience",
-    subtitle: "Your feedback helps us improve public service guides for all Sri Lankans.",
-    avgLabel: "Community Rating",
-    placeholder: "Optional: Share a quick suggestion or missing service...",
-    submit: "Submit Feedback",
-    thanks: "Thank you for rating GovGuide SL!",
+    title: "Citizen Ratings & Reviews",
+    subtitle:
+      "Real feedback from registered Sri Lankan citizens using GovGuide SL.",
+    emptyTitle:
+      "No ratings yet — be the first registered citizen to rate GovGuide SL!",
+    reviewsCount: "reviews",
+    signInPrompt: "Sign in with Google or Email to submit your rating and review.",
+    signInBtn: "Sign In to Rate & Review",
+    placeholder: "Share your experience or suggest a service (optional)...",
+    submit: "Submit Review",
+    update: "Update My Review",
+    saved: "Your review has been saved!",
+    showMore: "Show More Reviews",
+    showLess: "Show Less",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
   },
   si: {
-    title: "GovGuide SL පිළිබඳ ඔබේ අදහස දක්වන්න",
-    subtitle: "සියලුම ශ්‍රී ලාංකිකයන් සඳහා රාජ්‍ය සේවා මාර්ගෝපදේශ වැඩිදියුණු කිරීමට ඔබේ ප්‍රතිචාරය උපකාරී වේ.",
-    avgLabel: "ප්‍රජා ශ්‍රේණිගත කිරීම",
-    placeholder: "විකල්ප: කෙටි යෝජනාවක් හෝ අඩුපාඩුවක් සඳහන් කරන්න...",
-    submit: "ප්‍රතිචාරය යවන්න",
-    thanks: "GovGuide SL ශ්‍රේණිගත කිරීම ගැන ස්තූතියි!",
-    emojis: ["😕", "🙂", "😊", "😃", "🤩"],
+    title: "පුරවැසි ශ්‍රේණිගත කිරීම් සහ අදහස්",
+    subtitle:
+      "GovGuide SL භාවිතා කරන ලියාපදිංචි ශ්‍රී ලාංකික පුරවැසියන්ගේ සැබෑ අදහස්.",
+    emptyTitle:
+      "තවමත් ශ්‍රේණිගත කිරීම් නොමැත — GovGuide SL ශ්‍රේණිගත කරන පළමු පුරවැසියා වන්න!",
+    reviewsCount: "අදහස්",
+    signInPrompt: "ඔබේ ශ්‍රේණිගත කිරීම සහ අදහස එක් කිරීමට පිවිසෙන්න.",
+    signInBtn: "ශ්‍රේණිගත කිරීමට පිවිසෙන්න",
+    placeholder: "ඔබේ අත්දැකීම හෝ යෝජනාවක් ලියන්න (විකල්ප)...",
+    submit: "අදහස යවන්න",
+    update: "මගේ අදහස යාවත්කාලීන කරන්න",
+    saved: "ඔබේ අදහස සුරැකිණි!",
+    showMore: "තවත් අදහස් බලන්න",
+    showLess: "අඩුවෙන් පෙන්වන්න",
+  emojis: ["😕", "🙂", "😊", "😃", "🤩"],
   },
   ta: {
-    title: "GovGuide SL அனுபவத்தை மதிப்பிடுங்கள்",
-    subtitle: "அனைத்து இலங்கையர்களுக்கும் பொது சேவை வழிகாட்டிகளை மேம்படுத்த உங்கள் கருத்து உதவுகிறது.",
-    avgLabel: "சமூக மதிப்பீடு",
-    placeholder: "விருப்பத்தேர்வு: ஒரு சிறிய கருத்தைப் பகிரவும்...",
+    title: "குடிமகன் மதிப்பீடுகள் & கருத்துக்கள்",
+    subtitle:
+      "GovGuide SL ஐப் பயன்படுத்தும் பதிவுசெய்யப்பட்ட இலங்கை குடிமக்களின் உண்மையான கருத்துக்கள்.",
+    emptyTitle:
+      "இன்னும் மதிப்பீடுகள் இல்லை — GovGuide SL ஐ மதிப்பிடும் முதல் குடிமகனாக இருங்கள்!",
+    reviewsCount: "கருத்துக்கள்",
+    signInPrompt: "உங்கள் மதிப்பீடு மற்றும் கருத்தைச் சமர்ப்பிக்க உள்நுழையவும்.",
+    signInBtn: "மதிப்பிட உள்நுழையவும்",
+    placeholder: "உங்கள் அனுபவம் அல்லது கருத்தைப் பகிரவும் (விருப்பத்தேர்வு)...",
     submit: "கருத்தைச் சமர்ப்பிக்கவும்",
-    thanks: "GovGuide SL ஐ மதிப்பிட்டதற்கு நன்றி!",
+    update: "என் கருத்தைப் புதுப்பிக்கவும்",
+    saved: "உங்கள் கருத்து சேமிக்கப்பட்டது!",
+    showMore: "மேலும் கருத்துக்களைக் காண்க",
+    showLess: "குறைவாகக் காட்டு",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
   },
 };
 
-export function AppRatingWidget({ language }: AppRatingWidgetProps) {
-  const [rating, setRating] = useState<number>(0);
-  const [hover, setHover] = useState<number>(0);
-  const [feedback, setFeedback] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [avg, setAvg] = useState(4.8);
-  const [count, setCount] = useState(124);
+export function AppRatingWidget({
+  language,
+  user,
+  onOpenAuth,
+}: AppRatingWidgetProps) {
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [rating, setRating] = useState(0);
+  const [hover, setHover] = useState(0);
+  const [comment, setComment] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [savedBanner, setSavedBanner] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const t = COPY[language] || COPY.en;
 
-  useEffect(() => {
+  const loadReviews = useCallback(async () => {
+    if (!db) {
+      setLoading(false);
+      return;
+    }
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
+      const q = query(collection(db, "ratings"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      const list: ReviewItem[] = snap.docs.map((d) => {
+        const data = d.data() as {
+          uid?: string;
+          displayName?: string;
+          photoURL?: string | null;
           rating?: number;
-          feedback?: string;
-          submitted?: boolean;
+          comment?: string;
+          createdAt?: Timestamp | null;
         };
-        if (parsed.rating) setRating(parsed.rating);
-        if (parsed.feedback) setFeedback(parsed.feedback);
-        if (parsed.submitted) {
-          setSubmitted(true);
-          setCount(125);
-        }
-      }
-    } catch {}
+        return {
+          uid: data.uid || d.id,
+          displayName: data.displayName || "Citizen",
+          photoURL: data.photoURL || null,
+          rating: Number(data.rating) || 5,
+          comment: data.comment || "",
+          createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now(),
+        };
+      });
+      setReviews(list);
+    } catch {
+      // Firestore rules or network unavailable
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    void loadReviews();
+  }, [loadReviews]);
+
+  useEffect(() => {
+    if (!user) return;
+    const existing = reviews.find((r) => r.uid === user.uid);
+    if (existing) {
+      setRating(existing.rating);
+      setComment(existing.comment);
+    }
+  }, [user, reviews]);
+
+  const { average, total } = useMemo(() => {
+    if (reviews.length === 0) return { average: 0, total: 0 };
+    const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+    return {
+      average: Number((sum / reviews.length).toFixed(1)),
+      total: reviews.length,
+    };
+  }, [reviews]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (rating === 0) return;
-    setSubmitted(true);
-    const nextAvg = Number(((4.8 * 124 + rating) / 125).toFixed(1));
-    setAvg(nextAvg);
-    setCount(125);
+    if (!db || !user || rating === 0) return;
+    setSaving(true);
+    setSavedBanner(false);
     try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ rating, feedback, submitted: true })
-      );
-    } catch {}
+      await setDoc(doc(db, "ratings", user.uid), {
+        uid: user.uid,
+        displayName: user.displayName || user.email?.split("@")[0] || "Citizen",
+        photoURL: user.photoURL || null,
+        rating,
+        comment: comment.trim(),
+        createdAt: serverTimestamp(),
+      });
+      setSavedBanner(true);
+      await loadReviews();
+    } catch {
+      // ignore
+    } finally {
+      setSaving(false);
+    }
   };
 
   const activeStar = hover || rating;
+  const hasExisting = Boolean(user && reviews.some((r) => r.uid === user.uid));
+  const visibleReviews = showAll ? reviews : reviews.slice(0, 4);
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <section className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
-            <MessageSquareHeart className="h-3.5 w-3.5" />
-            {t.avgLabel}: {avg} ★ ({count})
-          </div>
-          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+          {total > 0 ? (
+            <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+              <MessageSquareHeart className="h-3.5 w-3.5" />
+              {average} ★ ({total} {t.reviewsCount})
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <MessageSquareHeart className="h-3.5 w-3.5" />
+              {loading ? "..." : t.emptyTitle}
+            </div>
+          )}
+
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             {t.title}
           </h2>
-          <p className="max-w-xl text-sm text-slate-600 dark:text-slate-300">
+          <p className="max-w-xl text-sm text-slate-600 dark:text-slate-400">
             {t.subtitle}
           </p>
         </div>
 
-        {submitted ? (
-          <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-            <CheckCircle2 className="h-5 w-5 shrink-0" />
-            <span>
-              {t.thanks} ({rating}/5 {t.emojis[rating - 1]})
-            </span>
+        {!user ? (
+          <div className="flex flex-col items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60 lg:max-w-sm">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+              {t.signInPrompt}
+            </p>
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="inline-flex items-center gap-2 rounded-xl bg-civic-maroon px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              {t.signInBtn}
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="w-full max-w-md space-y-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
@@ -131,7 +257,7 @@ export function AppRatingWidget({ language }: AppRatingWidgetProps) {
                   onMouseLeave={() => setHover(0)}
                   onClick={() => setRating(star)}
                   aria-label={`Rate ${star} stars`}
-                  className="rounded-xl p-1.5 transition-transform hover:scale-110"
+                  className="rounded-xl p-1 transition-transform hover:scale-110"
                 >
                   <Star
                     className={`h-7 w-7 transition-colors ${
@@ -152,23 +278,100 @@ export function AppRatingWidget({ language }: AppRatingWidgetProps) {
             <div className="flex gap-2">
               <input
                 type="text"
-                value={feedback}
-                onChange={(e) => setFeedback(e.target.value)}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
                 placeholder={t.placeholder}
-                className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none transition focus:border-civic-maroon dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none transition focus:border-civic-maroon dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
               <button
                 type="submit"
-                disabled={rating === 0}
+                disabled={rating === 0 || saving}
                 className="inline-flex items-center gap-1.5 rounded-2xl bg-civic-maroon px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
-                {t.submit}
+                {hasExisting ? t.update : t.submit}
               </button>
             </div>
+
+            {savedBanner && (
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {t.saved}
+              </p>
+            )}
           </form>
         )}
       </div>
+
+      {/* Real User Reviews List */}
+      {reviews.length > 0 && (
+        <div className="space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800">
+          <div className="grid gap-3 md:grid-cols-2">
+            {visibleReviews.map((rev) => (
+              <div
+                key={rev.uid}
+                className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    {rev.photoURL ? (
+                      <img
+                        src={rev.photoURL}
+                        alt={rev.displayName}
+                        className="h-7 w-7 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-civic-maroon text-xs font-bold text-white">
+                        {rev.displayName[0]?.toUpperCase() || "C"}
+                      </span>
+                    )}
+                    <div>
+                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                        {rev.displayName}
+                      </p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {new Date(rev.createdAtMs).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-0.5">
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <Star
+                        key={idx}
+                        className={`h-3.5 w-3.5 ${
+                          idx < rev.rating
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-slate-300 dark:text-slate-700"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                {rev.comment && (
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    {rev.comment}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {reviews.length > 4 && (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="inline-flex items-center gap-1 text-xs font-bold text-civic-maroon hover:underline dark:text-amber-400"
+            >
+              {showAll ? t.showLess : `${t.showMore} (${reviews.length})`}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  showAll ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

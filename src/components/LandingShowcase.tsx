@@ -17,12 +17,14 @@ import {
   Sparkles,
   UserCheck,
 } from "lucide-react";
+import type { User } from "firebase/auth";
 import type { Language, ServiceRecord } from "@/lib/types";
 import { AppRatingWidget } from "./AppRatingWidget";
 
 interface LandingShowcaseProps {
   lang: Language;
   services: ServiceRecord[];
+  user: User | null;
   isSignedIn: boolean;
   onExploreServices: () => void;
   onOpenAI: () => void;
@@ -214,6 +216,7 @@ const POPULAR_IDS = ["nic-first", "passport-normal", "birth-certificate", "drivi
 export function LandingShowcase({
   lang,
   services,
+  user,
   isSignedIn,
   onExploreServices,
   onOpenAI,
@@ -570,7 +573,7 @@ export function LandingShowcase({
       </section>
 
       {/* 6. Interactive User Rating & Feedback */}
-      <AppRatingWidget language={lang} />
+      <AppRatingWidget language={lang} user={user} onOpenAuth={onOpenAuth} />
     </div>
   );
 }

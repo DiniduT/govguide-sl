@@ -1155,6 +1155,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           <LandingShowcase
             lang={language}
             services={services}
+            user={user}
             isSignedIn={Boolean(user)}
             onExploreServices={() => {
               setActiveView("services");
