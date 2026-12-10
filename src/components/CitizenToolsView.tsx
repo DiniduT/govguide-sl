@@ -800,7 +800,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
     return (
     <div className="space-y-6 animate-fade-up">
       {/* Header Banner + Live Office Hours Status */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#00534E] via-teal-800 to-[#8D153A] p-5 text-white shadow-lg sm:p-6">
+      <div className="rounded-3xl bg-gradient-to-br from-[#00534E] via-teal-800 to-[#8D153A] p-5 text-white shadow-lg dark:border dark:border-white/10 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#FFBE29]">
@@ -862,20 +862,20 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* TOOL 1: Personal Document Expiry Tracker */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A] dark:bg-rose-950/60 dark:text-rose-300">
               <BellRing className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                 {language === "si"
                   ? "ලේඛන කල් ඉකුත් වීමේ සිහිකැඳවීම (Expiry Tracker)"
                   : language === "ta"
                     ? "ஆவண காலாவதி நினைவூட்டல்"
                     : "Personal Document Expiry Tracker"}
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {language === "si"
                   ? "Passport, රියදුරු බලපත්‍ර සහ ආදායම් බලපත්‍ර කල් ඉකුත් වන දිනයන් ඔබේ උපාංගයේම සුරකින්න"
                   : language === "ta"
@@ -892,7 +892,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
             <select
               value={docType}
               onChange={(e) => setDocType(e.target.value as TrackedDoc["type"])}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 sm:col-span-4"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 sm:col-span-4 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option value="Revenue License">
                 {language === "si"
@@ -934,7 +934,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                     ? "குறிப்பு (எ.கா. வாகன இலக்கம்)"
                     : "Note (e.g. Car WP-CAB-1234)"
               }
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 sm:col-span-4"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 sm:col-span-4 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
             <div className="flex gap-1.5 sm:col-span-4">
               <input
@@ -942,7 +942,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                 required
                 value={docExpiry}
                 onChange={(e) => setDocExpiry(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
               <button
                 type="submit"
@@ -954,7 +954,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           </form>
 
           {trackedDocs.length === 0 ? (
-            <p className="rounded-2xl bg-slate-50 p-3.5 text-center text-xs text-slate-500">
+            <p className="rounded-2xl bg-slate-50 p-3.5 text-center text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
               {language === "si"
                 ? "තවම කල් ඉකුත් වීමේ දිනයන් සුරැකී නැත. ඉහතින් ඔබේ බලපත්‍ර දිනය එක් කරන්න!"
                 : language === "ta"
@@ -1058,21 +1058,21 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 2: Sri Lanka Postal Code & District Lookup (Auto Near Me) */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
                 <Mail className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   {language === "si"
                     ? "ශ්‍රී ලංකා තැපැල් කේත සෙවුම (Postal Code Lookup)"
                     : language === "ta"
                       ? "இலங்கை அஞ்சல் குறியீடு தேடல்"
                       : "Sri Lanka Postal Code & District Finder"}
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {nearLocation
                     ? language === "si"
                       ? `${nearLocation} අවට තැපැල් කේත මුලින්ම පෙන්වයි`
@@ -1121,11 +1121,11 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                     ? "நகரம் அல்லது மாவட்டத்தைத் தேடுங்கள் (எ.கா. Kuliyapitiya)..."
                     : "Search town or district (e.g. Kuliyapitiya, Taldena, Kandy)..."
               }
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 focus:border-indigo-600 focus:bg-white focus:outline-none"
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
             />
           </div>
 
-          <div className="max-h-48 overflow-y-auto rounded-2xl border border-slate-200 divide-y divide-slate-100">
+          <div className="max-h-48 overflow-y-auto rounded-2xl border border-slate-200 divide-y divide-slate-100 dark:border-slate-700 dark:divide-slate-800">
               {filteredPostal.map((p, idx) => {
               const cleanProv = (p.province || "")
                 .replace(/Province/gi, "")
@@ -1138,12 +1138,12 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                 <div
                   key={`${p.code}-${idx}`}
                   className={`flex items-center justify-between px-3.5 py-2.5 text-xs ${
-                    isNear ? "bg-indigo-50/40" : "hover:bg-slate-50"
+                    isNear ? "bg-indigo-50/40 dark:bg-indigo-950/30" : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
                   }`}
                 >
                   <div>
                       <div className="flex items-center gap-1.5">
-                      <p className="font-bold text-slate-900">{localizeTownName(p.town, language)}</p>
+                      <p className="font-bold text-slate-900 dark:text-slate-100">{localizeTownName(p.town, language)}</p>
                       {isNear && (
                         <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-800">
                           {language === "si"
@@ -1159,7 +1159,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                       {cleanProv ? ` • ${localizeProvince(cleanProv, language)}` : ""}
                     </p>
                   </div>
-                  <span className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1 font-mono text-xs font-extrabold text-indigo-900">
+                  <span className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1 font-mono text-xs font-extrabold text-indigo-900 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-200">
                     {p.code}
                   </span>
                 </div>
@@ -1167,8 +1167,8 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
             })}
           </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2.5 text-xs">
-            <span className="text-slate-700 font-medium">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2.5 text-xs dark:border-indigo-900/50 dark:bg-indigo-950/30">
+            <span className="text-slate-700 font-medium dark:text-slate-300">
               {language === "si"
                 ? "උප තැපැල් කාර්යාල කේත පරීක්ෂා කිරීමට:"
                 : language === "ta"
@@ -1193,20 +1193,20 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
                 {/* TOOL 3: Sri Lankan NIC Number Decoder */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A] dark:bg-rose-950/60 dark:text-rose-300">
               <IdCard className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                 {language === "si"
                   ? "ජාතික හැඳුනුම්පත් අංක පරීක්ෂාව (NIC Decoder)"
                   : language === "ta"
                     ? "தேசிய அடையாள அட்டை எண் சரிபார்ப்பு (NIC)"
                     : "Sri Lankan NIC Number Decoder"}
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {language === "si"
                   ? "පරණ (9 + V/X) සහ අලුත් (ඉලක්කම් 12) NIC අංක පරීක්ෂා කරන්න"
                   : language === "ta"
@@ -1225,7 +1225,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                 ? "උදා: 961234567V හෝ 199612304567"
                 : "e.g. 961234567V or 199612304567"
             }
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold tracking-wider text-slate-900 uppercase focus:border-[#8D153A] focus:bg-white focus:outline-none"
+            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold tracking-wider text-slate-900 placeholder:text-slate-400 uppercase focus:border-[#8D153A] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
           />
 
           {nicInput.trim() && !nicResult.valid && nicResult.error && (
@@ -1279,21 +1279,21 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 4: Auto-Synced SL Poya & Public Holidays */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
                 <CalendarDays className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   {language === "si"
                     ? "රජයේ සහ පෝය නිවාඩු දින (Public Holidays)"
                     : language === "ta"
                       ? "அரச மற்றும் போயா விடுமுறை நாட்கள்"
                       : "SL Government & Poya Holidays"}
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {language === "si"
                     ? "කාර්යාලයට යාමට පෙර ඉදිරි නිවාඩු දින පරීක්ෂා කරන්න"
                     : language === "ta"
@@ -1303,7 +1303,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
               </div>
             </div>
             {holidaysAutoSynced && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                 <CheckCircle2 className="h-3 w-3" />{" "}
                 {language === "si" ? "යාවත්කාලීනයි" : "Auto-Synced"}
               </span>
@@ -1314,17 +1314,17 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
             {holidays.map((h) => (
               <div
                 key={h.date}
-                className="flex items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/60"
               >
                 <div>
-                  <p className="font-bold text-slate-900">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">
                     {localizeHolidayName(h.name, language)}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     {localizeHolidayType(h.type, language)}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-xl bg-amber-100 px-2.5 py-1 font-bold text-amber-900">
+                <span className="shrink-0 rounded-xl bg-amber-100 px-2.5 py-1 font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
                   {h.date}
                 </span>
               </div>
@@ -1333,21 +1333,21 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 5: Auto-Updating DMT Vehicle Transfer Fee Estimator */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-[#EB7400]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-[#EB7400] dark:bg-amber-950/60 dark:text-amber-300">
                 <Car className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   {language === "si"
                     ? "වාහන පැවරීමේ ගාස්තු ගණකය (DMT Transfer)"
                     : language === "ta"
                       ? "வாகன உரிமை மாற்றக் கட்டணக் கணிப்பான்"
                       : "DMT Vehicle Ownership Transfer Estimator"}
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {feeRates.effectiveYear} • {language === "si" ? "යාවත්කාලීන කළේ" : "Updated"} {feeRates.lastUpdated}
                 </p>
               </div>
@@ -1356,7 +1356,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-bold text-slate-600">
+              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
                 {language === "si" ? "වාහන වර්ගය" : language === "ta" ? "வாகன வகை" : "Vehicle Category"}
               </label>
               <select
@@ -1364,7 +1364,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                 onChange={(e) =>
                   setVehicleType(e.target.value as typeof vehicleType)
                 }
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
                 <option value="bike">
                   {language === "si" ? "යතුරුපැදි (Motorcycle)" : "Motorcycle / Scooter"}
@@ -1381,7 +1381,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
               </select>
             </div>
             <div>
-              <label className="text-[11px] font-bold text-slate-600">
+              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
                 {language === "si" ? "විකුණා ගතවූ දින ගණන" : language === "ta" ? "விற்பனைக்குப் பின் நாட்கள்" : "Days Since Sale (MTA 6)"}
               </label>
               <input
@@ -1389,31 +1389,31 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                 min={0}
                 value={daysSinceSale}
                 onChange={(e) => setDaysSinceSale(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-1.5 text-xs">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-1.5 text-xs dark:border-amber-800/50 dark:bg-amber-950/30">
             <div className="flex justify-between">
-              <span className="text-slate-600">
+              <span className="text-slate-600 dark:text-slate-300">
                 {language === "si" ? "සාමාන්‍ය පැවරීමේ ගාස්තුව:" : "Standard Transfer Fee:"}
               </span>
-              <span className="font-bold text-slate-900">
+              <span className="font-bold text-slate-900 dark:text-slate-100">
                 LKR {vehicleCalc.base.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-600">
+              <span className="text-slate-600 dark:text-slate-300">
                 {language === "si"
                   ? `ප්‍රමාද දඩය (දින ${vehicleCalc.graceDays}ට පසු):`
                   : `Late Penalty (Grace: ${vehicleCalc.graceDays} days):`}
               </span>
-              <span className="font-bold text-rose-700">
+              <span className="font-bold text-rose-700 dark:text-rose-400">
                 LKR {vehicleCalc.latePenalty.toLocaleString()}
               </span>
             </div>
-            <div className="flex justify-between border-t border-amber-200 pt-1.5 text-sm font-extrabold text-slate-950">
+            <div className="flex justify-between border-t border-amber-200 pt-1.5 text-sm font-extrabold text-slate-950 dark:border-amber-800/50 dark:text-amber-300">
               <span>{language === "si" ? "ඇස්තමේන්තුගත මුළු ගාස්තුව:" : "Estimated Total:"}</span>
               <span>LKR {vehicleCalc.total.toLocaleString()}</span>
             </div>
@@ -1421,21 +1421,21 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 6: Auto-Updating Land / Property Deed Stamp Duty Calculator */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#00534E]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#00534E] dark:bg-emerald-950/60 dark:text-emerald-300">
                 <FileSpreadsheet className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   {language === "si"
                     ? "ඉඩම් / ඔප්පු මුද්දර ගාස්තු ගණකය (Stamp Duty)"
                     : language === "ta"
                       ? "நிலம் / சொத்து முத்திரைத் தீர்வை கணிப்பான்"
                       : "Land & Property Transfer Stamp Duty Estimator"}
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {feeRates.effectiveYear} ({Math.round(feeRates.stampDuty.firstSlabRate * 100)}% + {Math.round(feeRates.stampDuty.balanceRate * 100)}%)
                 </p>
               </div>
@@ -1443,7 +1443,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-600">
+            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
               {language === "si"
                 ? "ඉඩමේ / දේපළේ වටිනාකම (රුපියල්)"
                 : language === "ta"
@@ -1456,32 +1456,32 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
               step={50000}
               value={propertyValue}
               onChange={(e) => setPropertyValue(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-extrabold text-slate-900"
+              className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-extrabold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
-          <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-3.5 space-y-1 text-xs">
+          <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-3.5 space-y-1 text-xs dark:border-teal-800/50 dark:bg-teal-950/30">
             <div className="flex justify-between">
-              <span className="text-slate-600">
+              <span className="text-slate-600 dark:text-slate-300">
                 {language === "si"
                   ? `පළමු රු. ${feeRates.stampDuty.firstSlabLimit.toLocaleString()} සඳහා (${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%):`
                   : `First LKR ${feeRates.stampDuty.firstSlabLimit.toLocaleString()} (${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%):`}
               </span>
-              <span className="font-bold text-slate-800">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
                 LKR {stampDutyCalc.firstTier.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-600">
+              <span className="text-slate-600 dark:text-slate-300">
                 {language === "si"
                   ? `ඉතිරි වටිනාකම සඳහා (${Math.round(feeRates.stampDuty.balanceRate * 100)}%):`
                   : `Remaining Value (${Math.round(feeRates.stampDuty.balanceRate * 100)}%):`}
               </span>
-              <span className="font-bold text-slate-800">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
                 LKR {stampDutyCalc.secondTier.toLocaleString()}
               </span>
             </div>
-            <div className="flex justify-between border-t border-teal-200 pt-1.5 text-sm font-extrabold text-[#00534E]">
+            <div className="flex justify-between border-t border-teal-200 pt-1.5 text-sm font-extrabold text-[#00534E] dark:border-teal-800/50 dark:text-teal-300">
               <span>
                 {language === "si" ? "ගෙවිය යුතු මුළු මුද්දර ගාස්තුව:" : "Total Stamp Duty Payable:"}
               </span>

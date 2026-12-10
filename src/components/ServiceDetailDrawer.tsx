@@ -423,11 +423,11 @@ export function ServiceDetailDrawer({
       onClick={onClose}
     >
       <div
-        className="flex h-[94dvh] w-full max-w-2xl flex-col rounded-t-3xl bg-white shadow-2xl sm:h-[88vh] sm:rounded-2xl overflow-hidden animate-sheet-up"
+        className="flex h-[94dvh] w-full max-w-2xl flex-col rounded-t-3xl bg-white shadow-2xl sm:h-[88vh] sm:rounded-2xl overflow-hidden animate-sheet-up dark:border dark:border-slate-800 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 border-b border-slate-100 bg-gradient-to-br from-civic-maroon via-civic-maroon to-civic-maroonDark px-3.5 py-3.5 text-white sm:px-6 sm:py-4">
+        <div className="shrink-0 border-b border-slate-100 bg-gradient-to-br from-civic-maroon via-civic-maroon to-civic-maroonDark px-3.5 py-3.5 text-white dark:border-slate-800 sm:px-6 sm:py-4">
           <div className="flex items-start justify-between gap-2.5">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-rose-100">
@@ -523,14 +523,14 @@ export function ServiceDetailDrawer({
         </div>
 
         {/* Sub-navigation Tabs */}
-        <div className="shrink-0 grid grid-cols-3 border-b border-slate-200 bg-slate-50/90 px-1.5 pt-1.5 sm:px-6 sm:pt-2">
+        <div className="shrink-0 grid grid-cols-3 border-b border-slate-200 bg-slate-50/90 px-1.5 pt-1.5 dark:border-slate-800 dark:bg-slate-900/95 sm:px-6 sm:pt-2">
           <button
             type="button"
             onClick={() => setActiveTab("checklist")}
             className={`flex items-center justify-center gap-1 border-b-2 pb-2 pt-1 text-[11px] font-bold transition sm:gap-1.5 sm:pb-2.5 sm:text-sm ${
               activeTab === "checklist"
-                ? "border-civic-maroon text-civic-maroon"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "border-civic-maroon text-civic-maroon dark:border-amber-400 dark:text-amber-300"
+                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             <ListChecks className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
@@ -541,8 +541,8 @@ export function ServiceDetailDrawer({
             onClick={() => setActiveTab("steps")}
             className={`flex items-center justify-center gap-1 border-b-2 pb-2 pt-1 text-[11px] font-bold transition sm:gap-1.5 sm:pb-2.5 sm:text-sm ${
               activeTab === "steps"
-                ? "border-civic-maroon text-civic-maroon"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "border-civic-maroon text-civic-maroon dark:border-amber-400 dark:text-amber-300"
+                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             <FileCheck2 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
@@ -553,8 +553,8 @@ export function ServiceDetailDrawer({
             onClick={() => setActiveTab("fees")}
             className={`flex items-center justify-center gap-1 border-b-2 pb-2 pt-1 text-[11px] font-bold transition sm:gap-1.5 sm:pb-2.5 sm:text-sm ${
               activeTab === "fees"
-                ? "border-civic-maroon text-civic-maroon"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "border-civic-maroon text-civic-maroon dark:border-amber-400 dark:text-amber-300"
+                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             <Coins className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
@@ -576,17 +576,17 @@ export function ServiceDetailDrawer({
               : os.online_steps[language] ?? os.online_steps.en ?? [];
 
             return (
-              <div className="animate-fade-up rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50/90 via-emerald-50/70 to-white p-3.5 shadow-xs sm:p-4">
+              <div className="animate-fade-up rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50/90 via-emerald-50/70 to-white p-3.5 shadow-xs dark:border-teal-800/60 dark:from-teal-950/60 dark:via-slate-900 dark:to-slate-900 sm:p-4">
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white">
                       <Globe className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-[11px] font-bold uppercase tracking-wider text-teal-900">
+                      <h3 className="text-[11px] font-bold uppercase tracking-wider text-teal-900 dark:text-teal-300">
                         {t.completeOnlineTitle}
                       </h3>
-                      <p className="truncate text-xs font-semibold text-teal-700">
+                      <p className="truncate text-xs font-semibold text-teal-700 dark:text-teal-400">
                         {portalName}
                       </p>
                     </div>
@@ -602,7 +602,7 @@ export function ServiceDetailDrawer({
                   </a>
                 </div>
                 {stepsList.length > 0 && (
-                  <ol className="mt-3 space-y-1.5 border-t border-teal-200/60 pt-2.5 text-xs text-teal-950">
+                  <ol className="mt-3 space-y-1.5 border-t border-teal-200/60 pt-2.5 text-xs text-teal-950 dark:border-teal-800/50 dark:text-slate-200">
                     {stepsList.map((s, idx) => (
                       <li key={idx} className="leading-relaxed break-words">
                         {s}
@@ -1160,17 +1160,17 @@ export function ServiceDetailDrawer({
               </div>
 
               {/* Citizen Service Rating & Outdated Info Feedback */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-2xs">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-2xs dark:border-slate-800 dark:bg-slate-800/60">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-extrabold text-slate-900">
+                    <p className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
                       {language === "si"
                         ? "මෙම මාර්ගෝපදේශය ඔබට ප්‍රයෝජනවත් වුණාද?"
                         : language === "ta"
                           ? "இந்த வழிகாட்டி உங்களுக்கு பயனுள்ளதாக இருந்ததா?"
                           : "Rate This Service Guide"}
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       {hasRated
                         ? `Thank you! You rated this ${userRating}/5 ⭐`
                         : "Tap stars to rate accuracy & clarity"}
@@ -1188,7 +1188,7 @@ export function ServiceDetailDrawer({
                           className={`h-5 w-5 ${
                             star <= userRating
                               ? "fill-amber-400 text-amber-400"
-                              : "text-slate-300"
+                              : "text-slate-300 dark:text-slate-600"
                           }`}
                         />
                       </button>
@@ -1196,8 +1196,8 @@ export function ServiceDetailDrawer({
                   </div>
                 </div>
 
-                <div className="border-t border-slate-100 pt-2.5 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-slate-500">
+                <div className="border-t border-slate-100 pt-2.5 flex items-center justify-between gap-2 dark:border-slate-700">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     {language === "si"
                       ? "ගාස්තු හෝ නීති වෙනස් වී ඇත්නම් දන්වන්න:"
                       : language === "ta"
@@ -1225,12 +1225,12 @@ export function ServiceDetailDrawer({
         </div>
 
         {/* Sticky Footer Action */}
-        <div className="shrink-0 border-t border-slate-200 bg-white px-3.5 py-3 sm:px-6 flex items-center justify-between gap-2.5">
+        <div className="shrink-0 border-t border-slate-200 bg-white px-3.5 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6 flex items-center justify-between gap-2.5">
           <a
             href={service.official_portal_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+            className="inline-flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-950"
           >
             <ExternalLink className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{cleanHostLabel}</span>

@@ -42,7 +42,7 @@ export function PortalsView({
   return (
     <div className="w-full max-w-full space-y-4 pb-6 animate-fade-up overflow-x-hidden">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#00534E] via-teal-800 to-[#8D153A] p-4 text-white shadow-lg sm:p-6">
+      <div className="rounded-3xl bg-gradient-to-br from-[#00534E] via-teal-800 to-[#8D153A] p-4 text-white shadow-lg dark:border dark:border-white/10 sm:p-6">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#FFBE29] sm:h-11 sm:w-11">
             <Globe className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -72,7 +72,7 @@ export function PortalsView({
                 ? "அதிகாரப்பூர்வ .gov.lk தளத்தைத் தேடுங்கள்..."
                 : "Search official .gov.lk portals..."
           }
-          className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 shadow-2xs focus:border-[#00534E] focus:outline-none"
+          className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:border-[#00534E] focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
         />
       </div>
 
@@ -90,26 +90,26 @@ export function PortalsView({
           return (
             <div
               key={src.id}
-              className="flex min-w-0 flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:border-teal-300 hover:shadow-md"
+              className="flex min-w-0 flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500/40"
             >
               <div className="min-w-0 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#00534E]">
+                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#00534E] dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                     <ShieldCheck className="h-3 w-3 shrink-0" />
                     <span className="truncate">{cleanHost}</span>
                   </span>
                 </div>
 
-                <h3 className="text-sm font-extrabold leading-snug text-slate-900 break-words sm:text-base">
+                <h3 className="text-sm font-extrabold leading-snug text-slate-900 break-words dark:text-slate-100 sm:text-base">
                   {src.name[language] || src.name.en}
                 </h3>
 
-                <p className="text-xs leading-relaxed text-slate-600 break-words line-clamp-3">
+                <p className="text-xs leading-relaxed text-slate-600 break-words line-clamp-3 dark:text-slate-400">
                   {src.scope[language] || src.scope.en}
                 </p>
               </div>
 
-              <div className="mt-4 pt-2 border-t border-slate-100">
+              <div className="mt-4 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <a
                   href={src.url}
                   target="_blank"
@@ -133,8 +133,8 @@ export function PortalsView({
       </div>
 
       {/* Disclaimer Box */}
-      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-950">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-950 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <p className="min-w-0 flex-1 break-words">{disclaimer}</p>
       </div>
     </div>
