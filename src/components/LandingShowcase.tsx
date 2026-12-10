@@ -233,15 +233,19 @@ export function LandingShowcase({
   return (
     <div className="space-y-12 pb-10 animate-fade-up">
       {/* 1. Split Interactive Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-xl shadow-slate-200/40 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-none sm:p-10">
-        <div className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-7">
+      <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-xl shadow-slate-200/40 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-none sm:p-8">
+        <div className="grid items-center gap-6 lg:grid-cols-12">
+          <div className="space-y-3.5 lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-civic-maroon/20 bg-civic-maroon/5 px-3.5 py-1 text-xs font-semibold text-civic-maroon dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
               {t.badge}
             </span>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+            <h1
+              className={`text-3xl font-bold leading-[1.25] tracking-normal text-slate-900 dark:text-white sm:text-4xl lg:text-[2.65rem] ${
+                lang === "si" ? "hero-display-si" : ""
+              }`}
+            >
               {t.heroTitle}{" "}
               <span className="text-civic-maroon dark:text-amber-400">
                 {t.heroHighlight}

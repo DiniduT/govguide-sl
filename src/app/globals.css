@@ -20,25 +20,19 @@
 
 .lang-si {
   font-family: "Noto Sans Sinhala", "Plus Jakarta Sans", system-ui, sans-serif;
-  line-height: 1.72;
+  line-height: 1.55;
 }
 
-.lang-si h1,
-.lang-si h2,
-.lang-si h3 {
+.lang-si .hero-display-si {
   font-family: "Abhaya Libre", "Noto Sans Sinhala", system-ui, sans-serif;
-  line-height: 1.45;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: normal;
 }
 
 .lang-ta {
   font-family: "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, sans-serif;
-  line-height: 1.7;
-}
-
-.lang-ta h1,
-.lang-ta h2,
-.lang-ta h3 {
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .no-scrollbar::-webkit-scrollbar {

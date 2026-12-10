@@ -57,6 +57,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { AuthModal } from "./AuthModal";
 import { LandingShowcase } from "./LandingShowcase";
 import { GovNewsSection } from "./GovNewsSection";
+import { DsOfficesSection } from "./DsOfficesSection";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
@@ -1179,7 +1180,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         )}
 
         {activeView === "ds-offices" && (
-          <GovGuideHubView language={language} />
+          <DsOfficesSection language={language} />
         )}
 
         {activeView === "news" && (

@@ -88,7 +88,9 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const fetchNews = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/news?lang=${language}`);
+      const res = await fetch(`/api/news?lang=${language}&t=${Date.now()}`, {
+        cache: "no-store",
+      });
       if (res.ok) {
         const data = (await res.json()) as {
           items?: NewsItem[];

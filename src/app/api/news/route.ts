@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
+import Groq from "groq-sdk";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export interface NewsItem {
   id: string;
@@ -178,8 +179,10 @@ export async function GET(request: Request) {
   const langName =
     lang === "si" ? "Sinhala" : lang === "ta" ? "Tamil" : "English";
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  const serperKey = process.env.SERPER_API_KEY;
+  const groqKey = process.env.GROQ_API_KEY;
+
+  if (!serperKey || !groqKey) {
     return NextResponse.json({
       items: FALLBACK_NEWS[lang] || FALLBACK_NEWS.en,
       grounded: false,
@@ -187,27 +190,63 @@ export async function GET(request: Request) {
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
-    const prompt = `Search for the latest 6 official Sri Lankan government news, gazette updates, public holiday notices, passport/NIC/DMT/examination announcements from .gov.lk or reliable Sri Lankan news sources.
-Return ONLY a valid JSON array (no markdown fences) of objects with:
-- "id": short unique string
+    const serperRes = await fetch("https://google.serper.dev/search", {
+      method: "POST",
+      headers: {
+        "X-API-KEY": serperKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        q: "Sri Lanka government gazette OR circular OR passport OR NIC OR DMT announcement site:gov.lk OR site:news.lk",
+        gl: "lk",
+        num: 8,
+      }),
+      cache: "no-store",
+    });
+
+    if (!serperRes.ok) {
+      throw new Error("Serper request failed");
+    }
+
+    const serperData = (await serperRes.json()) as {
+      organic?: Array<{
+        title?: string;
+        link?: string;
+        snippet?: string;
+        date?: string;
+      }>;
+    };
+
+    const organic = serperData.organic || [];
+    if (organic.length === 0) {
+      throw new Error("No organic results");
+    }
+
+    const groq = new Groq({ apiKey: groqKey });
+    const completion = await groq.chat.completions.create({
+      model: "llama-3.3-70b-versatile",
+      temperature: 0.2,
+      messages: [
+        {
+          role: "system",
+          content: `You are a Sri Lankan public service news editor. Convert the provided search results into a JSON array of 6 verified Sri Lankan government news items in ${langName}.
+Return ONLY a valid JSON array (no markdown fences) where each object has:
+- "id": short string
 - "category": one of "identity", "transport", "education", "notices"
 - "title": concise headline in ${langName}
 - "summary": 1-2 sentence summary in ${langName}
-- "date": YYYY-MM-DD
-- "source": domain or agency name
-- "url": full https URL`;
-
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        tools: [{ googleSearch: {} }],
-        temperature: 0.2,
-      },
+- "date": YYYY-MM-DD (use today's date if unknown)
+- "source": domain name from URL
+- "url": exact URL from the search result`,
+        },
+        {
+          role: "user",
+          content: JSON.stringify(organic.slice(0, 8)),
+        },
+      ],
     });
 
-    const raw = (response.text || "").trim();
+    const raw = (completion.choices[0]?.message?.content || "").trim();
     const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
     const parsed = JSON.parse(cleaned) as NewsItem[];
 
