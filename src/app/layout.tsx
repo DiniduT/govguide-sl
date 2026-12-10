@@ -82,7 +82,8 @@ export default function RootLayout({
         />
         <AnimatedBackground />
         {children}
-        <div className="my-6 flex justify-center">
+
+        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2">
           <DownloadAppButton />
         </div>
         <script
