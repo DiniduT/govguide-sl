@@ -1,4 +1,3 @@
-import DownloadAppButton from "@/components/DownloadAppButton";
 import MaintenanceOverlay from "@/components/MaintenanceOverlay";
 import type { Metadata, Viewport } from "next";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
@@ -81,7 +80,6 @@ export default function RootLayout({
         <AnimatedBackground />
         {children}
         <MaintenanceOverlay />
-        <DownloadAppButton />
         <script
           dangerouslySetInnerHTML={{
             __html: `if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }`,
