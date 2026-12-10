@@ -27,15 +27,15 @@ export default function DownloadAppButton() {
     <a
       href="/downloads/govguide-sl.apk"
       download="GovGuide-SL.apk"
-      className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#8D153A] to-[#b31b4a] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-md"
+      className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8D153A] to-[#b31b4a] px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow active:scale-95"
     >
-      <span className="relative flex h-2 w-2">
+      <span className="relative flex h-1.5 w-1.5">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-75"></span>
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300"></span>
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-300"></span>
       </span>
       <svg
         xmlns="http://w3.org"
-        className="h-3.5 w-3.5 text-amber-200 transition-transform duration-300 group-hover:translate-y-0.5"
+        className="h-3 w-3 text-amber-200 transition-transform duration-200 group-hover:translate-y-0.5"
         viewBox="0 0 24 24"
         fill="currentColor"
       >

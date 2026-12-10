@@ -34,8 +34,6 @@ import {
   Wifi,
   X,
   Zap,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 
 import type {
@@ -898,40 +896,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                   {lang.label}
                 </button>
               ))}
-            </div>
-
-            {/* Magnify In / Out Buttons (ZoomOut & ZoomIn Icons Only) */}
-            <div
-              className="flex items-center rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1 shadow-2xs"
-              role="group"
-              aria-label="Text size switcher"
-            >
-              <button
-                type="button"
-                onClick={() => setLargeText(false)}
-                title="Normal Text Size"
-                aria-label="Zoom Out Text"
-                className={`flex items-center justify-center rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
-                  !largeText
-                    ? "bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <ZoomOut className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setLargeText(true)}
-                title="Magnify Text"
-                aria-label="Zoom In Text"
-                className={`flex items-center justify-center rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
-                  largeText
-                    ? "bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <ZoomIn className="h-4 w-4" />
-              </button>
             </div>
 
             {/* Share App Button */}
