@@ -25,7 +25,7 @@ export default function DownloadAppButton() {
   if (isAppMode || dismissed) return null;
 
   return (
-    <div className="fixed bottom-4 left-3 z-[999] flex items-center gap-1 rounded-full border border-white/25 bg-[#8D153A] p-1.5 pr-2.5 text-white shadow-xl shadow-black/25 transition-all duration-300 hover:scale-105">
+    <div className="fixed bottom-20 left-3 z-[999] flex items-center gap-1 rounded-full border border-white/25 bg-[#8D153A] p-1.5 pr-2.5 text-white shadow-xl shadow-black/25 transition-all duration-300 hover:scale-105 md:bottom-4">
       <a
         href="/downloads/govguide-sl.apk"
         download="GovGuide-SL.apk"
