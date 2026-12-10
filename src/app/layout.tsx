@@ -1,3 +1,4 @@
+import DownloadAppButton from "@/components/DownloadAppButton";
 import type { Metadata, Viewport } from "next";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import "./globals.css";
@@ -81,6 +82,9 @@ export default function RootLayout({
         />
         <AnimatedBackground />
         {children}
+        <div className="my-6 flex justify-center">
+          <DownloadAppButton />
+        </div>
         <script
           dangerouslySetInnerHTML={{
             __html: `if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }`,
