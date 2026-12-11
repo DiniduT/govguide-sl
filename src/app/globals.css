@@ -336,37 +336,37 @@
   }
 }
 
-/* Trilingual Dynamic Font System - Modern Clean Sans-Serif */
+/* Trilingual Dynamic Font System - Editorial Serif & Clean UI */
 html[data-lang="en"] body {
-  font-family: 'Inter', system-ui, sans-serif !important;
+  font-family: 'Ubuntu', system-ui, sans-serif !important;
 }
 html[data-lang="en"] h1,
 html[data-lang="en"] h2 {
-  font-family: 'Outfit', 'Inter', sans-serif !important;
+  font-family: 'Playfair Display', Georgia, serif !important;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.2;
 }
 
 html[data-lang="si"] body {
-  font-family: 'Noto Sans Sinhala', 'Inter', sans-serif !important;
+  font-family: 'Noto Serif Sinhala', 'Ubuntu', serif !important;
   line-height: 1.65;
 }
 html[data-lang="si"] h1,
 html[data-lang="si"] h2 {
-  font-family: 'Noto Sans Sinhala', 'Inter', sans-serif !important;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-family: 'Maname', 'Noto Serif Sinhala', serif !important;
+  font-weight: 400;
+  letter-spacing: 0.01em;
   line-height: 1.35;
 }
 
 html[data-lang="ta"] body {
-  font-family: 'Noto Sans Tamil', 'Inter', sans-serif !important;
+  font-family: 'Hind Madurai', 'Ubuntu', sans-serif !important;
   line-height: 1.68;
 }
 html[data-lang="ta"] h1,
 html[data-lang="ta"] h2 {
-  font-family: 'Noto Sans Tamil', 'Inter', sans-serif !important;
+  font-family: 'Noto Serif Tamil', serif !important;
   font-weight: 700;
   line-height: 1.48;
   letter-spacing: normal;
