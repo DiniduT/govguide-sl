@@ -1,4 +1,4 @@
-const CACHE_NAME = "govguide-sl-v2";
+const CACHE_NAME = "govguide-cache-v3";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
