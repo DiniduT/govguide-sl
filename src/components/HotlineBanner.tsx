@@ -17,8 +17,8 @@ export function HotlineBanner({ language, officeTips }: HotlineBannerProps) {
 
   return (
     <>
-      <div className="h-[2px] w-full bg-gradient-to-r from-[#8D153A] via-amber-400 to-[#00534E]" aria-hidden="true" />
-      <div className="bg-gradient-to-r from-amber-50/95 via-orange-50/85 to-amber-50/95 backdrop-blur-sm border-b border-amber-200/80 text-amber-950 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 dark:border-slate-800 dark:text-slate-200">
+      <div className="h-[2px] w-full bg-gradient-to-r from-[#8D153A] via-[#D97706] to-[#059669]" aria-hidden="true" />
+      <div className="bg-gradient-to-r from-[#FFF9F0] via-[#FFFDF9] to-[#FFF9F0] backdrop-blur-sm border-b border-stone-200/80 text-zinc-800 dark:from-[#0B0F19] dark:via-[#111827] dark:to-[#0B0F19] dark:border-slate-800 dark:text-zinc-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
             <span className="relative flex h-2.5 w-2.5 shrink-0">

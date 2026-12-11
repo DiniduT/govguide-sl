@@ -49,13 +49,18 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@600&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
           rel="stylesheet"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('govguide-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
+          }}
         />
       </head>
       <body
         suppressHydrationWarning
-        className="relative min-h-screen bg-[#fffcf7] text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100"
+        className="relative min-h-screen bg-[#FAF9F6] text-zinc-900 antialiased dark:bg-[#0B0F19] dark:text-zinc-100"
       >
         <script
           type="application/ld+json"

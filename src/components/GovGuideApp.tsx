@@ -930,7 +930,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         officeTips={initialData.office_tips}
       />
 
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-2xs dark:border-slate-800 dark:bg-slate-900/85">
+      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-xl shadow-2xs dark:border-slate-800 dark:bg-[#0B0F19]/90">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <button
@@ -1860,7 +1860,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       key={service.id}
                       style={{ animationDelay: `${(idx + 1) * 40}ms` }}
                       onClick={() => handleOpenService(service)}
-                      className={`animate-fade-up group relative cursor-pointer overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all duration-200 hover:border-slate-300 flex flex-col justify-between dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700`}
+                      className="animate-fade-up group relative cursor-pointer overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] active:scale-[0.99] flex flex-col justify-between dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40"
                     >
                       <div
                         className={`h-1.5 w-full bg-gradient-to-r ${theme.topBar}`}

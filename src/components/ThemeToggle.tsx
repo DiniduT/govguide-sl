@@ -12,11 +12,7 @@ export function ThemeToggle() {
   useEffect(() => {
     const root = document.documentElement;
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    const prefersDark =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-    const shouldBeDark = saved ? saved === "dark" : prefersDark;
+    const shouldBeDark = saved === "dark";
     root.classList.toggle("dark", shouldBeDark);
     setIsDark(shouldBeDark);
     setMounted(true);

@@ -862,7 +862,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* TOOL 1: Personal Document Expiry Tracker */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A] dark:bg-rose-950/60 dark:text-rose-300">
               <BellRing className="h-5 w-5" />
@@ -1058,7 +1058,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 2: Sri Lanka Postal Code & District Lookup (Auto Near Me) */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
@@ -1193,7 +1193,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
                 {/* TOOL 3: Sri Lankan NIC Number Decoder */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A] dark:bg-rose-950/60 dark:text-rose-300">
               <IdCard className="h-5 w-5" />
@@ -1279,7 +1279,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 4: Auto-Synced SL Poya & Public Holidays */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
@@ -1333,7 +1333,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 5: Auto-Updating DMT Vehicle Transfer Fee Estimator */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-[#EB7400] dark:bg-amber-950/60 dark:text-amber-300">
@@ -1421,7 +1421,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 6: Auto-Updating Land / Property Deed Stamp Duty Calculator */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#00534E] dark:bg-emerald-950/60 dark:text-emerald-300">
