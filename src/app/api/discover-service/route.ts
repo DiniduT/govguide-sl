@@ -1,6 +1,5 @@
+import { notifyAdminNewService } from "@/lib/sendAdminEmail";
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
 import Groq from "groq-sdk";
 import { findExistingService } from "@/lib/pendingServices";
 
@@ -167,7 +166,7 @@ ${cleanLinks
             .join("\n")}\n`
         : "";
 
-    // 2. Extract Deep, Verified Trilingual JSON via Groq (with strict Gov Service & Citizen Procedure Gatekeeper)
+    // 2. Extract Deep, Verified Trilingual JSON via Groq
     const systemPrompt = `You are a Sri Lankan Government & Public Procedure Expert. Output ONLY a single valid JSON object (no markdown fences, no commentary).
 STRICT GATEKEEPER & INTENT RULES:
 1. VALIDITY ("is_valid_gov_service"): Set "is_valid_gov_service": true for ALL legitimate citizen interactions with Sri Lankan government institutions, including:
@@ -196,9 +195,7 @@ Return a JSON object with this EXACT structure (or {"is_valid_gov_service": fals
 {
   "is_valid_gov_service": true,
   "id": "kebab-case-slug",
-      "category": "identity-civil | vehicles | business-tax | land-utilities | welfare-education | health-environment | employment-legal | or-new-kebab-case-category",
-
-
+  "category": "identity-civil | vehicles | business-tax | land-utilities | welfare-education | health-environment | employment-legal | or-new-kebab-case-category",
   "raw_user_query": "${query.replace(/"/g, '\\"')}",
   "title": { "en": "...", "si": "...", "ta": "..." },
   "department": { "en": "...", "si": "...", "ta": "..." },
@@ -377,6 +374,13 @@ Return a JSON object with this EXACT structure (or {"is_valid_gov_service": fals
         ta: [String(serviceData.official_fees_lkr.ta || serviceData.official_fees_lkr.en || "")],
       };
     }
+
+    await notifyAdminNewService({
+      titleEn: serviceData.title?.en || query,
+      titleSi: serviceData.title?.si,
+      department: serviceData.department?.en,
+      userQuery: query,
+    });
 
     return NextResponse.json({ success: true, service: serviceData });
   } catch (error: unknown) {
