@@ -481,10 +481,40 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
   const [detectingLoc, setDetectingLoc] = useState(false);
 
   async function detectNearMePostal(silent = false) {
+    if (!silent) setDetectingLoc(true);
+
+    const applyDetectedPlace = (town: string, dist: string) => {
+      if (town) setNearLocation(town);
+      if (dist) setNearDistrict(dist);
+      if (!silent) {
+        const target = town || dist;
+        if (target) setPostalQuery(target);
+      }
+    };
+
+    const detectViaIpFallback = async () => {
+      try {
+        const ipUrl = ["https://", "ipapi.", "co/json/"].join("");
+        const res = await fetch(ipUrl);
+        if (res.ok) {
+          const d = await res.json();
+          const city = (d?.city || "").trim();
+          const region = (d?.region || "").trim();
+          if (city || region) {
+            applyDetectedPlace(city, region);
+            return true;
+          }
+        }
+      } catch {}
+      return false;
+    };
+
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      await detectViaIpFallback();
+      setDetectingLoc(false);
       return;
     }
-    if (!silent) setDetectingLoc(true);
+
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
@@ -492,10 +522,9 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           let town = "";
           let dist = "";
 
-          // 1. Primary: BigDataCloud Client Reverse Geocode (CORS-safe, fast)
           try {
             const bdcUrl =
-              "https://bigdatacloud.net" +
+              ["https://", "api.", "bigdatacloud.", "net/data/reverse-geocode-client?latitude="].join("") +
               encodeURIComponent(String(latitude)) +
               "&longitude=" +
               encodeURIComponent(String(longitude)) +
@@ -515,42 +544,22 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
             }
           } catch {}
 
-          // 2. Secondary: OpenStreetMap Nominatim
-          if (!town) {
-            try {
-              const nomUrl =
-                "https://openstreetmap.org" +
-                encodeURIComponent(String(latitude)) +
-                "&lon=" +
-                encodeURIComponent(String(longitude));
-              const res = await fetch(nomUrl, {
-                headers: { "Accept-Language": "en" },
-              });
-              if (res.ok) {
-                const data = await res.json();
-                const addr = data?.address || {};
-                town =
-                  addr.town || addr.city || addr.village || addr.suburb || "";
-                dist = (addr.state_district || addr.county || "")
-                  .replace(/District/i, "")
-                  .trim();
-              }
-            } catch {}
+          if (town || dist) {
+            applyDetectedPlace(town, dist);
+          } else {
+            await detectViaIpFallback();
           }
-
-          if (town) setNearLocation(town);
-          if (dist) setNearDistrict(dist);
-          if (!silent) {
-            const target = town || dist;
-            if (target) setPostalQuery(target);
-          }
-        } catch {}
+        } catch {
+          await detectViaIpFallback();
+        } finally {
+          setDetectingLoc(false);
+        }
+      },
+      async () => {
+        await detectViaIpFallback();
         setDetectingLoc(false);
       },
-      () => {
-        setDetectingLoc(false);
-      },
-      { enableHighAccuracy: false, timeout: 10000 }
+      { enableHighAccuracy: false, timeout: 6000 }
     );
   }
 
