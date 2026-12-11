@@ -52,6 +52,7 @@ export default function RootLayout({
           href="https://googleapis.com"
           rel="stylesheet"
         />
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('govguide-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
