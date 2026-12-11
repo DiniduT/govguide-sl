@@ -32,3 +32,4 @@ AI-powered Sri Lankan Government Form & Service Guide in **English**, **සි�
 
 ## Adding New Services
 Add new service objects following the schema in `data/services.json`. Both `/api/services`, `/api/chat`, and the home directory read directly from `data/services.json`.
+ 
