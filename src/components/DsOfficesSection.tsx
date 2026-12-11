@@ -11,7 +11,7 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
-import { collection, doc, getDocs, setDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDocs, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Language } from "@/lib/types";
 
@@ -96,14 +96,15 @@ const COPY: Record<
     aiBtn: string;
     aiSearching: string;
     invalidMsg: string;
+    busyMsg: string;
     aiAddedBadge: string;
   }
 > = {
   en: {
     title: "Divisional Secretariat (DS) Offices",
     subtitle:
-      "Find your local Sri Lankan Divisional Secretariat office across all 9 provinces & 25 districts.",
-    searchPlaceholder: "Search DS division (e.g. Kuliyapitiya, Wattala, Kaduwela)...",
+      "Search official Sri Lankan Divisional Secretariat (DS) offices only across all 9 provinces & 25 districts.",
+    searchPlaceholder: "Search DS Office only (e.g. Hali-Ela, Kuliyapitiya, Wattala)...",
     allProvinces: "All Provinces (9)",
     allDistricts: "All Districts (25)",
     mapsBtn: "Open in Google Maps",
@@ -111,73 +112,67 @@ const COPY: Record<
     aiBtn: "Find & Add DS Office",
     aiSearching: "Looking up DS Office...",
     invalidMsg:
-      "Please enter a valid Sri Lankan Divisional Secretariat or town name.",
+      "Only official Sri Lankan Divisional Secretariat (DS) offices can be searched here. Please enter a valid Sri Lankan DS division or town name.",
+    busyMsg: "AI lookup is temporarily busy. Please try again in a few seconds.",
     aiAddedBadge: "Verified Entry",
   },
   si: {
     title: "ප්‍රාදේශීය ලේකම් කාර්යාල (DS Offices)",
     subtitle:
-      "පළාත් 9 සහ දිස්ත්‍රික්ක 25 පුරා පිහිටි ඔබේ ප්‍රාදේශීය ලේකම් කාර්යාලය සොයා ගන්න.",
-    searchPlaceholder: "ප්‍රාදේශීය ලේකම් කාර්යාලය සොයන්න (උදා: කුලියාපිටිය, වත්තල)...",
+      "පළාත් 9 සහ දිස්ත්‍රික්ක 25 පුරා පිහිටි ශ්‍රී ලංකාවේ ප්‍රාදේශීය ලේකම් කාර්යාල පමණක් මෙමගින් සොයා ගත හැක.",
+    searchPlaceholder: "ප්‍රාදේශීය ලේකම් කාර්යාලය පමණක් සොයන්න (උදා: හාලිඇල, කුලියාපිටිය)...",
     allProvinces: "සියලුම පළාත් (9)",
     allDistricts: "සියලුම දිස්ත්‍රික්ක (25)",
     mapsBtn: "Google Maps හි බලන්න",
-    empty: "දේශීය ලැයිස්තුවේ හමු නොවීය. මෙම කාර්යාලය සොයා ලැයිස්තුවට එක් කරන්න.",
+    empty: "දේශීය ලැයිස්තුවේ හමු නොවීය. මෙම ප්‍රාදේශීය ලේකම් කාර්යාලය සොයා ලැයිස්තුවට එක් කරන්න.",
     aiBtn: "කාර්යාලය සොයා එක් කරන්න",
     aiSearching: "සොයමින්...",
     invalidMsg:
-      "කරුණාකර වලංගු ශ්‍රී ලංකා ප්‍රාදේශීය ලේකම් කාර්යාලයක් හෝ නගර නාමයක් ඇතුළත් කරන්න.",
+      "මෙම කොටසින් සෙවිය හැක්කේ ශ්‍රී ලංකාවේ ප්‍රාදේශීය ලේකම් කාර්යාල (DS Offices) පමණි. කරුණාකර වලංගු ප්‍රාදේශීය ලේකම් කාර්යාලයක් හෝ නගර නාමයක් ඇතුළත් කරන්න.",
+    busyMsg: "AI සෙවුම මදක් කාර්යබහුලයි. තත්පර කිහිපයකින් නැවත උත්සාහ කරන්න.",
     aiAddedBadge: "තහවුරු කළ",
   },
   ta: {
     title: "பிரதேச செயலகங்கள் (DS Offices)",
     subtitle:
-      "9 மாகாணங்கள் மற்றும் 25 மாவட்டங்களில் உள்ள உங்கள் பிரதேச செயலகத்தைக் கண்டறியவும்.",
-    searchPlaceholder: "பிரதேச செயலகத்தைத் தேடுங்கள் (எ.கா. குளியாப்பிட்டிய, வத்தளை)...",
+      "9 மாகாணங்கள் மற்றும் 25 மாவட்டங்களில் உள்ள இலங்கை பிரதேச செயலகங்களை மட்டுமே இங்கு தேட முடியும்.",
+    searchPlaceholder: "பிரதேச செயலகத்தை மட்டும் தேடுங்கள் (எ.கா. ஹாலி-எல, குளியாப்பிட்டிய)...",
     allProvinces: "அனைத்து மாகாணங்கள் (9)",
     allDistricts: "அனைத்து மாவட்டங்கள் (25)",
     mapsBtn: "Google Maps இல் திறக்கவும்",
-    empty: "உள்ளூர் பட்டியலில் இல்லை. கீழே கிளிக் செய்து சேர்க்கவும்.",
+    empty: "உள்ளூர் பட்டியலில் இல்லை. கீழே கிளிக் செய்து பிரதேச செயலகத்தைச் சேர்க்கவும்.",
     aiBtn: "தேடி பட்டியலில் சேர்க்கவும்",
     aiSearching: "தேடுகிறது...",
     invalidMsg:
-      "தயவுசெய்து சரியான இலங்கை பிரதேச செயலகம் அல்லது நகரத்தின் பெயரை உள்ளிடவும்.",
+      "இங்கு இலங்கை பிரதேச செயலகங்களை (DS Offices) மட்டுமே தேட முடியும். சரியான பிரதேச செயலகம் அல்லது நகரத்தின் பெயரை உள்ளிடவும்.",
+    busyMsg: "AI தேடல் தற்காலிகமாக பரபரப்பாக உள்ளது. சில வினாடிகளில் மீண்டும் முயற்சிக்கவும்.",
     aiAddedBadge: "சரிபார்க்கப்பட்டது",
   },
 };
 
 function buildGoogleMapsUrl(queryText: string): string {
   const url = new URL("https://google.com");
+  url.pathname = "/maps/search/";
   url.searchParams.set("api", "1");
   url.searchParams.set("query", queryText);
   return url.toString();
 }
 
-function buildLocalFallbackDsOffice(townRaw: string): DsOffice {
-  const clean = townRaw
-    .trim()
+function getCanonicalDsKey(o: DsOffice): string {
+  return (o.division?.en || o.id || "")
+    .toLowerCase()
     .replace(/divisional secretariat|ds office|pradeshiya lekam/gi, "")
-    .trim();
-  const title = clean
-    .split(/\s+/)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-  const slug = `ds-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    .replace(/[^a-z0-9]/g, "");
+}
 
-  return {
-    id: slug,
-    division: {
-      en: `${title} Divisional Secretariat`,
-      si: `${title} ප්‍රාදේශීය ලේකම් කාර්යාලය`,
-      ta: `${title} பிரதேச செயலகம்`,
-    },
-    district: title,
-    province: "Sri Lanka",
-    phone: "1919",
-    address: `Divisional Secretariat Office, ${title}, Sri Lanka`,
-    mapsUrl: buildGoogleMapsUrl(`${title} Divisional Secretariat Sri Lanka`),
-    isAiAdded: true,
-  };
+function isValidCleanDsOffice(o: DsOffice): boolean {
+  if (!o || !o.division?.en || !o.district || !o.province) return false;
+  const dist = o.district.trim().toLowerCase();
+  const prov = o.province.trim().toLowerCase();
+  if (dist === "sri lanka" || prov === "sri lanka" || dist.length < 3 || prov.length < 3) {
+    return false;
+  }
+  return true;
 }
 
 export function DsOfficesSection({ language }: DsOfficesSectionProps) {
@@ -195,7 +190,18 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
       const raw = window.localStorage.getItem(AI_DS_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as DsOffice[];
-        if (Array.isArray(parsed)) setAiOffices(parsed);
+        if (Array.isArray(parsed)) {
+          const map = new Map<string, DsOffice>();
+          for (const item of parsed) {
+            if (isValidCleanDsOffice(item)) {
+              const key = getCanonicalDsKey(item);
+              if (key && !map.has(key)) map.set(key, item);
+            }
+          }
+          const cleaned = Array.from(map.values());
+          setAiOffices(cleaned);
+          window.localStorage.setItem(AI_DS_STORAGE_KEY, JSON.stringify(cleaned));
+        }
       }
     } catch {}
 
@@ -203,11 +209,24 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
     void (async () => {
       try {
         const snap = await getDocs(collection(db, "discovered_ds_offices"));
-        const remote = snap.docs.map((d) => d.data() as DsOffice);
-        if (remote.length > 0) {
+        const validRemote: DsOffice[] = [];
+        for (const d of snap.docs) {
+          const item = d.data() as DsOffice;
+          if (!isValidCleanDsOffice(item)) {
+            void deleteDoc(doc(db, "discovered_ds_offices", d.id)).catch(() => {});
+          } else {
+            validRemote.push(item);
+          }
+        }
+        if (validRemote.length > 0) {
           setAiOffices((prev) => {
             const map = new Map<string, DsOffice>();
-            for (const o of [...remote, ...prev]) map.set(o.id, o);
+            for (const o of [...validRemote, ...prev]) {
+              if (isValidCleanDsOffice(o)) {
+                const key = getCanonicalDsKey(o);
+                if (key && !map.has(key)) map.set(key, o);
+              }
+            }
             const merged = Array.from(map.values());
             try {
               window.localStorage.setItem(AI_DS_STORAGE_KEY, JSON.stringify(merged));
@@ -221,8 +240,12 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
 
   const allOffices = useMemo(() => {
     const map = new Map<string, DsOffice>();
-    for (const o of [...aiOffices, ...DS_OFFICES]) {
-      map.set(o.id, o);
+    for (const o of [...DS_OFFICES, ...aiOffices]) {
+      if (!isValidCleanDsOffice(o)) continue;
+      const key = getCanonicalDsKey(o);
+      if (key && !map.has(key)) {
+        map.set(key, o);
+      }
     }
     return Array.from(map.values());
   }, [aiOffices]);
@@ -242,12 +265,15 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const qCompact = q.replace(/[^a-z0-9]/g, "");
     return allOffices.filter((o) => {
       if (province !== "all" && o.province !== province) return false;
       if (district !== "all" && o.district !== district) return false;
       if (!q) return true;
+      const enCompact = o.division.en.toLowerCase().replace(/[^a-z0-9]/g, "");
       return (
         o.division.en.toLowerCase().includes(q) ||
+        (qCompact.length >= 2 && enCompact.includes(qCompact)) ||
         o.division.si.toLowerCase().includes(q) ||
         o.division.ta.toLowerCase().includes(q) ||
         o.district.toLowerCase().includes(q) ||
@@ -257,8 +283,13 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
   }, [query, province, district, allOffices]);
 
   function saveAddedOffice(added: DsOffice) {
+    if (!isValidCleanDsOffice(added)) return;
+    const addedKey = getCanonicalDsKey(added);
     setAiOffices((prev) => {
-      const next = [added, ...prev.filter((o) => o.id !== added.id)];
+      const next = [
+        added,
+        ...prev.filter((o) => getCanonicalDsKey(o) !== addedKey),
+      ];
       try {
         window.localStorage.setItem(AI_DS_STORAGE_KEY, JSON.stringify(next));
       } catch {}
@@ -271,6 +302,10 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
     }
     setProvince("all");
     setDistrict("all");
+    const cleanSearch = added.division.en
+      .replace(/divisional secretariat|ds office/gi, "")
+      .trim();
+    if (cleanSearch) setQuery(cleanSearch);
   }
 
   async function handleAiSearch() {
@@ -290,7 +325,7 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
         office?: DsOffice;
       };
 
-      if (res.ok && data.valid && data.office) {
+      if (res.ok && data.valid && data.office && isValidCleanDsOffice(data.office)) {
         saveAddedOffice({ ...data.office, isAiAdded: true });
         return;
       }
@@ -300,9 +335,9 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
         return;
       }
 
-      saveAddedOffice(buildLocalFallbackDsOffice(trimmed));
+      setInvalidError(t.busyMsg);
     } catch {
-      saveAddedOffice(buildLocalFallbackDsOffice(trimmed));
+      setInvalidError(t.busyMsg);
     } finally {
       setSearchingAi(false);
     }
@@ -337,7 +372,7 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
                   if (invalidError) setInvalidError(null);
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && filtered.length === 0) {
+                  if (e.key === "Enter" && query.trim().length >= 2) {
                     e.preventDefault();
                     void handleAiSearch();
                   }
@@ -482,7 +517,6 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-civic-maroon hover:underline dark:text-amber-400"
                 >
-
                   {t.mapsBtn}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>

@@ -438,12 +438,15 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
               <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       h.urgent
-                        ? "bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300"
+                        ? "bg-rose-500/10 text-rose-700 ring-1 ring-rose-500/25 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30"
                         : "bg-civic-maroon/10 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300"
                     }`}
                   >
+                    {h.urgent && (
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-500" />
+                    )}
                     {catLabel}
                   </span>
                   {h.isAutoDiscovered && (
@@ -466,13 +469,9 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
 
               <a
                 href={`tel:${h.num}`}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-extrabold shadow-xs transition hover:opacity-95 active:scale-95 ${
-                  h.urgent
-                    ? "bg-rose-600 text-white"
-                    : "bg-civic-maroon text-white dark:bg-amber-500 dark:text-slate-950"
-                }`}
+                className="inline-flex h-10 w-24 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-civic-maroon px-3 text-sm font-extrabold tabular-nums text-white shadow-xs transition hover:opacity-95 active:scale-95 dark:bg-amber-500 dark:text-slate-950"
               >
-                <PhoneCall className="h-4 w-4" />
+                <PhoneCall className="h-3.5 w-3.5 shrink-0" />
                 <span>{h.num}</span>
               </a>
             </div>
