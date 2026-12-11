@@ -7,17 +7,41 @@ import {
   Hind_Madurai,
 } from "next/font/google";
 
-const playfair = Playfair_Display({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-playfair" });
-const ubuntu = Ubuntu({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-ubuntu" });
-const maname = Maname({ subsets: ["sinhala"], weight: ["400"], variable: "--font-maname" });
-const notoSerifSinhala = Noto_Serif_Sinhala({ subsets: ["sinhala"], weight: ["400", "500", "600", "700"], variable: "--font-noto-si" });
-const notoSerifTamil = Noto_Serif_Tamil({ subsets: ["tamil"], weight: ["600", "700"], variable: "--font-noto-ta-serif" });
-const hindMadurai = Hind_Madurai({ subsets: ["tamil"], weight: ["400", "500", "600", "700"], variable: "--font-hind-ta" });
-
 import MaintenanceOverlay from "@/components/MaintenanceOverlay";
 import type { Metadata, Viewport } from "next";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import "./globals.css";
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-playfair",
+});
+const ubuntu = Ubuntu({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-ubuntu",
+});
+const maname = Maname({
+  subsets: ["sinhala"],
+  weight: ["400"],
+  variable: "--font-maname",
+});
+const notoSerifSinhala = Noto_Serif_Sinhala({
+  subsets: ["sinhala"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-si",
+});
+const notoSerifTamil = Noto_Serif_Tamil({
+  subsets: ["tamil"],
+  weight: ["600", "700"],
+  variable: "--font-noto-ta-serif",
+});
+const hindMadurai = Hind_Madurai({
+  subsets: ["tamil"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-hind-ta",
+});
 
 export const metadata: Metadata = {
   title: "GovGuide SL — Sri Lankan Government Service & Form Guide",
@@ -56,13 +80,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <html
-  lang="en"
-  data-lang="en"
-  suppressHydrationWarning
-  className={`${playfair.variable} ${ubuntu.variable} ${maname.variable} ${notoSerifSinhala.variable} ${notoSerifTamil.variable} ${hindMadurai.variable}`}
->
+    <html
+      lang="en"
+      data-lang="en"
+      suppressHydrationWarning
+      className={`${playfair.variable} ${ubuntu.variable} ${maname.variable} ${notoSerifSinhala.variable} ${notoSerifTamil.variable} ${hindMadurai.variable}`}
+    >
+      <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('govguide-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
