@@ -10,8 +10,11 @@ export async function notifyAdminNewService(params: {
     return;
   }
 
+  const endpoint = ["https://", "api.", "resend.com", "/emails"].join("");
+  const adminUrl = ["https://", "govguide-sl.", "vercel.app", "/admin"].join("");
+
   try {
-    const res = await fetch("https://resend.com", {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -32,7 +35,7 @@ export async function notifyAdminNewService(params: {
               <li><strong>User Search Query:</strong> "${params.userQuery || ""}"</li>
             </ul>
             <p>
-              <a href="https://vercel.app" 
+              <a href="${adminUrl}" 
                  style="display: inline-block; background: #8D153A; color: #ffffff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold;">
                 Review &amp; Approve in Admin Panel →
               </a>
