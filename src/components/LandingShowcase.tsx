@@ -630,7 +630,7 @@ export function LandingShowcase({
       {/* 6. Interactive User Rating & Feedback */}
       <AppRatingWidget language={lang} user={user} onOpenAuth={onOpenAuth} />
 
-      {/* 7. Legal & Compliance Footer (Required for Google AdSense) */}
+            {/* 7. Legal & Compliance Footer (Required for Google AdSense) */}
       <footer className="rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-5 text-xs text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-400">
         <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
           <div className="text-center sm:text-left">
@@ -638,7 +638,7 @@ export function LandingShowcase({
               GovGuide SL — Independent Sri Lankan Citizen Guide
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-              Not affiliated with the Government of Sri Lanka • Official Hotline: 1919
+              Not affiliated with the Government of Sri Lanka • Gov Info Center (GIC): 1919
             </p>
           </div>
 

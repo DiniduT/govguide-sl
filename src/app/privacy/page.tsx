@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p>
             GovGuide SL (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) operates{" "}
-            <strong>https://vercel.app</strong>. We are an
+            <strong>https://govguide-sl.vercel.app</strong>. We are an
             independent civic information platform created to help citizens of
             Sri Lanka understand public service requirements. We are not
             affiliated with, endorsed by, or an official agency of the
@@ -105,7 +105,14 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p>
             If you have questions about this Privacy Policy or wish to request
-            data deletion, please visit our{" "}
+            data deletion, please contact us at{" "}
+            <a
+              href="mailto:contact.govguide@gmail.com"
+              className="font-semibold text-[#8D153A] underline dark:text-amber-400"
+            >
+              contact.govguide@gmail.com
+            </a>{" "}
+            or visit our{" "}
             <Link
               href="/about"
               className="font-semibold text-[#8D153A] underline dark:text-amber-400"

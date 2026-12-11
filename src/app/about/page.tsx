@@ -46,7 +46,7 @@ export default function AboutPage() {
             <strong>Important Notice:</strong> GovGuide SL is an independent
             community initiative and is not an official government entity. For
             official inquiries, please contact the Sri Lanka Government
-            Information Center by dialing <strong>1919</strong>.
+            Information Center (GIC) by dialing <strong>1919</strong>.
           </div>
 
           <h2 className="pt-2 text-base font-bold text-slate-900 dark:text-white">
@@ -60,12 +60,11 @@ export default function AboutPage() {
             <li>
               <strong>Email:</strong>{" "}
               <a
-                href="mailto:contact.govguidesl@gmail.com"
+                href="mailto:contact.govguide@gmail.com"
                 className="font-semibold text-[#8D153A] underline dark:text-amber-400"
               >
-                contact.govguidesl@gmail.com
-              </a>{" "}
-              *(ඔබේ ඇත්තම Gmail ලිපිනය මෙතනට දාන්න)*
+                contact.govguide@gmail.com
+              </a>
             </li>
             <li>
               <strong>Location:</strong> Sri Lanka
