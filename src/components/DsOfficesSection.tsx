@@ -30,7 +30,7 @@ interface DsOffice {
   isAiAdded?: boolean;
 }
 
-const AI_DS_STORAGE_KEY = "govguide_ai_ds_offices_v1";
+const AI_DS_STORAGE_KEY = "govguide_ai_ds_offices_v2";
 
 const DS_OFFICES: DsOffice[] = [
   { id: "ds-colombo", division: { en: "Colombo Divisional Secretariat", si: "කොළඹ ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கொழும்பு பிரதேச செயலகம்" }, district: "Colombo", province: "Western", phone: "011-2320042", address: "Dam Street, Colombo 12" },
