@@ -179,7 +179,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   }, [largeText]);
 
   const [language, setLanguage] = useState<Language>("en");
-    useEffect(() => {
+  useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.setAttribute("data-lang", language);
   }, [language]);
@@ -1057,6 +1057,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       return false;
     }
   })();
+
   return (
     <div className={`min-h-screen w-full max-w-full overflow-x-hidden flex flex-col pb-28 sm:pb-12 lang-${language}`}>
 
@@ -1209,15 +1210,15 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           </div>
         </div>
 
-        {/* Desktop Tab Bar */}
-        <div className="mx-auto hidden max-w-6xl px-4 sm:px-6 sm:flex gap-1 border-t border-slate-100/90 dark:border-slate-800">
+        {/* Desktop Tab Bar (Clean Pill Highlight) */}
+        <div className="mx-auto hidden max-w-6xl px-4 sm:px-6 sm:flex items-center gap-1.5 py-2 border-t border-slate-100/90 dark:border-slate-800">
           <button
             type="button"
             onClick={() => setActiveView("home")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
               activeView === "home"
-                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-400"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
             }`}
           >
             <Home className="h-4 w-4" />
@@ -1232,10 +1233,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           <button
             type="button"
             onClick={() => setActiveView("services")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
               activeView === "services"
-                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-300"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
             }`}
           >
             <BookOpenCheck className="h-4 w-4" />
@@ -1244,10 +1245,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           <button
             type="button"
             onClick={() => setActiveView("assistant")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
               activeView === "assistant"
-                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-300"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
             }`}
           >
             <MessageSquareText className="h-4 w-4" />
@@ -1256,10 +1257,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           <button
             type="button"
             onClick={() => setActiveView("portals")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
               activeView === "portals"
-                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-300"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
             }`}
           >
             <Globe className="h-4 w-4" />
@@ -1268,10 +1269,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           <button
             type="button"
             onClick={() => setActiveView("tools")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
               activeView === "tools"
-                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-300"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
             }`}
           >
             <Calculator className="h-4 w-4" />
@@ -1286,10 +1287,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           <button
             type="button"
             onClick={() => setActiveView("ds-offices")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
               activeView === "ds-offices"
-                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-400"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
             }`}
           >
             <Building2 className="h-4 w-4" />
@@ -1304,10 +1305,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           <button
             type="button"
             onClick={() => setActiveView("news")}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
               activeView === "news"
-                ? "border-[#8D153A] text-[#8D153A] dark:border-amber-400 dark:text-amber-400"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
             }`}
           >
             <Newspaper className="h-4 w-4" />
@@ -1325,7 +1326,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         language={language}
         officeTips={initialData.office_tips}
       />
-
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-7">
         {activeView === "home" && (
           <LandingShowcase
@@ -1537,7 +1537,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </div>
               </div>
             </section>
-            {/* Search Bar (with Voice Search Mic) + Filters Trigger Button */}
+
             <div
               className="space-y-3 animate-fade-up rounded-3xl border border-slate-200/90 bg-white/95 p-3.5 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 sm:p-4"
               style={{ animationDelay: "60ms" }}
@@ -1558,7 +1558,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     }
                     className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-3 pl-10 pr-16 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-[#8D153A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8D153A]/15 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-amber-400 dark:focus:bg-slate-800"
                   />
-                  {/* Voice Search Mic Button */}
                   <button
                     type="button"
                     onClick={handleVoiceSearch}
@@ -1587,7 +1586,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                   )}
                 </div>
 
-                {/* Open Dedicated Filter Modal Button */}
                 <button
                   type="button"
                   onClick={() => setIsFilterModalOpen(true)}
@@ -1613,7 +1611,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </button>
               </div>
 
-              {/* Scrollable Category Bar with Mobile & Desktop Handle Arrows */}
               <div className="relative flex items-center gap-1">
                 <button
                   type="button"
@@ -1672,7 +1669,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </button>
               </div>
 
-              {/* Active Filter Summary Chips */}
               {(activeFilterCount > 0 || sortBy !== "default") && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -1763,7 +1759,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               </div>
             )}
 
-            {/* Live Explore Banner */}
             {searchQuery.trim().replace(/[^a-zA-Z0-9\u0D80-\u0DFF\u0B80-\u0BFF]/g, "").length >= 3 && !hasExactTitleMatch && (
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-2.5 shadow-xs dark:border-amber-500/30 dark:bg-slate-900">
                 <p className="text-xs font-medium text-amber-900 dark:text-amber-200">
@@ -1789,8 +1784,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </button>
               </div>
             )}
-
-            {/* Directory Tabs: Main Services | Saved (⭐) | Explored by Users */}
             <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/90 p-2 shadow-xs backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/90">
               <div className="flex w-full items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <button
@@ -2175,7 +2168,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
 
       </main>
 
-      {/* Dedicated Filter & Sort Modal Drawer */}
       {isFilterModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 backdrop-blur-[2px] sm:items-center sm:p-4 animate-fade-in"
@@ -2211,7 +2203,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
-              {/* Category Filter */}
               <div className="space-y-2">
                 <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
                   <BookOpenCheck className="h-3.5 w-3.5 text-[#8D153A]" />
@@ -2239,7 +2230,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </div>
               </div>
 
-              {/* Sort By */}
               <div className="space-y-2">
                 <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
                   <ArrowUpDown className="h-3.5 w-3.5 text-[#8D153A]" />
@@ -2270,7 +2260,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </div>
               </div>
 
-              {/* Service Mode & Speed */}
               <div className="space-y-2">
                 <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
                   <Zap className="h-3.5 w-3.5 text-amber-500" />
@@ -2337,7 +2326,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </div>
               </div>
 
-              {/* Ministry / Department Selector */}
               <div className="space-y-2">
                 <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
                   <Building2 className="h-3.5 w-3.5 text-[#00534E]" />
@@ -2413,7 +2401,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation (6 Tabs: Home, Services, DS Offices, News, AI Guide, Tools) */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 grid w-full grid-cols-6 border-t border-slate-200/90 bg-white/95 px-0.5 backdrop-blur-lg shadow-[0_-6px_24px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-900/95 sm:hidden">
         <button
           type="button"
@@ -2501,7 +2488,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </button>
       </nav>
 
-      {/* Service Detail & Interactive Checklist Drawer */}
       {selectedService && (
         <ServiceDetailDrawer
           service={selectedService}
