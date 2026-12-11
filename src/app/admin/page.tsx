@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   onAuthStateChanged,
@@ -22,11 +22,9 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 
-// Add admin mail
 const ADMIN_EMAILS = [
   (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "").toLowerCase(),
   "dinidut20@gmail.com",
-  // "Admin Gmail",
 ].filter(Boolean);
 
 interface ServiceItem {
@@ -53,7 +51,6 @@ export default function AdminPage() {
     "services" | "announcement" | "feedback"
   >("services");
 
-  // Services State
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [titleEn, setTitleEn] = useState("");
   const [titleSi, setTitleSi] = useState("");
@@ -63,15 +60,17 @@ export default function AdminPage() {
   const [officialUrl, setOfficialUrl] = useState("https://www.gov.lk");
   const [saving, setSaving] = useState(false);
 
-  // Announcement State
   const [bannerActive, setBannerActive] = useState(false);
   const [bannerTextEn, setBannerTextEn] = useState("");
   const [bannerTextSi, setBannerTextSi] = useState("");
 
-  // Feedback State
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
 
   useEffect(() => {
+    if (!auth) {
+      setLoading(false);
+      return;
+    }
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
@@ -82,16 +81,15 @@ export default function AdminPage() {
   const isAdmin =
     !!user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
 
-  useEffect(() => {
-    if (!isAdmin) return;
-    loadAdminData();
-  }, [isAdmin]);
-
-  async function loadAdminData() {
+  const loadAdminData = useCallback(async () => {
+    if (!db) return;
     try {
       const srvSnap = await getDocs(collection(db, "services"));
       setServices(
-        srvSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ServiceItem, "id">) }))
+        srvSnap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<ServiceItem, "id">),
+        }))
       );
 
       const fbQuery = query(
@@ -99,24 +97,36 @@ export default function AdminPage() {
         orderBy("createdAt", "desc")
       );
       const fbSnap = await getDocs(fbQuery).catch(() =>
-        getDocs(collection(db, "feedback"))
+        getDocs(collection(db!, "feedback"))
       );
       setFeedbacks(
-        fbSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<FeedbackItem, "id">) }))
+        fbSnap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<FeedbackItem, "id">),
+        }))
       );
     } catch (err) {
       console.error("Failed to load admin data:", err);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    void loadAdminData();
+  }, [isAdmin, loadAdminData]);
 
   async function handleGoogleLogin() {
+    if (!auth) {
+      alert("Firebase Auth is not configured.");
+      return;
+    }
     const provider = new GoogleAuthProvider();
     await signInWithPopup(auth, provider);
   }
 
   async function handleAddService(e: React.FormEvent) {
     e.preventDefault();
-    if (!titleEn.trim()) return;
+    if (!titleEn.trim() || !db) return;
     setSaving(true);
     try {
       await addDoc(collection(db, "services"), {
@@ -143,13 +153,14 @@ export default function AdminPage() {
   }
 
   async function handleDeleteService(id: string) {
-    if (!confirm("Delete this service?")) return;
+    if (!db || !confirm("Delete this service?")) return;
     await deleteDoc(doc(db, "services", id));
     await loadAdminData();
   }
 
   async function handleSaveAnnouncement(e: React.FormEvent) {
     e.preventDefault();
+    if (!db) return;
     setSaving(true);
     try {
       await setDoc(doc(db, "announcements", "global"), {
@@ -175,7 +186,6 @@ export default function AdminPage() {
     );
   }
 
-  // Not Signed In
   if (!user) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
@@ -191,7 +201,7 @@ export default function AdminPage() {
             services, announcements, and user feedback.
           </p>
           <button
-            onClick={handleGoogleLogin}
+            onClick={() => void handleGoogleLogin()}
             className="mt-6 w-full rounded-xl bg-[#8D153A] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#73102f]"
           >
             Sign in with Google
@@ -207,7 +217,6 @@ export default function AdminPage() {
     );
   }
 
-  // Signed in, but NOT Admin
   if (!isAdmin) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
@@ -221,7 +230,7 @@ export default function AdminPage() {
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <button
-              onClick={() => signOut(auth)}
+              onClick={() => auth && void signOut(auth)}
               className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-slate-700"
             >
               Sign Out
@@ -238,10 +247,8 @@ export default function AdminPage() {
     );
   }
 
-  // Authorized Admin Dashboard
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         <div>
           <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
@@ -260,7 +267,7 @@ export default function AdminPage() {
             View Live Site
           </Link>
           <button
-            onClick={() => signOut(auth)}
+            onClick={() => auth && void signOut(auth)}
             className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800"
           >
             Sign Out
@@ -268,7 +275,6 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Navigation Tabs */}
       <div className="mt-6 flex gap-2">
         {(
           [
@@ -291,7 +297,6 @@ export default function AdminPage() {
         ))}
       </div>
 
-      {/* Tab 1: Manage Services */}
       {activeTab === "services" && (
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <form
@@ -371,7 +376,7 @@ export default function AdminPage() {
                       </p>
                     </div>
                     <button
-                      onClick={() => handleDeleteService(srv.id)}
+                      onClick={() => void handleDeleteService(srv.id)}
                       className="rounded-lg bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-600 hover:bg-red-100"
                     >
                       Delete
@@ -384,7 +389,6 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Tab 2: Site Announcement */}
       {activeTab === "announcement" && (
         <form
           onSubmit={handleSaveAnnouncement}
@@ -423,7 +427,6 @@ export default function AdminPage() {
         </form>
       )}
 
-      {/* Tab 3: User Feedback */}
       {activeTab === "feedback" && (
         <div className="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
