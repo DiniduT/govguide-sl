@@ -1,14 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { BookOpen, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AlertCircle, BookOpen, Loader2, Search, Sparkles } from "lucide-react";
 import type { Language } from "@/lib/types";
 
 interface CitizenGlossaryCardProps {
   language: Language;
 }
 
-const GLOSSARY_TERMS = [
+interface GlossaryEntry {
+  term: { en: string; si: string; ta: string };
+  meaning: { en: string; si: string; ta: string };
+  isAiAdded?: boolean;
+}
+
+const AI_GLOSSARY_STORAGE_KEY = "govguide_ai_glossary_v1";
+
+const GLOSSARY_TERMS: GlossaryEntry[] = [
   {
     term: {
       en: "Grama Niladhari (GN)",
@@ -95,79 +103,242 @@ const GLOSSARY_TERMS = [
   },
 ];
 
+const COPY: Record<
+  Language,
+  {
+    title: string;
+    subtitle: string;
+    placeholder: string;
+    aiBtn: string;
+    aiSearching: string;
+    empty: string;
+    invalidMsg: string;
+    aiAddedBadge: string;
+  }
+> = {
+  en: {
+    title: "Sri Lankan Gov Terms Glossary",
+    subtitle: "Common Sri Lankan public service terms explained",
+    placeholder: "Search glossary (e.g. Samurdhi, Deed, Consular)...",
+    aiBtn: "Search & Add Term with AI",
+    aiSearching: "Verifying term...",
+    empty: "Term not in local list yet.",
+    invalidMsg:
+      "Invalid search: Only Sri Lankan government and public service terms can be searched here.",
+    aiAddedBadge: "AI Verified",
+  },
+  si: {
+    title: "රාජ්‍ය වචන මාලාව (Glossary)",
+    subtitle: "නිල ලේඛනවල බහුලව භාවිතා වන වචනවල තේරුම",
+    placeholder: "වචනයක් සොයන්න (උදා: සමෘද්ධි, ඔප්පු)...",
+    aiBtn: "AI මගින් සොයා එක් කරන්න",
+    aiSearching: "පරීක්ෂා කරමින්...",
+    empty: "මෙම වචනය තවමත් ලැයිස්තුවේ නොමැත.",
+    invalidMsg:
+      "වලංගු නොවන සෙවුමකි: මෙහි සෙවිය හැක්කේ ශ්‍රී ලංකා රාජ්‍ය සහ පොදු සේවා වචන පමණි.",
+    aiAddedBadge: "AI තහවුරු කළ",
+  },
+  ta: {
+    title: "அரச சொற்களஞ்சியம் (Glossary)",
+    subtitle: "அரச ஆவணங்களில் பயன்படுத்தப்படும் முக்கிய சொற்கள்",
+    placeholder: "சொல்லைத் தேடுங்கள் (எ.கா. சமுர்த்தி, உறுதி)...",
+    aiBtn: "AI மூலம் தேடிச் சேர்க்கவும்",
+    aiSearching: "சரிபார்க்கிறது...",
+    empty: "இந்தச் சொல் இன்னும் உள்ளூர் பட்டியலில் இல்லை.",
+    invalidMsg:
+      "தவறான தேடல்: இலங்கை அரச மற்றும் பொதுச் சேவை சொற்களை மட்டுமே இங்கு தேட முடியும்.",
+    aiAddedBadge: "AI சரிபார்க்கப்பட்டது",
+  },
+};
+
 export function CitizenGlossaryCard({ language }: CitizenGlossaryCardProps) {
   const [query, setQuery] = useState("");
+  const [aiTerms, setAiTerms] = useState<GlossaryEntry[]>([]);
+  const [searchingAi, setSearchingAi] = useState(false);
+  const [invalidError, setInvalidError] = useState<string | null>(null);
+
+  const t = COPY[language] || COPY.en;
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(AI_GLOSSARY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as GlossaryEntry[];
+        if (Array.isArray(parsed)) setAiTerms(parsed);
+      }
+    } catch {}
+  }, []);
+
+  const allTerms = useMemo(() => [...aiTerms, ...GLOSSARY_TERMS], [aiTerms]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return GLOSSARY_TERMS;
-    return GLOSSARY_TERMS.filter(
+    if (!q) return allTerms;
+    return allTerms.filter(
       (item) =>
         item.term.en.toLowerCase().includes(q) ||
         item.term.si.toLowerCase().includes(q) ||
         item.term.ta.toLowerCase().includes(q) ||
-        item.meaning.en.toLowerCase().includes(q)
+        item.meaning.en.toLowerCase().includes(q) ||
+        item.meaning.si.toLowerCase().includes(q) ||
+        item.meaning.ta.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, allTerms]);
+
+  async function handleAiSearch() {
+    const trimmed = query.trim();
+    if (trimmed.length < 2 || searchingAi) return;
+    setSearchingAi(true);
+    setInvalidError(null);
+    try {
+      const res = await fetch("/api/glossary-search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: trimmed }),
+      });
+      const data = (await res.json()) as {
+        valid?: boolean;
+        entry?: GlossaryEntry;
+      };
+      if (!data.valid || !data.entry) {
+        setInvalidError(t.invalidMsg);
+        return;
+      }
+      const added: GlossaryEntry = { ...data.entry, isAiAdded: true };
+      setAiTerms((prev) => {
+        const next = [
+          added,
+          ...prev.filter(
+            (e) => e.term.en.toLowerCase() !== added.term.en.toLowerCase()
+          ),
+        ];
+        try {
+          window.localStorage.setItem(
+            AI_GLOSSARY_STORAGE_KEY,
+            JSON.stringify(next)
+          );
+        } catch {}
+        return next;
+      });
+    } catch {
+      setInvalidError(t.invalidMsg);
+    } finally {
+      setSearchingAi(false);
+    }
+  }
 
   return (
     <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="rounded-2xl bg-civic-maroon/10 p-2 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
+          <div className="rounded-xl bg-civic-maroon/10 p-2 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
             <BookOpen className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {language === "si"
-                ? "රාජ්‍ය වචන මාලාව (Glossary)"
-                : language === "ta"
-                  ? "அரச சொற்களஞ்சியம் (Glossary)"
-                  : "Sri Lankan Gov Terms Glossary"}
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              {t.title}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {language === "si"
-                ? "නිල ලේඛනවල බහුලව භාවිතා වන වචනවල තේරුම"
-                : language === "ta"
-                  ? "அரச ஆவணங்களில் பயன்படுத்தப்படும் முக்கிய சொற்கள்"
-                  : "Common Sri Lankan public service terms explained"}
+              {t.subtitle}
             </p>
           </div>
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              language === "si"
-                ? "වචනයක් සොයන්න..."
-                : language === "ta"
-                  ? "சொல்லைத் தேடுங்கள்..."
-                  : "Search glossary..."
-            }
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs text-slate-900 outline-none focus:border-civic-maroon dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-          />
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                if (invalidError) setInvalidError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && filtered.length === 0) {
+                  e.preventDefault();
+                  void handleAiSearch();
+                }
+              }}
+              placeholder={t.placeholder}
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-civic-maroon dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500"
+            />
+          </div>
+
+          {query.trim().length >= 2 && (
+            <button
+              type="button"
+              disabled={searchingAi}
+              onClick={() => void handleAiSearch()}
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-civic-maroon px-3 text-xs font-bold text-white shadow-xs transition hover:bg-civic-maroonDark disabled:opacity-60 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+              title={t.aiBtn}
+            >
+              {searchingAi ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              <span className="hidden md:inline">
+                {searchingAi ? t.aiSearching : t.aiBtn}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {filtered.map((item) => (
-          <div
-            key={item.term.en}
-            className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/60"
-          >
-            <h4 className="text-xs font-bold text-civic-maroon dark:text-amber-300">
-              {item.term[language] || item.term.en}
-            </h4>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              {item.meaning[language] || item.meaning.en}
-            </p>
-          </div>
-        ))}
-      </div>
+      {invalidError && (
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{invalidError}</span>
+        </div>
+      )}
+
+      {filtered.length === 0 ? (
+        <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-6 text-center dark:border-slate-800 dark:bg-slate-900/60">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            {t.empty}
+          </p>
+          {query.trim().length >= 2 && (
+            <button
+              type="button"
+              disabled={searchingAi}
+              onClick={() => void handleAiSearch()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-civic-maroon px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-civic-maroonDark disabled:opacity-60 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+            >
+              {searchingAi ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              <span>{searchingAi ? t.aiSearching : t.aiBtn}</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {filtered.map((item) => (
+            <div
+              key={item.term.en}
+              className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/70"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-xs font-bold text-civic-maroon dark:text-amber-300">
+                  {item.term[language] || item.term.en}
+                </h4>
+                {item.isAiAdded && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <Sparkles className="h-2.5 w-2.5" />
+                    {t.aiAddedBadge}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {item.meaning[language] || item.meaning.en}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
