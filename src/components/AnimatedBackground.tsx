@@ -2,20 +2,27 @@ export function AnimatedBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-[#FAF9F6] via-[#FFFBF5] to-[#FAF7F2] dark:from-[#0B0F19] dark:via-[#0F1523] dark:to-[#0B0F19]"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#FAF9F6] dark:bg-[#090D16]"
     >
       {/* Subtle architectural dot lattice */}
-      <div className="bg-dot-grid absolute inset-0 opacity-35 dark:opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_100%)]" />
+      <div className="bg-dot-grid absolute inset-0 opacity-45 dark:opacity-35 [mask-image:radial-gradient(ellipse_at_center,black_50%,transparent_100%)]" />
 
-      {/* Warm Amber & Soft Rose Ambient Glow */}
-      <div className="opacity-45 dark:opacity-20">
-        <div className="animate-orb-a absolute -left-28 -top-24 h-[26rem] w-[26rem] rounded-full bg-gradient-to-br from-[#8D153A]/15 via-rose-200/25 to-amber-200/25 blur-3xl sm:h-[36rem] sm:w-[36rem]" />
+      {/* Light Mode: Ceylon Saffron, Civic Rose & Warm Sky Ambient Orbs */}
+      <div className="dark:hidden">
+        <div className="animate-orb-a absolute -left-24 -top-20 h-[26rem] w-[26rem] rounded-full bg-amber-300/40 blur-3xl sm:h-[36rem] sm:w-[36rem]" />
 
-        <div className="animate-orb-b absolute -right-24 top-1/5 h-[25rem] w-[25rem] rounded-full bg-gradient-to-bl from-amber-200/25 via-orange-100/25 to-rose-200/20 blur-3xl sm:h-[34rem] sm:w-[34rem]" />
+        <div className="animate-orb-b absolute -right-24 top-1/5 h-[25rem] w-[25rem] rounded-full bg-rose-300/35 blur-3xl sm:h-[34rem] sm:w-[34rem]" />
 
-        <div className="animate-orb-c absolute -bottom-28 left-1/4 h-[24rem] w-[24rem] rounded-full bg-gradient-to-tr from-[#D97706]/15 via-amber-200/20 to-rose-200/15 blur-3xl sm:h-[32rem] sm:w-[32rem]" />
+        <div className="animate-orb-c absolute -bottom-24 left-1/4 h-[24rem] w-[24rem] rounded-full bg-sky-200/35 blur-3xl sm:h-[32rem] sm:w-[32rem]" />
+      </div>
 
-        <div className="animate-orb-a absolute bottom-1/4 -right-20 h-[18rem] w-[18rem] rounded-full bg-gradient-to-tr from-amber-200/20 via-orange-100/20 to-rose-200/15 blur-3xl sm:h-[24rem] sm:w-[24rem]" />
+      {/* Dark Mode: Luminous Deep Crimson, Warm Gold & Royal Indigo Radial Glows */}
+      <div className="hidden dark:block">
+        <div className="animate-orb-a absolute -left-24 -top-20 h-[28rem] w-[28rem] rounded-full bg-[#8D153A]/35 blur-3xl sm:h-[38rem] sm:w-[38rem]" />
+
+        <div className="animate-orb-b absolute -right-24 top-1/5 h-[26rem] w-[26rem] rounded-full bg-amber-500/25 blur-3xl sm:h-[36rem] sm:w-[36rem]" />
+
+        <div className="animate-orb-c absolute -bottom-24 left-1/4 h-[25rem] w-[25rem] rounded-full bg-indigo-500/25 blur-3xl sm:h-[34rem] sm:w-[34rem]" />
       </div>
 
       {/* Sri Lankan Lotus (Nelum) Watermark Mandala - Top Right */}

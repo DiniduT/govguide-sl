@@ -9,36 +9,44 @@
   }
 
   body {
-    @apply bg-[#FAF9F6] text-zinc-900 antialiased transition-colors duration-300 dark:bg-[#0B0F19] dark:text-zinc-100;
-    font-family: "Inter", "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
+    @apply bg-[#FAF9F6] text-zinc-900 antialiased transition-colors duration-300 dark:bg-[#090D16] dark:text-zinc-100;
+    font-family: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
   }
 }
 
 .lang-en {
-  font-family: "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
-}
-
-.lang-en h1,
-.lang-en h2,
-.lang-en h3 {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
+.lang-en .hero-display-en {
+  font-family: "Fraunces", "Plus Jakarta Sans", serif;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
 .lang-si {
-  font-family: "Noto Sans Sinhala", "Inter", system-ui, sans-serif;
+  font-family: "Noto Sans Sinhala", "Plus Jakarta Sans", system-ui, sans-serif;
   line-height: 1.58;
 }
 
 .lang-si .hero-display-si {
   font-family: "Abhaya Libre", "Noto Sans Sinhala", serif;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.32;
   letter-spacing: normal;
 }
 
 .lang-ta {
-  font-family: "Noto Sans Tamil", "Inter", system-ui, sans-serif;
-  line-height: 1.45;
+  font-family: "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.48;
+}
+
+.lang-ta .hero-display-ta {
+  font-family: "Noto Serif Tamil", "Noto Sans Tamil", serif;
+  font-weight: 700;
+  line-height: 1.48;
+  letter-spacing: normal;
 }
 
 .no-scrollbar::-webkit-scrollbar {

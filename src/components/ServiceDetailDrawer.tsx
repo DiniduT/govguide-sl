@@ -563,7 +563,7 @@ export function ServiceDetailDrawer({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 space-y-4 sm:p-6 sm:space-y-5">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden bg-stone-50/70 p-3.5 space-y-4 dark:bg-[#0B0F19] sm:p-6 sm:space-y-5">
           {/* Complete This Online Card */}
           {service.online_service?.is_available && (() => {
             const os = service.online_service;
@@ -628,7 +628,7 @@ export function ServiceDetailDrawer({
               )}
 
               {/* Document View Scenario Wizard Filter */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/90 p-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white p-2 dark:border-slate-800 dark:bg-[#111827]">
                 <div className="flex items-center gap-1">
                   {(
                     [
@@ -643,8 +643,8 @@ export function ServiceDetailDrawer({
                       onClick={() => setDocViewFilter(mode.id)}
                       className={`rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition ${
                         docViewFilter === mode.id
-                          ? "bg-civic-maroon text-white shadow-2xs"
-                          : "text-slate-600 hover:bg-white"
+                          ? "bg-civic-maroon text-white shadow-2xs dark:bg-amber-500 dark:text-slate-950"
+                          : "text-slate-600 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800"
                       }`}
                     >
                       {mode.label}
@@ -656,12 +656,12 @@ export function ServiceDetailDrawer({
                   <button
                     type="button"
                     onClick={() => void handleCopyChecklist()}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 active:scale-95"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-stone-200/80 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-stone-100 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        <span className="text-emerald-700">
+                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-emerald-700 dark:text-emerald-300">
                           {t.copiedChecklist}
                         </span>
                       </>
@@ -676,7 +676,7 @@ export function ServiceDetailDrawer({
                     <button
                       type="button"
                       onClick={() => onResetServiceDocs(allDocIds)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 active:scale-95"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-stone-200/80 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-100 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>{t.resetChecklist}</span>
@@ -687,16 +687,16 @@ export function ServiceDetailDrawer({
 
               {/* Originals Accordion */}
               {(docViewFilter === "all" || docViewFilter === "originals") && (
-                <section className="rounded-2xl border border-slate-200 bg-white/80 p-3 sm:p-3.5">
+                <section className="rounded-2xl border border-stone-200/80 bg-white p-3 dark:border-slate-800 dark:bg-[#111827] sm:p-3.5">
                   <button
                     type="button"
                     onClick={() => setOpenOriginals((v) => !v)}
                     className="flex w-full items-center justify-between gap-2 text-left"
                   >
-                    <span className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-wider text-civic-maroon">
+                    <span className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-wider text-civic-maroon dark:text-rose-400">
                       <FileText className="h-4 w-4 shrink-0" />
                       <span className="truncate">{t.originalsHeading}</span>
-                      <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-civic-maroon">
+                      <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-civic-maroon dark:bg-rose-950/60 dark:text-rose-300">
                         {
                           service.required_documents.originals.filter(
                             (d) => checkedDocs[d.id]
@@ -705,7 +705,7 @@ export function ServiceDetailDrawer({
                         /{service.required_documents.originals.length}
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs font-semibold text-slate-500">
+                    <span className="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {openOriginals ? "▲" : "▼"}
                     </span>
                   </button>
@@ -720,20 +720,20 @@ export function ServiceDetailDrawer({
                             onClick={() => onToggleDoc(doc.id)}
                             className={`flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition-all duration-200 active:scale-[0.99] sm:gap-3 sm:p-3.5 ${
                               checked
-                                ? "border-emerald-300 bg-emerald-50/80 shadow-2xs"
-                                : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                                ? "border-emerald-300 bg-emerald-50/80 shadow-2xs dark:border-emerald-700/60 dark:bg-emerald-950/40"
+                                : "border-stone-200/80 bg-stone-50/60 hover:border-stone-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-slate-700"
                             }`}
                           >
                             {checked ? (
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 animate-check-pop sm:h-5 sm:w-5" />
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 animate-check-pop dark:text-emerald-400 sm:h-5 sm:w-5" />
                             ) : (
-                              <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 sm:h-5 sm:w-5" />
+                              <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600 sm:h-5 sm:w-5" />
                             )}
                             <span
                               className={`text-xs leading-snug break-words sm:text-sm transition-colors ${
                                 checked
-                                  ? "text-emerald-950 line-through decoration-emerald-400"
-                                  : "text-slate-800"
+                                  ? "text-emerald-950 line-through decoration-emerald-400 dark:text-emerald-200"
+                                  : "text-zinc-800 dark:text-slate-100"
                               }`}
                             >
                               {doc.label[language]}
@@ -748,16 +748,16 @@ export function ServiceDetailDrawer({
 
               {/* Certified Photocopies Accordion */}
               {(docViewFilter === "all" || docViewFilter === "copies") && (
-                <section className="rounded-2xl border border-slate-200 bg-white/80 p-3 sm:p-3.5">
+                <section className="rounded-2xl border border-stone-200/80 bg-white p-3 dark:border-slate-800 dark:bg-[#111827] sm:p-3.5">
                   <button
                     type="button"
                     onClick={() => setOpenCopies((v) => !v)}
                     className="flex w-full items-center justify-between gap-2 text-left"
                   >
-                    <span className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-800">
+                    <span className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
                       <FileCheck2 className="h-4 w-4 shrink-0" />
                       <span className="truncate">{t.copiesHeading}</span>
-                      <span className="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-800">
+                      <span className="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
                         {
                           service.required_documents.certified_photocopies.filter(
                             (d) => checkedDocs[d.id]
@@ -770,7 +770,7 @@ export function ServiceDetailDrawer({
                         }
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs font-semibold text-slate-500">
+                    <span className="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {openCopies ? "▲" : "▼"}
                     </span>
                   </button>
@@ -786,20 +786,20 @@ export function ServiceDetailDrawer({
                               onClick={() => onToggleDoc(doc.id)}
                               className={`flex w-full items-start gap-2.5 rounded-2xl border p-3 text-left transition-all duration-200 active:scale-[0.99] sm:gap-3 sm:p-3.5 ${
                                 checked
-                                  ? "border-emerald-300 bg-emerald-50/80 shadow-2xs"
-                                  : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                                  ? "border-emerald-300 bg-emerald-50/80 shadow-2xs dark:border-emerald-700/60 dark:bg-emerald-950/40"
+                                  : "border-stone-200/80 bg-stone-50/60 hover:border-stone-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-slate-700"
                               }`}
                             >
                               {checked ? (
-                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 animate-check-pop sm:h-5 sm:w-5" />
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 animate-check-pop dark:text-emerald-400 sm:h-5 sm:w-5" />
                               ) : (
-                                <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 sm:h-5 sm:w-5" />
+                                <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600 sm:h-5 sm:w-5" />
                               )}
                               <span
                                 className={`text-xs leading-snug break-words sm:text-sm transition-colors ${
                                   checked
-                                    ? "text-emerald-950 line-through decoration-emerald-400"
-                                    : "text-slate-800"
+                                    ? "text-emerald-950 line-through decoration-emerald-400 dark:text-emerald-200"
+                                    : "text-zinc-800 dark:text-slate-100"
                                 }`}
                               >
                                 {doc.label[language]}
@@ -816,13 +816,13 @@ export function ServiceDetailDrawer({
               {/* Official Downloads Accordion */}
               {(docViewFilter === "all" || docViewFilter === "copies") &&
                 service.downloads_section && (
-                  <section className="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3 sm:p-4">
+                  <section className="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/25 sm:p-4">
                     <button
                       type="button"
                       onClick={() => setOpenForms((v) => !v)}
                       className="flex w-full items-center justify-between gap-2 text-left"
                     >
-                      <span className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-900">
+                      <span className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300">
                         <Download className="h-4 w-4 shrink-0" />
                         <span className="truncate">
                           {service.downloads_section.section_title[language] ??
@@ -830,12 +830,12 @@ export function ServiceDetailDrawer({
                         </span>
                         {service.downloads_section.required_forms.length >
                           0 && (
-                          <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-900">
+                          <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-900 dark:bg-indigo-900/60 dark:text-indigo-200">
                             {service.downloads_section.required_forms.length}
                           </span>
                         )}
                       </span>
-                      <span className="shrink-0 text-xs font-semibold text-indigo-700">
+                      <span className="shrink-0 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
                         {openForms ? "▲" : "▼"}
                       </span>
                     </button>
@@ -859,15 +859,15 @@ export function ServiceDetailDrawer({
                               (form, idx) => (
                                 <div
                                   key={idx}
-                                  className="rounded-xl border border-indigo-100 bg-white p-3 space-y-2 shadow-2xs"
+                                  className="rounded-xl border border-indigo-100 bg-white p-3 space-y-2 shadow-2xs dark:border-slate-800 dark:bg-[#111827]"
                                 >
                                   <div className="flex flex-wrap items-start justify-between gap-2">
-                                    <p className="text-xs font-bold text-slate-900 break-words sm:text-sm">
+                                    <p className="text-xs font-bold text-slate-900 break-words dark:text-slate-100 sm:text-sm">
                                       {form.form_name[language] ??
                                         form.form_name.en}
                                     </p>
                                     {form.form_code && (
-                                      <span className="shrink-0 rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-900">
+                                      <span className="shrink-0 rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300">
                                         {form.form_code}
                                       </span>
                                     )}
@@ -936,20 +936,20 @@ export function ServiceDetailDrawer({
                 )}
 
               {/* Photo Specifications */}
-              <section className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 to-orange-50/50 p-3.5 sm:p-4">
-                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-900">
+              <section className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 dark:border-amber-500/30 dark:bg-amber-950/30 sm:p-4">
+                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
                   <Camera className="h-4 w-4 shrink-0" />
                   <span>{t.photoHeading}</span>
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-amber-950 break-words sm:text-sm">
+                <p className="mt-1.5 text-xs leading-relaxed text-amber-950 break-words dark:text-amber-100 sm:text-sm">
                   {service.required_documents.photo_specifications[language]}
                 </p>
               </section>
 
               {/* Office Visit Pre-Checklist Reminder */}
-              <section className="rounded-2xl border border-slate-200 bg-slate-50/90 p-3.5 sm:p-4">
-                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-                  <Backpack className="h-4 w-4 shrink-0 text-[#8D153A]" />
+              <section className="rounded-2xl border border-stone-200/80 bg-white p-3.5 dark:border-slate-800 dark:bg-[#111827] sm:p-4">
+                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  <Backpack className="h-4 w-4 shrink-0 text-[#8D153A] dark:text-amber-400" />
                   <span>
                     {language === "si"
                       ? "කාර්යාලයට යන්න කලින් පරීක්ෂා කරන්න"
@@ -971,15 +971,15 @@ export function ServiceDetailDrawer({
                             [item.id]: !p[item.id],
                           }))
                         }
-                        className="flex w-full items-center gap-2 rounded-xl bg-white px-3 py-2 text-left text-xs font-medium text-slate-700 border border-slate-200/80 hover:bg-slate-50"
+                        className="flex w-full items-center gap-2 rounded-xl border border-stone-200/80 bg-stone-50/70 px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-white dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
                         {done ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          <Circle className="h-4 w-4 shrink-0 text-slate-300" />
+                          <Circle className="h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600" />
                         )}
                         <span
-                          className={done ? "line-through text-slate-400" : ""}
+                          className={done ? "line-through text-slate-400 dark:text-slate-500" : ""}
                         >
                           {item.label}
                         </span>
@@ -998,16 +998,16 @@ export function ServiceDetailDrawer({
                   <div
                     key={step.step}
                     style={{ animationDelay: `${idx * 55}ms` }}
-                    className="animate-fade-up relative flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs transition hover:border-rose-200 hover:shadow-sm sm:gap-3.5 sm:p-4"
+                    className="animate-fade-up relative flex items-start gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-xs transition hover:border-rose-200 hover:shadow-sm dark:border-slate-800 dark:bg-[#111827] dark:hover:border-amber-500/40 sm:gap-3.5 sm:p-4"
                   >
                     <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-civic-maroon to-civic-maroonDark text-xs font-bold text-white shadow-sm sm:h-8 sm:w-8 sm:text-sm">
                       {step.step}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-xs font-bold text-slate-900 break-words sm:text-sm">
+                      <h3 className="text-xs font-bold text-zinc-900 break-words dark:text-slate-100 sm:text-sm">
                         {step.office[language]}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600 break-words sm:text-sm">
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-600 break-words dark:text-slate-300 sm:text-sm">
                         {step.instruction[language]}
                       </p>
                     </div>
@@ -1016,10 +1016,10 @@ export function ServiceDetailDrawer({
               </div>
 
               {/* Citizen Office Tips & Queue Insights */}
-              <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 space-y-3">
+              <section className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 space-y-3 dark:border-amber-500/30 dark:bg-amber-950/30">
                 <div className="flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-amber-600 shrink-0" />
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-950">
+                  <Lightbulb className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-950 dark:text-amber-200">
                     {language === "si"
                       ? "පුරවැසි අත්දැකීම් සහ පෝලිම් උපදෙස් (Citizen Tips)"
                       : "Citizen Office Tips & Queue Insights"}
@@ -1030,9 +1030,9 @@ export function ServiceDetailDrawer({
                   {tips.map((tp) => (
                     <div
                       key={tp.id}
-                      className="rounded-xl border border-amber-200/80 bg-white p-3 text-xs space-y-1"
+                      className="rounded-xl border border-amber-200/80 bg-white p-3 text-xs space-y-1 dark:border-slate-800 dark:bg-[#111827]"
                     >
-                      <p className="text-slate-800 leading-relaxed">
+                      <p className="text-slate-800 leading-relaxed dark:text-slate-200">
                         {tp.text}
                       </p>
                       <p className="text-[10px] font-bold text-slate-400">
@@ -1049,14 +1049,14 @@ export function ServiceDetailDrawer({
                       value={tipAuthor}
                       onChange={(e) => setTipAuthor(e.target.value)}
                       placeholder="Your name (optional)"
-                      className="w-1/3 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
+                      className="w-1/3 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                     />
                     <input
                       type="text"
                       value={tipInput}
                       onChange={(e) => setTipInput(e.target.value)}
                       placeholder="Share a helpful tip (e.g., best time to visit, counter number)..."
-                      className="flex-1 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
+                      className="flex-1 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                     />
                     <button
                       type="submit"
@@ -1074,30 +1074,30 @@ export function ServiceDetailDrawer({
           {activeTab === "fees" && (
             <div className="space-y-4 animate-fade-up">
               {/* Side-by-Side Normal vs One-Day Service Comparison */}
-              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5 sm:p-4 space-y-2.5">
-                <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-950">
-                  <Scale className="h-4 w-4 text-indigo-700 shrink-0" />
+              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5 dark:border-indigo-800/50 dark:bg-indigo-950/25 sm:p-4 space-y-2.5">
+                <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-950 dark:text-indigo-200">
+                  <Scale className="h-4 w-4 text-indigo-700 dark:text-indigo-400 shrink-0" />
                   <span>Normal vs One-Day / Express Comparison</span>
                 </h3>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs space-y-1">
-                    <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                  <div className="rounded-xl border border-stone-200/80 bg-white p-3 text-xs space-y-1 dark:border-slate-800 dark:bg-[#111827]">
+                    <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       Normal Service
                     </span>
-                    <p className="font-bold text-slate-900">{normalFeeLine}</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="font-bold text-zinc-900 dark:text-slate-100">{normalFeeLine}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       Processing: {service.estimated_processing_time[language]}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs space-y-1">
-                    <span className="inline-block rounded-md bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs space-y-1 dark:border-amber-500/30 dark:bg-amber-950/30">
+                    <span className="inline-block rounded-md bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-950 dark:bg-amber-500/20 dark:text-amber-300">
                       One-Day / Priority Option
                     </span>
-                    <p className="font-bold text-slate-900">
+                    <p className="font-bold text-zinc-900 dark:text-amber-100">
                       {oneDayFeeLine ||
                         "Check counter / portal for One-Day availability"}
                     </p>
-                    <p className="text-[11px] text-amber-900">
+                    <p className="text-[11px] text-amber-900 dark:text-amber-200/80">
                       {oneDayFeeLine
                         ? "Issued Same Day (Head Office / Selected Branches)"
                         : "Standard processing schedule applies"}
@@ -1106,44 +1106,44 @@ export function ServiceDetailDrawer({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 sm:p-4">
-                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-                  <Coins className="h-4 w-4 shrink-0 text-civic-maroon" />
+              <div className="rounded-2xl border border-stone-200/80 bg-white p-3.5 dark:border-slate-800 dark:bg-[#111827] sm:p-4">
+                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  <Coins className="h-4 w-4 shrink-0 text-civic-maroon dark:text-amber-400" />
                   <span>{t.feesHeading}</span>
                 </h3>
                 <ul className="mt-3 space-y-2">
                   {service.official_fees_lkr[language].map((fee, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 rounded-xl bg-white p-3 text-xs text-slate-800 shadow-2xs border border-slate-100 sm:text-sm"
+                      className="flex items-start gap-2.5 rounded-xl border border-stone-200/80 bg-stone-50/70 p-3 text-xs text-zinc-800 shadow-2xs dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-100 sm:text-sm"
                     >
-                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-civic-maroon" />
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-civic-maroon dark:bg-amber-400" />
                       <span className="break-words">{fee}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:p-4">
-                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-                  <Clock className="h-4 w-4 shrink-0 text-teal-700" />
+              <div className="rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-[#111827] sm:p-4">
+                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  <Clock className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" />
                   <span>{t.processingHeading}</span>
                 </h3>
-                <p className="mt-2 text-xs font-medium text-slate-800 break-words sm:text-sm">
+                <p className="mt-2 text-xs font-medium text-zinc-800 break-words dark:text-slate-100 sm:text-sm">
                   {service.estimated_processing_time[language]}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50/80 to-emerald-50/50 p-3.5 sm:p-4">
+              <div className="rounded-2xl border border-teal-200 bg-teal-50/80 p-3.5 dark:border-teal-800/60 dark:bg-teal-950/30 sm:p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-teal-900">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-teal-900 dark:text-teal-300">
                       {t.officialPortalLabel}
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-teal-950 break-all sm:text-sm">
+                    <p className="mt-0.5 text-xs font-semibold text-teal-950 break-all dark:text-teal-100 sm:text-sm">
                       {service.official_portal_url}
                     </p>
-                    <p className="mt-1 text-[11px] text-teal-700">
+                    <p className="mt-1 text-[11px] text-teal-700 dark:text-teal-300/80">
                       {t.lastVerifiedLabel}: {service.last_verified_date}
                     </p>
                   </div>

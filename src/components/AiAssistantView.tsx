@@ -470,9 +470,9 @@ export function AiAssistantView({
 
       {/* Past Chat History Drawer */}
       {showHistory && (
-        <div className="border-b border-slate-200 bg-slate-50/90 px-4 py-3 sm:px-5">
+        <div className="border-b border-slate-200 bg-slate-50/90 px-4 py-3 dark:border-slate-800 dark:bg-[#0B0F19] sm:px-5">
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               {language === "si"
                 ? "පසුගිය සංවාද"
                 : language === "ta"
@@ -486,14 +486,14 @@ export function AiAssistantView({
                   setSessions([]);
                   window.localStorage.removeItem(CHAT_HISTORY_KEY);
                 }}
-                className="text-[11px] font-semibold text-rose-600 hover:underline"
+                className="text-[11px] font-semibold text-rose-600 hover:underline dark:text-rose-400"
               >
                 Clear all
               </button>
             )}
           </div>
           {sessions.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               No past chats yet. Ask a question below to start!
             </p>
           ) : (
@@ -503,8 +503,8 @@ export function AiAssistantView({
                   key={s.id}
                   className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition ${
                     s.id === activeSessionId
-                      ? "border-[#8D153A]/40 bg-white shadow-xs"
-                      : "border-slate-200/80 bg-white/70 hover:bg-white"
+                      ? "border-[#8D153A]/40 bg-white shadow-xs dark:border-amber-400/40 dark:bg-[#111827]"
+                      : "border-slate-200/80 bg-white/70 hover:bg-white dark:border-slate-800 dark:bg-[#111827]/70 dark:hover:bg-[#111827]"
                   }`}
                 >
                   <button
@@ -516,7 +516,7 @@ export function AiAssistantView({
                     }}
                     className="min-w-0 flex-1 text-left"
                   >
-                    <p className="truncate font-semibold text-slate-800">
+                    <p className="truncate font-semibold text-slate-800 dark:text-slate-100">
                       {s.title}
                     </p>
                     <p className="text-[10px] text-slate-400">
@@ -546,19 +546,19 @@ export function AiAssistantView({
       )}
 
       {/* Chat Thread */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 sm:p-5">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 dark:bg-[#0B0F19]/40 sm:p-5">
         {messages.length === 0 && (
           <div className="space-y-4 py-2">
-            <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50/60 via-white to-teal-50/60 p-4 sm:p-5">
+            <div className="rounded-2xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-slate-800 dark:bg-[#111827] sm:p-5">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-civic-maroon/10 text-civic-maroon animate-float-slow">
+                <div className="mt-0.5 hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-civic-maroon/10 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 sm:text-base">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                     {t.aiWelcomeTitle}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
                     {t.aiWelcomeBody}
                   </p>
                 </div>
@@ -566,7 +566,7 @@ export function AiAssistantView({
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {t.aiSuggestedLabel}
               </p>
               <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -576,7 +576,7 @@ export function AiAssistantView({
                     type="button"
                     style={{ animationDelay: `${idx * 45}ms` }}
                     onClick={() => void submitQuery(prompt)}
-                    className="animate-fade-up rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-civic-maroon/40 hover:bg-rose-50/40 hover:text-civic-maroon hover:shadow-sm active:scale-[0.99]"
+                    className="animate-fade-up rounded-2xl border border-stone-200/80 bg-white px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-civic-maroon/40 hover:bg-rose-50/40 hover:text-civic-maroon hover:shadow-sm active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/80 dark:text-amber-200 dark:hover:border-amber-400/50 dark:hover:bg-slate-800"
                   >
                     {prompt}
                   </button>
@@ -614,13 +614,13 @@ export function AiAssistantView({
                 <Bot className="h-4 w-4" />
               </div>
 
-              <div className="max-w-[92%] flex-1 space-y-3 rounded-2xl rounded-tl-sm border border-slate-200 bg-slate-50/90 p-3.5 shadow-2xs sm:p-4">
+              <div className="max-w-[92%] flex-1 space-y-3 rounded-2xl rounded-tl-sm border border-stone-200/80 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-[#111827] sm:p-4">
                 {/* Status Badges + Read Aloud Voice Button */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {p &&
                       (isNotInDirectory ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-civic-maroon">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-civic-maroon dark:bg-rose-950/60 dark:text-rose-300">
                           <Search className="h-3 w-3" />
                           {language === "si"
                             ? "නව සේවාවක් සොයන්න"
@@ -629,12 +629,12 @@ export function AiAssistantView({
                               : "New Service Discovery"}
                         </span>
                       ) : p.grounded ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                           <ShieldCheck className="h-3 w-3" />
                           {t.aiVerifiedBadge}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
                           <AlertTriangle className="h-3 w-3" />
                           {t.aiUnverifiedBadge}
                         </span>
@@ -647,8 +647,8 @@ export function AiAssistantView({
                     onClick={() => handleSpeakMessage(msg.id, msg.text)}
                     className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition active:scale-95 ${
                       isSpeakingThis
-                        ? "border-rose-300 bg-rose-100 text-rose-800"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-800"
+                        ? "border-rose-300 bg-rose-100 text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-400 dark:hover:text-amber-300"
                     }`}
                   >
                     {isSpeakingThis ? (
@@ -672,7 +672,7 @@ export function AiAssistantView({
                 </div>
 
                 {/* Answer Text */}
-                <div className="space-y-1 text-sm leading-relaxed text-slate-800">
+                <div className="space-y-1 text-sm leading-relaxed text-slate-800 dark:text-slate-100">
                   {renderFormattedText(msg.text)}
                 </div>
 
@@ -698,8 +698,8 @@ export function AiAssistantView({
 
                 {/* Guided Eligibility Quiz Options */}
                 {p?.quizQuestion && p.quizOptions && p.quizOptions.length > 0 && (
-                  <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5">
-                    <p className="text-xs font-bold text-indigo-950 sm:text-sm">
+                  <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 dark:border-indigo-800/50 dark:bg-indigo-950/30">
+                    <p className="text-xs font-bold text-indigo-950 dark:text-indigo-200 sm:text-sm">
                       {p.quizQuestion}
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-2">
@@ -708,7 +708,7 @@ export function AiAssistantView({
                           key={idx}
                           type="button"
                           onClick={() => void submitQuery(opt)}
-                          className="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-900 shadow-2xs transition hover:border-indigo-400 hover:bg-indigo-100 active:scale-95"
+                          className="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-900 shadow-2xs transition hover:border-indigo-400 hover:bg-indigo-100 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-200 dark:hover:bg-slate-700"
                         >
                           {opt}
                         </button>
@@ -719,12 +719,12 @@ export function AiAssistantView({
 
                 {/* 1919 Hotline Callout */}
                 {p?.suggestHotline1919 && !isNotInDirectory && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3">
-                    <div className="text-xs text-amber-950">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-500/30 dark:bg-amber-950/30">
+                    <div className="text-xs text-amber-950 dark:text-amber-100">
                       <p className="font-bold">
                         1919 — Government Information Centre
                       </p>
-                      <p className="text-amber-800">https://gic.gov.lk</p>
+                      <p className="text-amber-800 dark:text-amber-300">https://gic.gov.lk</p>
                     </div>
                     <a
                       href="tel:1919"
@@ -741,8 +741,8 @@ export function AiAssistantView({
                   p &&
                   p.checklistItems &&
                   p.checklistItems.length > 0 && (
-                    <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-civic-maroon">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/70">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-civic-maroon dark:text-amber-400">
                         {t.aiChecklistHeading}
                       </h4>
                       <div className="mt-2 space-y-1.5">
@@ -755,14 +755,14 @@ export function AiAssistantView({
                               onClick={() => onToggleDoc(item.id)}
                               className={`flex w-full items-start gap-2.5 rounded-xl border px-3 py-2 text-left text-xs transition-all duration-200 active:scale-[0.99] sm:text-sm ${
                                 checked
-                                  ? "border-emerald-200 bg-emerald-50/75 text-emerald-950"
-                                  : "border-slate-100 bg-slate-50/60 text-slate-800 hover:border-slate-200 hover:bg-slate-100/80"
+                                  ? "border-emerald-200 bg-emerald-50/75 text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+                                  : "border-slate-100 bg-slate-50/60 text-slate-800 hover:border-slate-200 hover:bg-slate-100/80 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-100 dark:hover:bg-slate-800"
                               }`}
                             >
                               {checked ? (
-                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 animate-check-pop" />
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 animate-check-pop dark:text-emerald-400" />
                               ) : (
-                                <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
+                                <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600" />
                               )}
                               <span
                                 className={
@@ -782,11 +782,11 @@ export function AiAssistantView({
 
                 {/* Steps */}
                 {!isNotInDirectory && p && p.steps && p.steps.length > 0 && (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/70">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                       {t.aiStepsHeading}
                     </h4>
-                    <ol className="mt-2 space-y-2 text-xs text-slate-700 sm:text-sm">
+                    <ol className="mt-2 space-y-2 text-xs text-slate-700 dark:text-slate-300 sm:text-sm">
                       {p.steps.map((step, i) => (
                         <li key={i} className="leading-relaxed">
                           {step}
@@ -798,13 +798,13 @@ export function AiAssistantView({
 
                 {/* Fees & Processing Time */}
                 {!isNotInDirectory && p && (p.feesSummary || p.processingTime) && (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700 space-y-1.5 shadow-2xs">
-                    <h4 className="font-bold uppercase tracking-wider text-slate-700">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700 space-y-1.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300">
+                    <h4 className="font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                       {t.aiFeesHeading}
                     </h4>
                     {p.feesSummary && <p>{p.feesSummary}</p>}
                     {p.processingTime && (
-                      <p className="font-semibold text-teal-800">
+                      <p className="font-semibold text-teal-800 dark:text-teal-300">
                         {p.processingTime}
                       </p>
                     )}
@@ -814,7 +814,7 @@ export function AiAssistantView({
                 {/* Citations */}
                 {!isNotInDirectory && p && p.citations && p.citations.length > 0 && (
                   <div className="pt-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       {t.aiSourcesHeading}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -824,7 +824,7 @@ export function AiAssistantView({
                           href={c.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-900 transition hover:-translate-y-0.5 hover:bg-teal-100"
+                          className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-900 transition hover:-translate-y-0.5 hover:bg-teal-100 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-950"
                         >
                           <span>{c.title}</span>
                           <ExternalLink className="h-3 w-3" />

@@ -256,8 +256,12 @@ export function LandingShowcase({
             </span>
 
             <h1
-              className={`text-3xl font-extrabold leading-[1.22] tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-4xl lg:text-[2.75rem] ${
-                lang === "si" ? "hero-display-si" : ""
+              className={`font-bold text-zinc-900 dark:text-zinc-100 ${
+                lang === "ta"
+                  ? "hero-display-ta text-2xl sm:text-3xl lg:text-[2.05rem] leading-[1.48]"
+                  : lang === "si"
+                    ? "hero-display-si text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.32]"
+                    : "hero-display-en text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.18]"
               }`}
             >
               {t.heroTitle}{" "}
