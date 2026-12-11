@@ -480,7 +480,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
   const [nearDistrict, setNearDistrict] = useState<string>("");
   const [detectingLoc, setDetectingLoc] = useState(false);
 
-  async function detectNearMePostal(silent = false) {
+    async function detectNearMePostal(silent = false) {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       return;
     }
@@ -490,6 +490,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         try {
           const { latitude, longitude } = pos.coords;
           const u = new URL("https://openstreetmap.org");
+          u.pathname = "/reverse";
           u.searchParams.set("format", "json");
           u.searchParams.set("lat", String(latitude));
           u.searchParams.set("lon", String(longitude));
@@ -507,7 +508,10 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
               .trim();
             if (town) setNearLocation(town);
             if (dist) setNearDistrict(dist);
-            if (!silent && dist) setPostalQuery(dist);
+            if (!silent) {
+              const target = town || dist;
+              if (target) setPostalQuery(target);
+            }
           }
         } catch {}
         setDetectingLoc(false);
@@ -515,7 +519,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       () => {
         setDetectingLoc(false);
       },
-      { timeout: 6000 }
+      { timeout: 8000 }
     );
   }
 
@@ -876,12 +880,12 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
 
           <form
             onSubmit={handleAddExpiryDoc}
-            className="grid grid-cols-1 gap-2 sm:grid-cols-12"
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
           >
             <select
               value={docType}
               onChange={(e) => setDocType(e.target.value as TrackedDoc["type"])}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 sm:col-span-4 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 outline-none focus:border-[#8D153A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option value="Revenue License">
                 {language === "si"
@@ -912,6 +916,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                     : "Other Document"}
               </option>
             </select>
+
             <input
               type="text"
               value={docLabel}
@@ -923,23 +928,30 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                     ? "குறிப்பு (எ.கா. வாகன இலக்கம்)"
                     : "Note (e.g. Car WP-CAB-1234)"
               }
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 sm:col-span-4 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#8D153A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
-            <div className="flex gap-1.5 sm:col-span-4">
-              <input
-                type="date"
-                required
-                value={docExpiry}
-                onChange={(e) => setDocExpiry(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              />
-              <button
-                type="submit"
-                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#8D153A] px-3 py-2 text-xs font-bold text-white hover:opacity-95"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            </div>
+
+            <input
+              type="date"
+              required
+              value={docExpiry}
+              onChange={(e) => setDocExpiry(e.target.value)}
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-[#8D153A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
+
+            <button
+              type="submit"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#8D153A] px-4 text-xs font-bold text-white shadow-xs transition hover:opacity-95 active:scale-95 dark:bg-amber-500 dark:text-slate-950"
+            >
+              <Plus className="h-4 w-4" />
+              <span>
+                {language === "si"
+                  ? "සිහිකැඳවීම එක් කරන්න"
+                  : language === "ta"
+                    ? "நினைவூட்டலைச் சேர்"
+                    : "Add Reminder"}
+              </span>
+            </button>
           </form>
 
           {trackedDocs.length === 0 ? (
