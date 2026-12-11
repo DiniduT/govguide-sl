@@ -224,8 +224,13 @@ export function CitizenGlossaryCard({ language }: CitizenGlossaryCardProps) {
       });
       const data = (await res.json()) as {
         valid?: boolean;
+        error?: string;
         entry?: GlossaryEntry;
       };
+      if (!res.ok || data.error) {
+        setInvalidError(data.error || "AI service temporarily busy, please try again");
+        return;
+      }
       if (!data.valid || !data.entry) {
         setInvalidError(t.invalidMsg);
         return;

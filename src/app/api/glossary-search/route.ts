@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
     if (!groqKey) {
       return NextResponse.json(
-        { valid: false, error: "AI search not configured" },
+        { error: "AI service temporarily busy, please try again" },
         { status: 500 }
       );
     }
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
           searchContext = JSON.stringify((data.organic || []).slice(0, 5));
         }
       } catch {
-        // Proceed with Groq validation
+        // Proceed with Groq even if Serper fails
       }
     }
 
@@ -58,14 +58,15 @@ export async function POST(request: Request) {
     const completion = await groq.chat.completions.create({
       model: "llama-3.3-70b-versatile",
       temperature: 0.1,
+      response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content: `You are a strict Sri Lankan public service and administrative terminology glossary expert.
-Determine whether the user's query is a genuine term related to Sri Lankan government, legal, civic, administrative, or public service terminology (e.g., Gramasevaka, Samurdhi, Deed, NIC, Gazette, Consular, Excise, Kachcheri, Pradeshiya Sabha, Revenue License, Passport, Police Clearance).
-STRICT GUARDRAIL:
-- If the query is unrelated to Sri Lankan government/legal/public administration (e.g., movies, recipes, celebrities, slang, coding, random gibberish), you MUST return ONLY: {"valid": false}
-- If it IS a valid Sri Lankan government/administrative term, return ONLY valid JSON (no markdown fences) in this exact shape:
+          content: `You are a Sri Lankan public service and governance glossary expert.
+ACCEPT any term related to Sri Lankan government, parliament, ministries, administration, law, finance, citizenship, or public services (such as "Cabinet", "Parliament", "Pradeshiya Sabha", "Grama Niladhari", "Samurdhi", "Deed", "NIC", "Gazette", "Divisional Secretariat", "Provincial Council").
+ONLY return {"valid": false} when the query is completely unrelated to governance, law, or public administration (e.g., "cricket bat", "chocolate cake", "random gibberish").
+
+If valid, return ONLY a JSON object in this exact shape:
 {
   "valid": true,
   "entry": {
@@ -108,6 +109,9 @@ STRICT GUARDRAIL:
       entry: parsed.entry,
     });
   } catch {
-    return NextResponse.json({ valid: false });
+    return NextResponse.json(
+      { error: "AI service temporarily busy, please try again" },
+      { status: 500 }
+    );
   }
 }

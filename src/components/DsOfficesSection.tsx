@@ -403,8 +403,13 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
       });
       const data = (await res.json()) as {
         valid?: boolean;
+        error?: string;
         office?: DsOffice;
       };
+      if (!res.ok || data.error) {
+        setInvalidError(data.error || "AI service temporarily busy, please try again");
+        return;
+      }
       if (!data.valid || !data.office) {
         setInvalidError(t.invalidMsg);
         return;

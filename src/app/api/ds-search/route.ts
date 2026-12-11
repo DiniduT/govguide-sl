@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
     if (!groqKey) {
       return NextResponse.json(
-        { valid: false, error: "AI search not configured" },
+        { error: "AI service temporarily busy, please try again" },
         { status: 500 }
       );
     }
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
           });
         }
       } catch {
-        // Proceed with Groq validation if Serper fails
+        // Proceed with Groq even if Serper fails
       }
     }
 
@@ -67,14 +67,15 @@ export async function POST(request: Request) {
     const completion = await groq.chat.completions.create({
       model: "llama-3.3-70b-versatile",
       temperature: 0.1,
+      response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content: `You are a strict Sri Lankan Divisional Secretariat (DS Office) verifier.
-Determine whether the user's query refers to a REAL Sri Lankan Divisional Secretariat division or Sri Lankan town/city that has a Divisional Secretariat office.
-STRICT GUARDRAIL:
-- If the query is a movie, recipe, person's name, non-Sri Lankan city (e.g., London, Tokyo, Chennai), random gibberish, software term, or anything NOT a Sri Lankan DS division/town, you MUST return ONLY: {"valid": false}
-- If it IS a valid Sri Lankan Divisional Secretariat / town, return ONLY valid JSON (no markdown fences) in this exact shape:
+          content: `You are a Sri Lankan Divisional Secretariat (DS Office) directory assistant.
+ACCEPT any Sri Lankan city, town, village, district, or Divisional Secretariat name (such as "Kuliyapitiya", "Kurunegala", "Kandy", "Matara", "Jaffna", "Wattala", "Gampaha", etc.) and return its official Divisional Secretariat office details.
+ONLY return {"valid": false} if the query is clearly NOT a Sri Lankan place or office (e.g. "pizza", "football", "New York", "asdfgh").
+
+If valid, return ONLY a JSON object in this exact shape:
 {
   "valid": true,
   "office": {
@@ -86,7 +87,7 @@ STRICT GUARDRAIL:
     },
     "district": "<Sri Lankan District name>",
     "province": "<Sri Lankan Province name>",
-    "phone": "<Verified phone or '011-2691191 / Check 1919'>",
+    "phone": "<Verified phone or '1919 (GIC)'>",
     "address": "<Verified street/town address in Sri Lanka>",
     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=<URL encoded name + Sri Lanka>"
   }
@@ -137,6 +138,9 @@ STRICT GUARDRAIL:
       },
     });
   } catch {
-    return NextResponse.json({ valid: false });
+    return NextResponse.json(
+      { error: "AI service temporarily busy, please try again" },
+      { status: 500 }
+    );
   }
 }
