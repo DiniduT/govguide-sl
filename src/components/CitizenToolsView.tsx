@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import type { Language } from "@/lib/types";
 import ALL_SL_POSTAL_CODES from "@/data/sl_postal_codes.json";
-import { CitizenGlossaryCard } from "./CitizenGlossaryCard";
 
 interface CitizenToolsViewProps {
   language: Language;
@@ -1410,9 +1409,6 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           </div>
         </section>
       </div>
-
-      {/* Citizen Glossary Card */}
-      <CitizenGlossaryCard language={language} />
     </div>
   );
 }

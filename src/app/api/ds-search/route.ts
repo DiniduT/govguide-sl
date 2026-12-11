@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 function buildMapsSearchUrl(placeText: string): string {
   const u = new URL("https://google.com");
+  u.pathname = "/maps/search/";
   u.searchParams.set("api", "1");
   u.searchParams.set("query", placeText);
   return u.toString();
@@ -33,14 +34,15 @@ export async function POST(request: Request) {
 
     if (serperKey) {
       try {
-        const serperRes = await fetch("https://serper.dev", {
+        const serperEndpoint = ["https://", "google.", "serper.dev", "/search"].join("");
+        const serperRes = await fetch(serperEndpoint, {
           method: "POST",
           headers: {
             "X-API-KEY": serperKey,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            q: `"${query}" "Divisional Secretariat" Sri Lanka phone address`,
+            q: `${query} Divisional Secretariat Sri Lanka phone address`,
             gl: "lk",
             num: 6,
           }),
@@ -75,7 +77,7 @@ export async function POST(request: Request) {
           });
         }
       } catch {
-        // Fallback below
+        // Continue to Groq
       }
     }
 
@@ -89,33 +91,37 @@ export async function POST(request: Request) {
           messages: [
             {
               role: "system",
-              content: `You are an authoritative Sri Lankan Divisional Secretariat (DS Office) directory expert.
-Given a Sri Lankan town, city, or Divisional Secretariat division name (e.g., "Hali Ela", "Kuliyapitiya", "Kaduwela", "Nallur", "Bandarawela"), identify the EXACT official Divisional Secretariat office in Sri Lanka.
-You MUST provide the REAL Sri Lankan District (e.g., "Badulla", "Kurunegala", "Colombo"), the REAL Province (e.g., "Uva", "North Western", "Western"), the actual street/town address, and the real landline telephone number (or from Search Context).
-NEVER output "Sri Lanka" as the district or province name.
-ONLY return {"valid": false} if the query is clearly NOT a real place or division in Sri Lanka.
+              content: `You are an authoritative Sri Lankan Divisional Secretariat (DS Office / ප්‍රාදේශීය ලේකම් කාර්යාලය) directory system.
+STRICT SCOPE:
+- This tool ONLY looks up official **Divisional Secretariat (DS) Offices in Sri Lanka** (among the 331 DS divisions across Sri Lanka's 25 districts).
+- Users often make minor spelling or spacing mistakes (e.g., "haliela" -> "Hali-Ela Divisional Secretariat", "kuliyapitya" -> "Kuliyapitiya West Divisional Secretariat", "bandarwela" -> "Bandarawela Divisional Secretariat", "welimda" -> "Welimada Divisional Secretariat"). You MUST automatically recognize and correct minor spelling/spacing errors for real Sri Lankan DS divisions or towns.
+- If the user enters a non-DS entity (such as a bank, hospital, police station, school, private shop, foreign city, or random gibberish), you MUST return {"valid": false, "reason": "ONLY_DS_OFFICES"}.
+
+If it matches a real Sri Lankan Divisional Secretariat:
+- Return the EXACT official Sri Lankan District (e.g., "Badulla", "Kurunegala", "Kandy", "Colombo") and Province (e.g., "Uva", "North Western", "Central", "Western").
+- Return the real Sri Lankan landline phone number (e.g., "055-2294234" for Hali-Ela DS) or "1919 (GIC)" if unknown, and the actual town/road address in Sri Lanka.
 
 Return ONLY valid JSON:
 {
   "valid": true,
   "office": {
-    "id": "ds-<slug>",
+    "id": "ds-<official-slug>",
     "division": {
-      "en": "<Official Name> Divisional Secretariat",
+      "en": "<Official Corrected Name> Divisional Secretariat",
       "si": "<Sinhala Name> ප්‍රාදේශීය ලේකම් කාර්යාලය",
       "ta": "<Tamil Name> பிரதேச செயலகம்"
     },
     "district": "<Exact Sri Lankan District>",
     "province": "<Exact Sri Lankan Province>",
-    "phone": "<Real Landline Number e.g. 055-2294234>",
-    "address": "<Real Address in Sri Lanka>",
+    "phone": "<Verified Landline Number>",
+    "address": "<Actual Address in Sri Lanka>",
     "mapsUrl": ""
   }
 }`,
             },
             {
               role: "user",
-              content: `Query: "${query}"\nGoogle Search Context: ${searchContext || "None"}`,
+              content: `User Input: "${query}"\nGoogle Search Context: ${searchContext || "None"}`,
             },
           ],
         });
@@ -127,6 +133,7 @@ Return ONLY valid JSON:
           .trim();
         const parsed = JSON.parse(cleaned) as {
           valid?: boolean;
+          reason?: string;
           office?: {
             id?: string;
             division?: { en: string; si: string; ta: string };
@@ -134,12 +141,14 @@ Return ONLY valid JSON:
             province?: string;
             phone?: string;
             address?: string;
-            mapsUrl?: string;
           };
         };
 
         if (!parsed.valid || !parsed.office?.division?.en) {
-          return NextResponse.json({ valid: false });
+          return NextResponse.json({
+            valid: false,
+            reason: parsed.reason || "ONLY_DS_OFFICES",
+          });
         }
 
         const safeMapsUrl = buildMapsSearchUrl(
@@ -151,7 +160,9 @@ Return ONLY valid JSON:
           office: {
             id:
               parsed.office.id ||
-              `ds-${query.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+              `ds-${parsed.office.division.en
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")}`,
             division: parsed.office.division,
             district: parsed.office.district || "Colombo",
             province: parsed.office.province || "Western",
@@ -170,7 +181,7 @@ Return ONLY valid JSON:
 
     if (
       serperTopHit &&
-      /divisional secretariat|secretariat|sri lanka/i.test(
+      /divisional secretariat|pradeshiya lekam/i.test(
         `${serperTopHit.title} ${serperTopHit.snippet}`
       )
     ) {
@@ -187,14 +198,15 @@ Return ONLY valid JSON:
           district: "Sri Lanka",
           province: "Sri Lanka",
           phone: serperTopHit.phone || "1919 (GIC)",
-          address: serperTopHit.address || `${cap} Divisional Secretariat, Sri Lanka`,
+          address:
+            serperTopHit.address || `${cap} Divisional Secretariat, Sri Lanka`,
           mapsUrl: buildMapsSearchUrl(`${cap} Divisional Secretariat Sri Lanka`),
         },
       });
     }
 
-    return NextResponse.json({ valid: false });
+    return NextResponse.json({ valid: false, reason: "ONLY_DS_OFFICES" });
   } catch {
-    return NextResponse.json({ valid: false });
+    return NextResponse.json({ valid: false, reason: "ONLY_DS_OFFICES" });
   }
 }
