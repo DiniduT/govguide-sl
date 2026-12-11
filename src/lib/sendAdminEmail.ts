@@ -5,10 +5,13 @@ export async function notifyAdminNewService(params: {
   userQuery?: string;
 }) {
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return;
+  if (!apiKey) {
+    console.warn("RESEND_API_KEY is missing in environment variables");
+    return;
+  }
 
   try {
-    await fetch("https://resend.com", {
+    const res = await fetch("https://resend.com", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -38,6 +41,11 @@ export async function notifyAdminNewService(params: {
         `,
       }),
     });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      console.error("Resend API error:", res.status, errText);
+    }
   } catch (err) {
     console.error("Admin email notification failed:", err);
   }
