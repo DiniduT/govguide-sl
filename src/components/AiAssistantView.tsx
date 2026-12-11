@@ -19,7 +19,9 @@ import {
   Trash2,
   User,
   Volume2,
+  WifiOff,
 } from "lucide-react";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { ChatResponsePayload, Language, ServiceRecord } from "@/lib/types";
 import { UI_STRINGS } from "@/lib/i18n";
 
@@ -210,6 +212,7 @@ export function AiAssistantView({
   onConsumeQueuedPrompt,
 }: AiAssistantViewProps) {
   const t = UI_STRINGS[language];
+  const isOnline = useOnlineStatus();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string>(
@@ -547,6 +550,18 @@ export function AiAssistantView({
 
       {/* Chat Thread */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 dark:bg-[#0B0F19]/40 sm:p-5">
+        {!isOnline && (
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-medium text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+            <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span>
+              {language === "si"
+                ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — AI සහායකයා සහ නව සේවා සෙවීමට අන්තර්ජාලයට සම්බන්ධ වන්න. දැනට ඇති සියලුම සේවා සහ ලැයිස්තු Offline භාවිතා කළ හැක."
+                : language === "ta"
+                  ? "இணைய இணைப்பு இல்லை — AI வழிகாட்டி மற்றும் புதிய சேவைகளைத் தேட இணையத்துடன் இணைக்கவும். ஏற்கனவே உள்ள அனைத்து சேவைகளும் ஆஃப்லைனில் கிடைக்கும்."
+                  : "No Internet Connection — Please connect to the internet to use AI Guide & search for new services. All saved services and checklists remain available offline."}
+            </span>
+          </div>
+        )}
         {messages.length === 0 && (
           <div className="space-y-4 py-2">
             <div className="rounded-2xl border border-stone-200/80 bg-stone-50/70 p-4 dark:border-slate-800 dark:bg-[#111827] sm:p-5">
@@ -912,7 +927,7 @@ export function AiAssistantView({
 
           <button
             type="submit"
-            disabled={loading || !input.trim()}
+            disabled={!isOnline || loading || !input.trim()}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-civic-maroon to-civic-maroonDark px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 active:scale-95"
           >
             <Send className="h-4 w-4" />

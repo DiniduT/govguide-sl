@@ -36,9 +36,11 @@ import {
   Sparkles,
   Star,
   Wifi,
+  WifiOff,
   X,
   Zap,
 } from "lucide-react";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 import type {
   Language,
@@ -180,6 +182,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   }, [largeText]);
 
   const [language, setLanguage] = useState<Language>("en");
+  const isOnline = useOnlineStatus();
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.setAttribute("data-lang", language);
