@@ -7,7 +7,9 @@ import {
   Newspaper,
   RefreshCw,
   Sparkles,
+  WifiOff,
 } from "lucide-react";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { Language } from "@/lib/types";
 import type { NewsItem } from "@/app/api/news/route";
 
@@ -82,10 +84,15 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [grounded, setGrounded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<"all" | NewsItem["category"]>("all");
+  const isOnline = useOnlineStatus();
 
   const t = COPY[language] || COPY.en;
 
   const fetchNews = async () => {
+    if (!isOnline) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch(`/api/news?lang=${language}&t=${Date.now()}`, {
@@ -141,13 +148,26 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         <button
           type="button"
           onClick={() => void fetchNews()}
-          disabled={loading}
-          className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:opacity-60"
+          disabled={!isOnline || loading}
+          className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           {t.refresh}
         </button>
       </div>
+
+      {!isOnline && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-medium text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+          <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>
+            {language === "si"
+              ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — සජීවී පුවත් ලබාගැනීමට අන්තර්ජාලයට සම්බන්ධ වන්න."
+              : language === "ta"
+                ? "இணைய இணைப்பு இல்லை — நேரடி செய்திகளைப் பெற இணையத்துடன் இணைக்கவும்."
+                : "No Internet Connection — Connect to the internet to fetch live government news."}
+          </span>
+        </div>
+      )}
 
       {/* Category Filters */}
       <div className="flex flex-wrap gap-2">

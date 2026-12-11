@@ -295,6 +295,30 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
 
   useEffect(() => {
     try {
+      const offlineKey = "govguide_offline_db_v1";
+      const existing = window.localStorage.getItem(offlineKey);
+      if (!existing) {
+        window.localStorage.setItem(
+          offlineKey,
+          JSON.stringify({
+            services: initialData.services,
+            seededAt: new Date().toISOString(),
+          })
+        );
+      } else if (isOnline) {
+        window.localStorage.setItem(
+          offlineKey,
+          JSON.stringify({
+            services: initialData.services,
+            syncedAt: new Date().toISOString(),
+          })
+        );
+      }
+    } catch {}
+  }, [initialData.services, isOnline]);
+
+  useEffect(() => {
+    try {
       const raw = window.localStorage.getItem("govguide_discovered_services_v1");
       if (raw) {
         const parsed = JSON.parse(raw) as Array<ServiceRecord & { raw_user_query?: string }>;
