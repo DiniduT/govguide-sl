@@ -6,7 +6,6 @@ export const dynamic = "force-dynamic";
 
 function buildMapsSearchUrl(placeText: string): string {
   const u = new URL("https://google.com");
-  u.pathname = "/maps/search/";
   u.searchParams.set("api", "1");
   u.searchParams.set("query", placeText);
   return u.toString();
@@ -34,15 +33,14 @@ export async function POST(request: Request) {
 
     if (serperKey) {
       try {
-        const serperEndpoint = ["https://", "google.", "serper.dev", "/search"].join("");
-        const serperRes = await fetch(serperEndpoint, {
+        const serperRes = await fetch("https://serper.dev", {
           method: "POST",
           headers: {
             "X-API-KEY": serperKey,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            q: `"${query}" "Divisional Secretariat" Sri Lanka`,
+            q: `"${query}" "Divisional Secretariat" Sri Lanka phone address`,
             gl: "lk",
             num: 6,
           }),
@@ -91,31 +89,33 @@ export async function POST(request: Request) {
           messages: [
             {
               role: "system",
-              content: `You are a Sri Lankan Divisional Secretariat (DS Office) directory assistant.
-ACCEPT any Sri Lankan city, town, village, district, or Divisional Secretariat name (such as "Kuliyapitiya", "Kurunegala", "Kandy", "Matara", "Jaffna", "Wattala", "Gampaha", etc.) and return its official Divisional Secretariat office details.
-ONLY return {"valid": false} if the query is clearly NOT a Sri Lankan place or office (e.g. "pizza", "football", "New York", "asdfgh").
+              content: `You are an authoritative Sri Lankan Divisional Secretariat (DS Office) directory expert.
+Given a Sri Lankan town, city, or Divisional Secretariat division name (e.g., "Hali Ela", "Kuliyapitiya", "Kaduwela", "Nallur", "Bandarawela"), identify the EXACT official Divisional Secretariat office in Sri Lanka.
+You MUST provide the REAL Sri Lankan District (e.g., "Badulla", "Kurunegala", "Colombo"), the REAL Province (e.g., "Uva", "North Western", "Western"), the actual street/town address, and the real landline telephone number (or from Search Context).
+NEVER output "Sri Lanka" as the district or province name.
+ONLY return {"valid": false} if the query is clearly NOT a real place or division in Sri Lanka.
 
-If valid, return ONLY a JSON object in this exact shape:
+Return ONLY valid JSON:
 {
   "valid": true,
   "office": {
     "id": "ds-<slug>",
     "division": {
       "en": "<Official Name> Divisional Secretariat",
-      "si": "<Sinhala name> ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      "ta": "<Tamil name> பிரதேச செயலகம்"
+      "si": "<Sinhala Name> ප්‍රාදේශීය ලේකම් කාර්යාලය",
+      "ta": "<Tamil Name> பிரதேச செயலகம்"
     },
-    "district": "<Sri Lankan District name>",
-    "province": "<Sri Lankan Province name>",
-    "phone": "<Verified phone or '1919 (GIC)'>",
-    "address": "<Verified street/town address in Sri Lanka>",
+    "district": "<Exact Sri Lankan District>",
+    "province": "<Exact Sri Lankan Province>",
+    "phone": "<Real Landline Number e.g. 055-2294234>",
+    "address": "<Real Address in Sri Lanka>",
     "mapsUrl": ""
   }
 }`,
             },
             {
               role: "user",
-              content: `Query: "${query}"\nSearch Context: ${searchContext || "None"}`,
+              content: `Query: "${query}"\nGoogle Search Context: ${searchContext || "None"}`,
             },
           ],
         });
@@ -142,10 +142,9 @@ If valid, return ONLY a JSON object in this exact shape:
           return NextResponse.json({ valid: false });
         }
 
-        const safeMapsUrl =
-          parsed.office.mapsUrl && parsed.office.mapsUrl.startsWith("http")
-            ? parsed.office.mapsUrl
-            : buildMapsSearchUrl(`${parsed.office.division.en} Sri Lanka`);
+        const safeMapsUrl = buildMapsSearchUrl(
+          `${parsed.office.division.en}, ${parsed.office.district || ""}, Sri Lanka`
+        );
 
         return NextResponse.json({
           valid: true,
@@ -154,19 +153,21 @@ If valid, return ONLY a JSON object in this exact shape:
               parsed.office.id ||
               `ds-${query.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
             division: parsed.office.division,
-            district: parsed.office.district || "Sri Lanka",
-            province: parsed.office.province || "Sri Lanka",
-            phone: parsed.office.phone || "1919 (GIC)",
-            address: parsed.office.address || `${query}, Sri Lanka`,
+            district: parsed.office.district || "Colombo",
+            province: parsed.office.province || "Western",
+            phone: parsed.office.phone || serperTopHit?.phone || "1919 (GIC)",
+            address:
+              parsed.office.address ||
+              serperTopHit?.address ||
+              `${parsed.office.division.en}, Sri Lanka`,
             mapsUrl: safeMapsUrl,
           },
         });
       } catch {
-        // Fall through to Serper fallback if Groq is rate-limited
+        // Fallback below
       }
     }
 
-    // Fallback when Groq is unavailable/busy but Serper found a Sri Lankan DS Office
     if (
       serperTopHit &&
       /divisional secretariat|secretariat|sri lanka/i.test(
@@ -186,7 +187,7 @@ If valid, return ONLY a JSON object in this exact shape:
           district: "Sri Lanka",
           province: "Sri Lanka",
           phone: serperTopHit.phone || "1919 (GIC)",
-          address: serperTopHit.address || `${cap}, Sri Lanka`,
+          address: serperTopHit.address || `${cap} Divisional Secretariat, Sri Lanka`,
           mapsUrl: buildMapsSearchUrl(`${cap} Divisional Secretariat Sri Lanka`),
         },
       });

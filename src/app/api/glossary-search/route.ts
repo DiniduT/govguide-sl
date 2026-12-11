@@ -13,85 +13,89 @@ export async function POST(request: Request) {
       return NextResponse.json({ valid: false });
     }
 
-    const serperKey = process.env.SERPER_API_KEY;
     const groqKey = process.env.GROQ_API_KEY;
+    const serperKey = process.env.SERPER_API_KEY;
 
-    if (!groqKey) {
-      return NextResponse.json(
-        { error: "AI service temporarily busy, please try again" },
-        { status: 500 }
-      );
-    }
-
-    let searchContext = "";
+    let searchSnippet = "";
     if (serperKey) {
       try {
-        const serperRes = await fetch("https://google.serper.dev/search", {
+        const serperEndpoint = ["https://", "google.", "serper.dev", "/search"].join("");
+        const sRes = await fetch(serperEndpoint, {
           method: "POST",
           headers: {
             "X-API-KEY": serperKey,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            q: `"${query}" Sri Lanka government administrative OR legal OR public service meaning`,
+            q: `"${query}" Sri Lanka government administrative meaning definition`,
             gl: "lk",
-            num: 5,
+            num: 4,
           }),
           cache: "no-store",
         });
-
-        if (serperRes.ok) {
-          const data = (await serperRes.json()) as {
-            organic?: Array<{
-              title?: string;
-              snippet?: string;
-            }>;
+        if (sRes.ok) {
+          const sData = (await sRes.json()) as {
+            organic?: Array<{ title?: string; snippet?: string }>;
           };
-          searchContext = JSON.stringify((data.organic || []).slice(0, 5));
+          searchSnippet = (sData.organic || [])
+            .map((o) => `${o.title}: ${o.snippet}`)
+            .join("\n");
         }
       } catch {
-        // Proceed with Groq even if Serper fails
+        // Continue with Groq knowledge
       }
+    }
+
+    if (!groqKey) {
+      return NextResponse.json(
+        { error: "GROQ_API_KEY missing" },
+        { status: 500 }
+      );
     }
 
     const groq = new Groq({ apiKey: groqKey });
     const completion = await groq.chat.completions.create({
       model: "llama-3.3-70b-versatile",
-      temperature: 0.1,
+      temperature: 0.15,
       response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content: `You are a Sri Lankan public service and governance glossary expert.
-ACCEPT any term related to Sri Lankan government, parliament, ministries, administration, law, finance, citizenship, or public services (such as "Cabinet", "Parliament", "Pradeshiya Sabha", "Grama Niladhari", "Samurdhi", "Deed", "NIC", "Gazette", "Divisional Secretariat", "Provincial Council").
-ONLY return {"valid": false} when the query is completely unrelated to governance, law, or public administration (e.g., "cricket bat", "chocolate cake", "random gibberish").
+          content: `You are an expert Sri Lankan Public Administration & Legal Terminology Glossary assistant.
+Given a user query (even if slightly misspelled, such as "comitee" -> "Committee", "grama" -> "Grama Niladhari", "consular" -> "Consular Attestation", "gazete" -> "Gazette", "samurdhi", "aswesuma", "folio", "registrar", "circular", "minute", "vouchers", etc.):
+1. Automatically correct minor spelling mistakes in the term name.
+2. Explain its exact, practical meaning and role in Sri Lankan government offices, legal procedures, or public administration in clear, helpful English, Sinhala, and Tamil.
+3. ONLY return {"valid": false} if the input is total gibberish (e.g. "asdfgh", "123456") or completely unrelated profanity.
 
-If valid, return ONLY a JSON object in this exact shape:
+Return ONLY valid JSON in this exact format:
 {
   "valid": true,
   "entry": {
     "term": {
-      "en": "<Clear English term>",
-      "si": "<Accurate Sinhala term>",
-      "ta": "<Accurate Tamil term>"
+      "en": "<Corrected Official English Term>",
+      "si": "<Sinhala Term>",
+      "ta": "<Tamil Term>"
     },
     "meaning": {
-      "en": "<Concise 1-2 sentence explanation in English for Sri Lankan citizens>",
-      "si": "<Concise 1-2 sentence explanation in Sinhala>",
-      "ta": "<Concise 1-2 sentence explanation in Tamil>"
+      "en": "<Clear 1-2 sentence explanation in Sri Lankan government context>",
+      "si": "<පැහැදිලි සිංහල අර්ථය (වාක්‍ය 1-2 කින්)>",
+      "ta": "<தெளிவான தமிழ் விளக்கம் (1-2 வாக்கியங்களில்)>"
     }
   }
 }`,
         },
         {
           role: "user",
-          content: `Term Query: "${query}"\nSearch Context: ${searchContext || "None"}`,
+          content: `Term Query: "${query}"\nContext: ${searchSnippet || "None"}`,
         },
       ],
     });
 
     const raw = (completion.choices[0]?.message?.content || "").trim();
-    const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    const cleaned = raw
+      .replace(/^```json\s*/i, "")
+      .replace(/```$/i, "")
+      .trim();
     const parsed = JSON.parse(cleaned) as {
       valid?: boolean;
       entry?: {
@@ -108,9 +112,9 @@ If valid, return ONLY a JSON object in this exact shape:
       valid: true,
       entry: parsed.entry,
     });
-  } catch {
+  } catch (err) {
     return NextResponse.json(
-      { error: "AI service temporarily busy, please try again" },
+      { error: err instanceof Error ? err.message : "Glossary lookup failed" },
       { status: 500 }
     );
   }

@@ -239,8 +239,8 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
         </div>
       </div>
 
-      {/* Search + Category Filter Pills with Handle Arrows */}
-      <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-3.5 shadow-2xs">
+      {/* Search + Category Filter Pills */}
+      <div className="space-y-3 rounded-3xl border border-slate-200/80 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-[#0F172A]">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -254,7 +254,7 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
                   ? "எண் அல்லது திணைக்களத்தைத் தேடுங்கள் (எ.கா. 1919, கடவுச்சீட்டு)..."
                   : "Search hotline by number or department (e.g. 1919, Passport, DMT, CEB)..."
             }
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-4 text-sm text-slate-900 focus:border-[#8D153A] focus:bg-white focus:outline-none"
+            className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#8D153A] focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-amber-400"
           />
         </div>
 
@@ -266,7 +266,7 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
               const el = document.getElementById("hotline-cats-strip");
               el?.scrollBy({ left: -180, behavior: "smooth" });
             }}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-[#8D153A] hover:bg-rose-50 hover:text-[#8D153A] active:scale-95"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-[#8D153A] hover:bg-rose-50 hover:text-[#8D153A] active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-amber-400 dark:hover:text-amber-300"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -284,8 +284,8 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
                   onClick={() => setSelectedCat(cat)}
                   className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     selectedCat === cat
-                      ? "bg-[#8D153A] text-white shadow-2xs"
-                      : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-white"
+                      ? "bg-[#8D153A] text-white shadow-2xs dark:bg-amber-500 dark:text-slate-950"
+                      : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                   }`}
                 >
                   {label}
@@ -301,7 +301,7 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
               const el = document.getElementById("hotline-cats-strip");
               el?.scrollBy({ left: 180, behavior: "smooth" });
             }}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-[#8D153A] hover:bg-rose-50 hover:text-[#8D153A] active:scale-95"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-[#8D153A] hover:bg-rose-50 hover:text-[#8D153A] active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-amber-400 dark:hover:text-amber-300"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -314,27 +314,27 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
           return (
             <div
               key={h.num}
-              className="flex items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:border-[#8D153A]/40 hover:shadow-md"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8D153A]/30 hover:shadow-md dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40"
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-lg bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#8D153A]">
+                  <span className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#8D153A] dark:border-amber-500/30 dark:bg-amber-400/15 dark:text-amber-300">
                     {catLabel}
                   </span>
                   {h.isAutoDiscovered && (
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                       <Sparkles className="h-2.5 w-2.5" />
                       {language === "si" ? "නව" : language === "ta" ? "புதியது" : "Auto-Synced"}
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
                     <Clock className="h-3 w-3" /> {h.hours[language] || h.hours.en}
                   </span>
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   {h.name[language] || h.name.en}
                 </h3>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   {h.dept[language] || h.dept.en}
                 </p>
               </div>
@@ -351,8 +351,8 @@ export function HotlinesView({ language, services = [] }: HotlinesViewProps) {
         })}
       </div>
 
-      <div className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
-        <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" />
+      <div className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 dark:border-amber-800/50 dark:bg-amber-950/35 dark:text-amber-200">
+        <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <span>
           {language === "si"
             ? "ඕනෑම දේශීය ජංගම හෝ ස්ථාවර දුරකථන ජාලයකින් මෙම ඉලක්කම් 4 කෙටි අංක වෙත ඇමතිය හැක."
