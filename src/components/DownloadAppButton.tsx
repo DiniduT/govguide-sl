@@ -1,9 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { Download, Smartphone, X } from "lucide-react";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
 
 export default function DownloadAppButton() {
   const [isAppMode, setIsAppMode] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [showInstructions, setShowInstructions] = useState(false);
 
   useEffect(() => {
     const standalone =
@@ -14,34 +23,109 @@ export default function DownloadAppButton() {
 
     setIsAppMode(standalone);
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        window.location.reload();
-      });
-    }
+    const onBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+
+    const onAppInstalled = () => {
+      setDeferredPrompt(null);
+      setIsAppMode(true);
+      setShowInstructions(false);
+    };
+
+    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    window.addEventListener("appinstalled", onAppInstalled);
+
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
   }, []);
 
   if (isAppMode) return null;
 
+  async function handleInstallClick() {
+    if (deferredPrompt) {
+      try {
+        await deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+      } catch {
+        setShowInstructions(true);
+      } finally {
+        setDeferredPrompt(null);
+      }
+      return;
+    }
+    setShowInstructions(true);
+  }
+
   return (
-    <a
-      href="/downloads/govguide-sl.apk"
-      download="GovGuide-SL.apk"
-      className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8D153A] to-[#b31b4a] px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow active:scale-95"
-    >
-      <span className="relative flex h-1.5 w-1.5">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-75"></span>
-        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-300"></span>
-      </span>
-      <svg
-        xmlns="http://w3.org"
-        className="h-3 w-3 text-amber-200 transition-transform duration-200 group-hover:translate-y-0.5"
-        viewBox="0 0 24 24"
-        fill="currentColor"
+    <>
+      <button
+        type="button"
+        onClick={() => void handleInstallClick()}
+        className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8D153A] to-[#b31b4a] px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow active:scale-95"
       >
-        <path d="M17.523 15.3414C16.968 15.3414 16.517 14.8904 16.517 14.3354C16.517 13.7804 16.968 13.3294 17.523 13.3294C18.078 13.3294 18.529 13.7804 18.529 14.3354C18.529 14.8904 18.078 15.3414 17.523 15.3414ZM6.477 15.3414C5.922 15.3414 5.471 14.8904 5.471 14.3354C5.471 13.7804 5.922 13.3294 6.477 13.3294C7.032 13.3294 7.483 13.7804 7.483 14.3354C7.483 14.8904 7.032 15.3414 6.477 15.3414ZM17.882 9.2934L19.893 5.8104C20.005 5.6164 19.939 5.3684 19.745 5.2564C19.551 5.1444 19.303 5.2104 19.191 5.4044L17.155 8.9304C15.641 8.2394 13.882 7.8484 12 7.8484C10.118 7.8484 8.359 8.2394 6.845 8.9304L4.809 5.4044C4.697 5.2104 4.449 5.1444 4.255 5.2564C4.061 5.3684 3.995 5.6164 4.107 5.8104L6.118 9.2934C2.681 11.1614 0.354 14.6654 0 18.7844H24C23.646 14.6654 21.319 11.1614 17.882 9.2934Z" />
-      </svg>
-      <span>Get App</span>
-    </a>
+        <span className="relative flex h-1.5 w-1.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-75" />
+          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-300" />
+        </span>
+        <Download className="h-3 w-3 text-amber-200 transition-transform duration-200 group-hover:translate-y-0.5" />
+        <span>Get App</span>
+      </button>
+
+      {showInstructions && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/55 p-3 backdrop-blur-[2px] sm:items-center sm:p-4 animate-fade-in"
+          onClick={() => setShowInstructions(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl border border-stone-200/80 bg-white p-5 shadow-2xl animate-sheet-up dark:border-slate-800 dark:bg-[#131A2A]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#8D153A]/10 text-[#8D153A] dark:bg-amber-400/15 dark:text-amber-300">
+                  <Smartphone className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    Install GovGuide App
+                  </h3>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Quick &amp; lightweight home screen app
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowInstructions(false)}
+                className="rounded-xl p-1.5 text-zinc-400 hover:bg-stone-100 hover:text-zinc-700 dark:hover:bg-slate-800 dark:hover:text-zinc-200"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-stone-200/80 bg-stone-50/80 p-3.5 text-xs leading-relaxed text-zinc-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-zinc-300">
+              Tap your browser menu <strong>⋮</strong> (or Share{" "}
+              <strong>⎙</strong> on iOS Safari) →{" "}
+              <strong>Install App / Add to Home Screen</strong>.
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowInstructions(false)}
+              className="mt-4 w-full rounded-xl bg-[#8D153A] py-2.5 text-xs font-bold text-white transition hover:bg-[#6B0F2B] dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
