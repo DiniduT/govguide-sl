@@ -122,27 +122,27 @@ export function AppUpdateBanner({ language = "en" }: AppUpdateBannerProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 left-1/2 z-[9999] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 animate-sheet-up sm:bottom-6"
+      className="fixed bottom-[4.75rem] left-3 right-3 z-[9999] mx-auto max-w-md animate-fade-up sm:bottom-6 sm:left-4 sm:right-4"
     >
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#8D153A]/30 bg-white/95 p-3.5 shadow-[0_12px_36px_-6px_rgba(15,23,42,0.25)] backdrop-blur-md dark:border-amber-500/40 dark:bg-[#131A2A]/95 dark:shadow-2xl">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#8D153A]/30 bg-white/95 p-3 shadow-[0_12px_36px_-6px_rgba(15,23,42,0.28)] backdrop-blur-md dark:border-amber-500/40 dark:bg-[#131A2A]/95 dark:shadow-2xl">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#8D153A]/10 text-[#8D153A] dark:bg-amber-400/15 dark:text-amber-300">
             <Sparkles className="h-4 w-4" />
           </span>
-          <p className="text-xs font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
+          <p className="text-[11.5px] font-semibold leading-snug text-zinc-900 dark:text-zinc-100 sm:text-xs">
             {t.message}
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             disabled={reloading}
             onClick={() => void handleUpdateNow()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#8D153A] px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#6B0F2B] active:scale-[0.97] disabled:opacity-60 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#8D153A] px-2.5 py-2 text-[11.5px] font-bold text-white shadow-xs transition hover:bg-[#6B0F2B] active:scale-[0.97] disabled:opacity-60 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400 sm:px-3 sm:text-xs"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 ${reloading ? "animate-spin" : ""}`}
+              className={`h-3.5 w-3.5 shrink-0 ${reloading ? "animate-spin" : ""}`}
             />
             <span>{t.button}</span>
           </button>
