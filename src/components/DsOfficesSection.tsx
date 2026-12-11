@@ -318,16 +318,16 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
 
   return (
     <section className="space-y-5 animate-fade-up">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center gap-2.5">
-          <div className="rounded-2xl bg-civic-maroon/10 p-2.5 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl bg-civic-maroon/10 p-2.5 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
               {t.title}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
               {t.subtitle}
             </p>
           </div>
@@ -341,7 +341,7 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none transition focus:border-civic-maroon dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-civic-maroon dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
           </div>
 
@@ -351,7 +351,7 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
               setProvince(e.target.value);
               setDistrict("all");
             }}
-            className="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:border-civic-maroon dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-semibold text-slate-800 outline-none focus:border-civic-maroon dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100"
           >
             <option value="all">{t.allProvinces}</option>
             {provinces.map((p) => (
@@ -364,7 +364,7 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
           <select
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
-            className="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:border-civic-maroon dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-semibold text-slate-800 outline-none focus:border-civic-maroon dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100"
           >
             <option value="all">{t.allDistricts}</option>
             {districts.map((d) => (
@@ -385,7 +385,7 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
           {filtered.map((office) => (
             <div
               key={office.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-civic-maroon/40 dark:border-slate-800 dark:bg-slate-900"
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">

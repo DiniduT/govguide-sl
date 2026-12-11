@@ -116,7 +116,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   return (
     <section className="space-y-6 animate-fade-up">
-      <div className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
@@ -130,10 +130,10 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               </span>
             )}
           </div>
-          <h2 className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+          <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
             {t.title}
           </h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
             {t.subtitle}
           </p>
         </div>
@@ -178,7 +178,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-civic-maroon/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">

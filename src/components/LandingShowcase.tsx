@@ -236,7 +236,7 @@ export function LandingShowcase({
   return (
     <div className="space-y-12 pb-10 animate-fade-up">
       {/* 1. Split Interactive Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-xl shadow-slate-200/40 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-none sm:p-8">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-7">
         <div className="grid items-center gap-6 lg:grid-cols-12">
           <div className="space-y-3.5 lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-civic-maroon/20 bg-civic-maroon/5 px-3.5 py-1 text-xs font-semibold text-civic-maroon dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300">
@@ -298,7 +298,7 @@ export function LandingShowcase({
 
           {/* Floating Interactive Live Preview Card */}
           <div className="lg:col-span-5">
-            <div className="animate-float-slow rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-5 shadow-lg dark:border-slate-700 dark:from-slate-800 dark:to-slate-900">
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 shadow-xs transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-slate-700">
               <div className="flex items-center justify-between">
                 <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                   {t.previewTag}
@@ -341,10 +341,10 @@ export function LandingShowcase({
       {/* 2. Quick Citizen Tools Grid */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
             {t.toolsTitle}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
             {t.toolsSub}
           </p>
         </div>
@@ -352,18 +352,18 @@ export function LandingShowcase({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <a
             href="tel:1919"
-            className="group rounded-2xl border border-rose-200/80 bg-rose-50/70 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-rose-900/50 dark:bg-rose-950/30"
+            className="group rounded-2xl border border-slate-200/80 bg-white p-5 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700"
           >
             <div className="flex items-center justify-between">
-              <div className="rounded-xl bg-rose-600 p-2 text-white">
+              <div className="rounded-xl bg-rose-500/10 p-2 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
                 <PhoneCall className="h-4 w-4" />
               </div>
               <HeartPulse className="h-4 w-4 text-rose-500 opacity-70" />
             </div>
-            <h3 className="mt-3 font-bold text-slate-900 dark:text-white">
+            <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.toolEmergency}
             </h3>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               {t.toolEmergencyDesc}
             </p>
           </a>
@@ -371,15 +371,15 @@ export function LandingShowcase({
           <button
             type="button"
             onClick={() => onNavigateTab("tools")}
-            className="group rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-civic-maroon/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+            className="group rounded-2xl border border-slate-200/80 bg-white p-5 text-left transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700"
           >
             <div className="inline-flex rounded-xl bg-amber-500/15 p-2 text-amber-600 dark:text-amber-400">
               <CalendarDays className="h-4 w-4" />
             </div>
-            <h3 className="mt-3 font-bold text-slate-900 dark:text-white">
+            <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.toolHolidays}
             </h3>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               {t.toolHolidaysDesc}
             </p>
           </button>
@@ -387,15 +387,15 @@ export function LandingShowcase({
           <button
             type="button"
             onClick={() => onNavigateTab("tools")}
-            className="group rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-civic-maroon/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+            className="group rounded-2xl border border-slate-200/80 bg-white p-5 text-left transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700"
           >
             <div className="inline-flex rounded-xl bg-teal-500/15 p-2 text-civic-teal dark:text-teal-400">
               <MapPin className="h-4 w-4" />
             </div>
-            <h3 className="mt-3 font-bold text-slate-900 dark:text-white">
+            <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.toolPostal}
             </h3>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               {t.toolPostalDesc}
             </p>
           </button>
@@ -403,15 +403,15 @@ export function LandingShowcase({
           <button
             type="button"
             onClick={() => onNavigateTab("tools")}
-            className="group rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-civic-maroon/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+            className="group rounded-2xl border border-slate-200/80 bg-white p-5 text-left transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700"
           >
-            <div className="inline-flex rounded-xl bg-civic-maroon/10 p-2 text-civic-maroon dark:bg-amber-400/10 dark:text-amber-400">
+            <div className="inline-flex rounded-xl bg-civic-maroon/10 p-2 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-400">
               <FileText className="h-4 w-4" />
             </div>
-            <h3 className="mt-3 font-bold text-slate-900 dark:text-white">
+            <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.toolForm}
             </h3>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               {t.toolFormDesc}
             </p>
           </button>
@@ -422,10 +422,10 @@ export function LandingShowcase({
       <section className="space-y-4">
         <div className="flex items-end justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
               {t.popularTitle}
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
               {t.popularSub}
             </p>
           </div>
@@ -444,7 +444,7 @@ export function LandingShowcase({
               key={svc.id}
               type="button"
               onClick={() => onSelectService(svc.id)}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-civic-maroon/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-left transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700"
             >
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -453,10 +453,10 @@ export function LandingShowcase({
                     (svc.required_documents?.certified_photocopies?.length ?? 0)}{" "}
                   docs
                 </span>
-                <h3 className="mt-2.5 font-bold text-slate-900 group-hover:text-civic-maroon dark:text-white dark:group-hover:text-amber-400">
+                <h3 className="mt-2.5 text-base font-semibold text-slate-900 group-hover:text-civic-maroon dark:text-slate-100 dark:group-hover:text-amber-400">
                   {svc.title[lang] || svc.title.en}
                 </h3>
-                <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
                   {svc.summary[lang] || svc.summary.en}
                 </p>
               </div>
@@ -471,26 +471,26 @@ export function LandingShowcase({
 
       {/* 4. How It Works & Citizen Account CTA */}
       <section className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0F172A] sm:p-6 lg:col-span-7">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t.howTitle}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{t.howSub}</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">{t.howSub}</p>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {t.steps.map((st, idx) => (
               <div
                 key={idx}
-                className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/50"
+                className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/70"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-civic-maroon text-xs font-bold text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-civic-maroon text-xs font-bold text-white dark:bg-amber-500 dark:text-slate-950">
                   {idx + 1}
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {st.title}
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                     {st.desc}
                   </p>
                 </div>
@@ -499,26 +499,30 @@ export function LandingShowcase({
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-civic-maroon to-civic-maroonDark p-6 text-white shadow-xl lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6 lg:col-span-5">
           <div>
-            <div className="inline-flex rounded-2xl bg-white/15 p-2.5">
+            <div className="inline-flex rounded-2xl bg-civic-maroon/10 p-2.5 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-400">
               <UserCheck className="h-5 w-5" />
             </div>
-            <h2 className="mt-4 text-xl font-bold">{t.ctaTitle}</h2>
-            <p className="mt-2 text-sm text-white/85">{t.ctaDesc}</p>
+            <h2 className="mt-4 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              {t.ctaTitle}
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
+              {t.ctaDesc}
+            </p>
           </div>
 
           <div className="mt-6">
             {isSignedIn ? (
-              <div className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2.5 text-xs font-semibold">
-                <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4" />
                 {t.ctaSignedIn}
               </div>
             ) : (
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-semibold text-civic-maroon shadow-md transition hover:bg-amber-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-civic-maroon px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-civic-maroonDark dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
               >
                 {t.ctaBtn}
                 <ArrowRight className="h-4 w-4" />
@@ -529,10 +533,10 @@ export function LandingShowcase({
       </section>
 
       {/* 5. About GovGuide SL */}
-      <section className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/80 sm:p-8">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
         <div className="grid gap-6 md:grid-cols-3">
           <div className="space-y-2 md:col-span-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-teal/10 px-3 py-1 text-xs font-bold text-civic-teal dark:bg-teal-950 dark:text-teal-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-teal/10 px-3 py-1 text-xs font-bold text-civic-teal dark:bg-teal-950/60 dark:text-teal-300">
               <ShieldCheck className="h-3.5 w-3.5" />
               {lang === "si"
                 ? "GovGuide SL පිළිබඳව"
@@ -540,14 +544,14 @@ export function LandingShowcase({
                   ? "GovGuide SL பற்றி"
                   : "About GovGuide SL"}
             </span>
-            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {lang === "si"
                 ? "ස්වාධීන, නොමිලේ සහ ත්‍රිභාෂා පුරවැසි මාර්ගෝපදේශය"
                 : lang === "ta"
                   ? "சுயாதீன, இலவச மற்றும் மும்மொழி குடிமகன் வழிகாட்டி"
                   : "Independent, Free & Trilingual Citizen Guide"}
             </h2>
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
               {lang === "si"
                 ? "GovGuide SL යනු ශ්‍රී ලංකාවේ රාජ්‍ය සේවා පහසුවෙන් අවබෝධ කර ගැනීමට නිර්මාණය කළ ස්වාධීන වේදිකාවකි. තහවුරු කළ .gov.lk මූලාශ්‍ර, නොබැඳි PWA සහාය සහ පෞද්ගලිකත්වයට මුල්තැන දෙන නිර්මාණය."
                 : lang === "ta"
@@ -555,7 +559,7 @@ export function LandingShowcase({
                   : "GovGuide SL is an independent civic platform built to help Sri Lankans navigate public services with clarity — powered by verified .gov.lk sources, offline PWA support, and a privacy-first design."}
             </p>
           </div>
-          <div className="flex flex-col justify-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-4 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
+          <div className="flex flex-col justify-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
               <span>Verified .gov.lk Portals</span>

@@ -42,16 +42,16 @@ export function PortalsView({
   return (
     <div className="w-full max-w-full space-y-4 pb-6 animate-fade-up overflow-x-hidden">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#00534E] via-teal-800 to-[#8D153A] p-4 text-white shadow-lg dark:border dark:border-white/10 sm:p-6">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#FFBE29] sm:h-11 sm:w-11">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-civic-maroon/10 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-400 sm:h-11 sm:w-11">
             <Globe className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-base font-extrabold leading-snug sm:text-xl">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
               {t.portalsTitle}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-teal-100">
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
               {t.portalsSubtitle}
             </p>
           </div>
@@ -72,12 +72,12 @@ export function PortalsView({
                 ? "அதிகாரப்பூர்வ .gov.lk தளத்தைத் தேடுங்கள்..."
                 : "Search official .gov.lk portals..."
           }
-          className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:border-[#00534E] focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-civic-maroon focus:outline-none dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500"
         />
       </div>
 
       {/* Portal Cards Grid */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {filtered.map((src) => {
           const cleanHost = (() => {
             try {
@@ -90,7 +90,7 @@ export function PortalsView({
           return (
             <div
               key={src.id}
-              className="flex min-w-0 flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500/40"
+              className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700"
             >
               <div className="min-w-0 space-y-2">
                 <div className="flex items-center justify-between gap-2">

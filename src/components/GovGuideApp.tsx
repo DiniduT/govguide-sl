@@ -1208,33 +1208,29 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               </div>
             )}
 
-            <section className="animate-fade-up relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#8D153A] via-[#6E102D] to-[#00534E] p-5 text-white shadow-xl dark:border dark:border-white/10 sm:p-7">
-              <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#FFBE29]/20 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-16 left-1/4 h-48 w-48 rounded-full bg-[#EB7400]/20 blur-3xl" />
-              <div className="absolute left-0 right-0 top-0 h-[2px] bg-gradient-to-r from-[#8D153A] via-amber-400 to-[#00534E]" />
-
+            <section className="animate-fade-up relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
               <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="max-w-xl space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide text-[#FFE699] backdrop-blur-xs">
-                      <Sparkles className="h-3.5 w-3.5 text-[#FFBE29]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-[11px] font-bold tracking-wide text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
+                      <Sparkles className="h-3.5 w-3.5" />
                       <span>{t.heroGreeting}</span>
                     </span>
                   </div>
-                  <h2 className="text-xl font-extrabold leading-tight sm:text-2xl">
+                  <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
                     {t.heroTitle}
                   </h2>
-                  <p className="text-xs leading-relaxed text-rose-50/95 sm:text-sm">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
                     {t.heroSubtitle}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-amber-100 backdrop-blur-xs">
-                      <ListChecks className="h-3.5 w-3.5 text-[#FFBE29]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
+                      <ListChecks className="h-3.5 w-3.5 text-civic-maroon dark:text-amber-400" />
                       <strong>{services.length}</strong> {t.totalServicesLabel}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-emerald-100 backdrop-blur-xs">
-                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       <strong>{uniquePortalCount}</strong>{" "}
                       {language === "si"
                         ? ".gov.lk වෙබ් අඩවි"
@@ -1244,9 +1240,9 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     </span>
                     <a
                       href="tel:1919"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-white backdrop-blur-xs transition hover:border-[#FFBE29]/50 hover:bg-black/40"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-slate-700 transition hover:border-civic-maroon/40 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-amber-400/40"
                     >
-                      <PhoneCall className="h-3.5 w-3.5 text-amber-300" />
+                      <PhoneCall className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                       {t.statsHotline}
                     </a>
                   </div>
@@ -1256,7 +1252,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                   <button
                     type="button"
                     onClick={() => setActiveView("assistant")}
-                    className="btn-shimmer relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FFBE29] to-[#F59E0B] px-5 py-3 text-xs font-extrabold text-slate-950 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 sm:text-sm"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-civic-maroon px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-civic-maroonDark active:scale-95 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400 sm:text-sm"
                   >
                     <MessageSquareText className="h-4 w-4" />
                     <span>{t.heroAiCta}</span>
@@ -1274,9 +1270,9 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       });
                       input?.focus();
                     }}
-                    className="group inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-300/40 bg-gradient-to-r from-[#00534E] to-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200/70 hover:shadow-lg active:scale-95"
+                    className="group inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 transition-all duration-200 hover:border-slate-300 hover:bg-slate-100 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
                   >
-                    <Sparkles className="h-4 w-4 text-[#FFBE29]" />
+                    <Sparkles className="h-4 w-4 text-civic-maroon dark:text-amber-400" />
                     <span>
                       {language === "si"
                         ? "නව සේවාවක් එක් කරන්න"
@@ -1284,16 +1280,16 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                           ? "புதிய சேவையைச் சேர்க்கவும்"
                           : "Add New Service"}
                     </span>
-                    <ChevronRight className="h-3.5 w-3.5 text-emerald-200 transition-transform group-hover:translate-x-0.5" />
+                    <ChevronRight className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5" />
                   </button>
                 </div>
               </div>
 
-              <div className="relative mt-5 border-t border-white/15 pt-3.5">
+              <div className="relative mt-5 border-t border-slate-100 pt-3.5 dark:border-slate-800">
                 <div className="mb-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-[#FFBE29]" />
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-100/95">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                       {t.quickAccessLabel}
                     </p>
                   </div>
@@ -1305,7 +1301,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       onClick={() =>
                         setQuickAccessPage((p) => Math.max(0, p - 1))
                       }
-                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white/80 transition hover:border-[#FFBE29]/60 hover:bg-white/20 hover:text-white active:scale-95 disabled:opacity-35 disabled:pointer-events-none"
+                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-slate-300 hover:text-slate-900 active:scale-95 disabled:opacity-35 disabled:pointer-events-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white"
                     >
                       <ChevronRight className="h-3.5 w-3.5 rotate-180" />
                     </button>
@@ -1329,7 +1325,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                           Math.min(totalPages - 1, p + 1)
                         );
                       }}
-                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white/80 transition hover:border-[#FFBE29]/60 hover:bg-white/20 hover:text-white active:scale-95 disabled:opacity-35 disabled:pointer-events-none"
+                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-slate-300 hover:text-slate-900 active:scale-95 disabled:opacity-35 disabled:pointer-events-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>
@@ -1348,17 +1344,17 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                           key={svc.id}
                           type="button"
                           onClick={() => handleOpenService(svc)}
-                          className="group flex w-full items-center justify-between gap-2 rounded-xl border border-white/20 bg-gradient-to-r from-white/15 to-white/10 px-3 py-2 text-[11px] font-semibold text-white shadow-xs backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FFBE29]/60 hover:from-white/25 hover:to-white/15 hover:shadow-md active:scale-95"
+                          className="group flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-[11px] font-semibold text-slate-800 transition-all duration-200 hover:border-slate-300 hover:bg-slate-100 active:scale-95 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800"
                         >
                           <div className="flex min-w-0 items-center gap-2">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-[#FFBE29]/20 text-[#FFBE29] transition group-hover:bg-[#FFBE29] group-hover:text-slate-950">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-civic-maroon/10 text-civic-maroon transition group-hover:bg-civic-maroon group-hover:text-white dark:bg-amber-400/15 dark:text-amber-400 dark:group-hover:bg-amber-400 dark:group-hover:text-slate-950">
                               <Icon className="h-3 w-3" />
                             </span>
                             <span className="truncate">
                               {svc.title[language]}
                             </span>
                           </div>
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/60 transition-transform group-hover:translate-x-0.5 group-hover:text-[#FFBE29]" />
+                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-civic-maroon dark:group-hover:text-amber-400" />
                         </button>
                       );
                     })}
@@ -1822,7 +1818,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       key={service.id}
                       style={{ animationDelay: `${(idx + 1) * 40}ms` }}
                       onClick={() => handleOpenService(service)}
-                      className={`animate-fade-up group relative cursor-pointer overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 backdrop-blur-md shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-xl flex flex-col justify-between dark:border-slate-800 dark:bg-slate-900/90 dark:hover:bg-slate-900 ${theme.ringHover}`}
+                      className={`animate-fade-up group relative cursor-pointer overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all duration-200 hover:border-slate-300 flex flex-col justify-between dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700`}
                     >
                       <div
                         className={`h-1.5 w-full bg-gradient-to-r ${theme.topBar}`}

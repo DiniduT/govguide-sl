@@ -800,21 +800,21 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
     return (
     <div className="space-y-6 animate-fade-up">
       {/* Header Banner + Live Office Hours Status */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#00534E] via-teal-800 to-[#8D153A] p-5 text-white shadow-lg dark:border dark:border-white/10 sm:p-6">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#FFBE29]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-civic-maroon/10 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-400">
               <Calculator className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="text-lg font-extrabold sm:text-xl">
+              <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
                 {language === "si"
                   ? "පුරවැසි සේවා මෙවලම් (Citizen Tools)"
                   : language === "ta"
                     ? "குடிமக்கள் சேவைக் கருவிகள்"
                     : "Smart Citizen Utilities & Calculators"}
               </h2>
-              <p className="text-xs text-teal-100">
+              <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
                 {language === "si"
                   ? "NIC පරීක්ෂාව • ලේඛන කල් ඉකුත් වීම් • තැපැල් කේත • රජයේ නිවාඩු සහ ගාස්තු ගණක"
                   : language === "ta"
@@ -825,13 +825,13 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           </div>
 
           {/* Live Office Status Pill */}
-          <div className="rounded-2xl border border-white/20 bg-black/25 px-3.5 py-2 text-xs backdrop-blur-xs">
-            <div className="flex items-center gap-2 font-bold">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-slate-100">
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
                   officeStatus.isOpen
-                    ? "bg-emerald-400 animate-pulse"
-                    : "bg-amber-400"
+                    ? "bg-emerald-500 animate-pulse"
+                    : "bg-amber-500"
                 }`}
               />
               <span>
@@ -848,7 +848,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                       : "Offices Closed Now"}
               </span>
             </div>
-            <p className="mt-0.5 text-[11px] text-teal-100">
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
               {officeStatus.timeFormatted} •{" "}
               {language === "si"
                 ? "පෙ.ව. 8:30 – ප.ව. 4:15 (සඳුදා–සිකුරාදා)"
@@ -862,7 +862,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* TOOL 1: Personal Document Expiry Tracker */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A] dark:bg-rose-950/60 dark:text-rose-300">
               <BellRing className="h-5 w-5" />
@@ -1058,7 +1058,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 2: Sri Lanka Postal Code & District Lookup (Auto Near Me) */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
@@ -1193,7 +1193,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
                 {/* TOOL 3: Sri Lankan NIC Number Decoder */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A] dark:bg-rose-950/60 dark:text-rose-300">
               <IdCard className="h-5 w-5" />
@@ -1279,7 +1279,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 4: Auto-Synced SL Poya & Public Holidays */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
@@ -1333,7 +1333,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 5: Auto-Updating DMT Vehicle Transfer Fee Estimator */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-[#EB7400] dark:bg-amber-950/60 dark:text-amber-300">
@@ -1421,7 +1421,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </section>
 
         {/* TOOL 6: Auto-Updating Land / Property Deed Stamp Duty Calculator */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#00534E] dark:bg-emerald-950/60 dark:text-emerald-300">

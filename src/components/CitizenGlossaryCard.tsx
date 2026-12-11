@@ -111,7 +111,7 @@ export function CitizenGlossaryCard({ language }: CitizenGlossaryCardProps) {
   }, [query]);
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F172A] dark:hover:border-slate-700 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
           <div className="rounded-2xl bg-civic-maroon/10 p-2 text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">

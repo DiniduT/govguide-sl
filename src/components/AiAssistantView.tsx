@@ -415,9 +415,9 @@ export function AiAssistantView({
   }
 
   return (
-    <div className="animate-fade-up flex flex-col rounded-3xl border border-slate-200/90 bg-white shadow-md overflow-hidden min-h-[70vh] dark:border-slate-800 dark:bg-slate-900">
+    <div className="animate-fade-up flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden min-h-[70vh] dark:border-slate-800 dark:bg-[#0F172A]">
       {/* Assistant Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-rose-50/40 to-teal-50/40 px-4 py-3.5 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/80 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-4 py-4 dark:border-slate-800 dark:bg-[#0F172A] sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-civic-maroon to-civic-maroonDark text-white shadow-sm">
             <Bot className="h-5 w-5" />
