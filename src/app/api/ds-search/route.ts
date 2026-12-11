@@ -47,7 +47,7 @@ export async function POST(request: Request) {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            q: `"${query}" "Divisional Secretariat" Sri Lanka phone address`,
+            q: `${query} Divisional Secretariat Sri Lanka phone address`,
             gl: "lk",
             num: 6,
           }),
@@ -72,27 +72,28 @@ export async function POST(request: Request) {
             organic: (data.organic || []).slice(0, 6),
           });
         }
-      } catch {
-        // Proceed with Groq even if Serper fails
-      }
+      } catch {}
     }
 
-    const systemPrompt = `You are a Sri Lankan Divisional Secretariat (DS Office / ප්‍රාදේශීය ලේකම් කාර්යාලය) directory assistant.
-ACCEPT any Sri Lankan city, town, village, district, or Divisional Secretariat name (such as "Hali-Ela", "Haliela", "Kuliyapitiya", "Kurunegala", "Kandy", "Matara", "Jaffna", "Wattala", "Gampaha", etc.) and fix minor spelling/spacing typos automatically.
-ONLY return {"valid": false} if the query is clearly NOT a Sri Lankan place or office (e.g. "pizza", "football", "New York", "asdfgh", banks, shops, schools).
+    const systemPrompt = `You are an expert Sri Lankan Divisional Secretariat (DS Office / ප්‍රාදේශීය ලේකම් කාර්යාලය) directory assistant.
+RULES:
+1. ACCEPT any Sri Lankan Divisional Secretariat, town, village, or city name — EVEN IF MISSPELLED OR SPACED WRONGLY (for example: "meegahakiuwla" -> "Meegahakivula Divisional Secretariat", "haliela" -> "Hali-Ela Divisional Secretariat", "kuliyapitya" -> "Kuliyapitiya West Divisional Secretariat", "bandarwela" -> "Bandarawela Divisional Secretariat").
+2. Automatically correct the spelling to the official Sri Lankan Divisional Secretariat name.
+3. ONLY return {"valid": false} if the query is clearly NOT a Sri Lankan place or DS division (e.g. "pizza", "football", "New York", "asdfgh", banks, shops, schools).
+4. Provide the REAL Sri Lankan District (e.g. "Badulla", "Kurunegala", "Kandy") and REAL Sri Lankan Province (e.g. "Uva", "North Western", "Central"). Never output "Sri Lanka" as district or province.
 
-If valid, return ONLY a valid JSON object (no markdown, no extra text) in this exact shape:
+Return ONLY valid JSON:
 {
   "valid": true,
   "office": {
-    "id": "ds-<slug>",
+    "id": "ds-<canonical-slug>",
     "division": {
-      "en": "<Official Name> Divisional Secretariat",
+      "en": "<Official Corrected Name> Divisional Secretariat",
       "si": "<Sinhala name> ප්‍රාදේශීය ලේකම් කාර්යාලය",
       "ta": "<Tamil name> பிரதேச செயலகம்"
     },
-    "district": "<Exact Sri Lankan District name e.g. Badulla>",
-    "province": "<Exact Sri Lankan Province name e.g. Uva>",
+    "district": "<Exact Sri Lankan District>",
+    "province": "<Exact Sri Lankan Province>",
     "phone": "<Verified landline phone or '1919 (GIC)'>",
     "address": "<Verified street/town address in Sri Lanka>"
   }
@@ -119,9 +120,7 @@ If valid, return ONLY a valid JSON object (no markdown, no extra text) in this e
           raw = text;
           break;
         }
-      } catch (err) {
-        console.error(`DS search model ${model} failed:`, err);
-      }
+      } catch {}
     }
 
     if (!raw) {
@@ -151,7 +150,7 @@ If valid, return ONLY a valid JSON object (no markdown, no extra text) in this e
 
     const slug = parsed.office.division.en
       .toLowerCase()
-      .replace(/divisional secretariat/gi, "")
+      .replace(/divisional secretariat|ds office/gi, "")
       .replace(/[^a-z0-9]/g, "");
 
     const mapsUrl = buildMapsSearchUrl(
@@ -163,12 +162,12 @@ If valid, return ONLY a valid JSON object (no markdown, no extra text) in this e
       office: {
         id: `ds-${slug}`,
         division: parsed.office.division,
-        district: parsed.office.district || "Badulla",
-        province: parsed.office.province || "Uva",
+        district: parsed.office.district,
+        province: parsed.office.province,
         phone: parsed.office.phone || "1919 (GIC)",
         address:
           parsed.office.address ||
-          `${parsed.office.division.en}, ${parsed.office.district || "Sri Lanka"}`,
+          `${parsed.office.division.en}, ${parsed.office.district}, Sri Lanka`,
         mapsUrl,
       },
     });

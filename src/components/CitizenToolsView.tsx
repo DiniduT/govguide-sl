@@ -480,7 +480,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
   const [nearDistrict, setNearDistrict] = useState<string>("");
   const [detectingLoc, setDetectingLoc] = useState(false);
 
-    async function detectNearMePostal(silent = false) {
+  async function detectNearMePostal(silent = false) {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       return;
     }
@@ -489,29 +489,60 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       async (pos) => {
         try {
           const { latitude, longitude } = pos.coords;
-          const u = new URL("https://openstreetmap.org");
-          u.pathname = "/reverse";
-          u.searchParams.set("format", "json");
-          u.searchParams.set("lat", String(latitude));
-          u.searchParams.set("lon", String(longitude));
+          let town = "";
+          let dist = "";
 
-          const res = await fetch(u.toString(), {
-            headers: { "Accept-Language": "en" },
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const addr = data?.address || {};
-            const town =
-              addr.town || addr.city || addr.village || addr.suburb || "";
-            const dist = (addr.state_district || addr.county || "")
-              .replace(/District/i, "")
-              .trim();
-            if (town) setNearLocation(town);
-            if (dist) setNearDistrict(dist);
-            if (!silent) {
-              const target = town || dist;
-              if (target) setPostalQuery(target);
+          // 1. Primary: BigDataCloud Client Reverse Geocode (CORS-safe, fast)
+          try {
+            const bdcUrl =
+              "https://bigdatacloud.net" +
+              encodeURIComponent(String(latitude)) +
+              "&longitude=" +
+              encodeURIComponent(String(longitude)) +
+              "&localityLanguage=en";
+            const bdcRes = await fetch(bdcUrl);
+            if (bdcRes.ok) {
+              const bdc = await bdcRes.json();
+              town = bdc.city || bdc.locality || "";
+              const sub = Array.isArray(bdc.localityInfo?.administrative)
+                ? bdc.localityInfo.administrative.find((a: { name?: string }) =>
+                    /district/i.test(a.name || "")
+                  )
+                : null;
+              dist = (sub?.name || bdc.principalSubdivision || "")
+                .replace(/District|Province/gi, "")
+                .trim();
             }
+          } catch {}
+
+          // 2. Secondary: OpenStreetMap Nominatim
+          if (!town) {
+            try {
+              const nomUrl =
+                "https://openstreetmap.org" +
+                encodeURIComponent(String(latitude)) +
+                "&lon=" +
+                encodeURIComponent(String(longitude));
+              const res = await fetch(nomUrl, {
+                headers: { "Accept-Language": "en" },
+              });
+              if (res.ok) {
+                const data = await res.json();
+                const addr = data?.address || {};
+                town =
+                  addr.town || addr.city || addr.village || addr.suburb || "";
+                dist = (addr.state_district || addr.county || "")
+                  .replace(/District/i, "")
+                  .trim();
+              }
+            } catch {}
+          }
+
+          if (town) setNearLocation(town);
+          if (dist) setNearDistrict(dist);
+          if (!silent) {
+            const target = town || dist;
+            if (target) setPostalQuery(target);
           }
         } catch {}
         setDetectingLoc(false);
@@ -519,7 +550,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       () => {
         setDetectingLoc(false);
       },
-      { timeout: 8000 }
+      { enableHighAccuracy: false, timeout: 10000 }
     );
   }
 

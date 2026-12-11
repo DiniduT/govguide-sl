@@ -734,14 +734,76 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   }, [services, t, language]);
 
   const departmentOptions = useMemo(() => {
+    const KNOWN_DEPT_NAMES: Record<string, { si: string; ta: string }> = {
+      "department for registration of persons": {
+        si: "පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව",
+        ta: "ஆட்பதிவுத் திணைக்களம்",
+      },
+      "department of immigration and emigration": {
+        si: "ආගමන හා විගමන දෙපාර්තමේන්තුව",
+        ta: "குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம்",
+      },
+      "department of motor traffic": {
+        si: "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව",
+        ta: "மோட்டார் போக்குவரத்துத் திணைக்களம்",
+      },
+      "registrar general's department": {
+        si: "රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව",
+        ta: "பதிவாளர் நாயகம் திணைக்களம்",
+      },
+      "department of registrar of companies": {
+        si: "සමාගම් රෙජිස්ට්‍රාර් දෙපාර්තමේන්තුව",
+        ta: "கம்பனிகள் பதிவாளர் திணைக்களம்",
+      },
+      "inland revenue department": {
+        si: "දේශීය ආදායම් දෙපාර්තමේන්තුව",
+        ta: "உள்நாட்டு இறைவரித் திணைக்களம்",
+      },
+      "department of pensions": {
+        si: "විශ්‍රාම වැටුප් දෙපාර්තමේන්තුව",
+        ta: "ஓய்வூதியத் திணைக்களம்",
+      },
+      "department of labour": {
+        si: "කම්කරු දෙපාර්තමේන්තුව",
+        ta: "தொழில் திணைக்களம்",
+      },
+      "department of examinations": {
+        si: "විභාග දෙපාර්තමේන්තුව",
+        ta: "பரீட்சைத் திணைக்களம்",
+      },
+      "sri lanka police": {
+        si: "ශ්‍රී ලංකා පොලිසිය",
+        ta: "இலங்கை பொலிஸ்",
+      },
+    };
+
     const map = new Map<string, { key: string; label: string; count: number }>();
     for (const svc of services) {
       if (selectedCategory !== "all" && svc.category !== selectedCategory) {
         continue;
       }
       const deptKey = svc.department.en.trim();
-      const deptLabel = (svc.department[language] || svc.department.en).trim();
       if (!deptKey) continue;
+
+      const known = KNOWN_DEPT_NAMES[deptKey.toLowerCase()];
+      let deptLabel = (svc.department[language] || svc.department.en).trim();
+
+      if (language === "en") {
+        deptLabel = deptKey;
+      } else if (language === "si") {
+        if (known) {
+          deptLabel = known.si;
+        } else if (/[\u0B80-\u0BFF]/.test(deptLabel) || /රෙජිස්ට්‍රිකරණ/.test(deptLabel)) {
+          deptLabel = deptKey;
+        }
+      } else if (language === "ta") {
+        if (known) {
+          deptLabel = known.ta;
+        } else if (/[\u0D80-\u0DFF]/.test(deptLabel)) {
+          deptLabel = deptKey;
+        }
+      }
+
       const existing = map.get(deptKey);
       if (existing) {
         existing.count += 1;
@@ -1754,8 +1816,16 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       >
                         <span>
                           {serviceMode === "online"
-                            ? "Online Portal"
-                            : "Forms Available"}
+                            ? language === "si"
+                              ? "මාර්ගගත සේවා"
+                              : language === "ta"
+                                ? "ஆன்லைன் சேவை"
+                                : "Online Portal"
+                            : language === "si"
+                              ? "ආකෘති පත්‍ර ඇත"
+                              : language === "ta"
+                                ? "படிவங்கள் உள்ளன"
+                                : "Forms Available"}
                         </span>
                         <X className="h-3 w-3" />
                       </button>
@@ -1769,8 +1839,16 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       >
                         <span>
                           {speedFilter === "oneday"
-                            ? "One-Day Service"
-                            : "Within 1-2 Weeks"}
+                            ? language === "si"
+                              ? "එක්දින සේවාව"
+                              : language === "ta"
+                                ? "ஒரு நாள் சேவை"
+                                : "One-Day Service"
+                            : language === "si"
+                              ? "සති 1-2 ඇතුළත"
+                              : language === "ta"
+                                ? "1-2 வாரங்களுக்குள்"
+                                : "Within 1-2 Weeks"}
                         </span>
                         <X className="h-3 w-3" />
                       </button>
@@ -1782,7 +1860,13 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                         onClick={() => setFreeOnly(false)}
                         className="inline-flex items-center gap-1 rounded-full bg-teal-100 px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-200"
                       >
-                        <span>Free Services</span>
+                        <span>
+                          {language === "si"
+                            ? "නොමිලේ සේවා"
+                            : language === "ta"
+                              ? "இலவச சேவைகள்"
+                              : "Free Services"}
+                        </span>
                         <X className="h-3 w-3" />
                       </button>
                     )}
@@ -1794,7 +1878,13 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-[#8D153A] transition hover:bg-rose-100"
                   >
                     <RotateCcw className="h-3 w-3" />
-                    <span>Reset</span>
+                    <span>
+                      {language === "si"
+                        ? "ඉවත් කරන්න"
+                        : language === "ta"
+                          ? "மீட்டமை"
+                          : "Reset"}
+                    </span>
                   </button>
                 </div>
               )}
