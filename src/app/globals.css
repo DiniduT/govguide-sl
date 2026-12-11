@@ -10,43 +10,81 @@
 
   body {
     @apply bg-[#FAF9F6] text-zinc-900 antialiased transition-colors duration-300 dark:bg-[#090D16] dark:text-zinc-100;
-    font-family: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", system-ui, sans-serif;
+    font-family: var(--font-inter), var(--font-noto-si), var(--font-hind-ta), system-ui, sans-serif;
   }
 }
 
-.lang-en {
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+/* =========================================================
+   TRILINGUAL GLOBAL FONT SYSTEM (APPLIES TO ENTIRE SITE)
+   ========================================================= */
+
+/* 1. ENGLISH — Clean Modern Civic-Tech (Plus Jakarta Sans + Inter) */
+html[data-lang="en"],
+html[data-lang="en"] body,
+html[data-lang="en"] *:not(svg):not(path):not(code):not(pre),
+.lang-en,
+.lang-en *:not(svg):not(path):not(code):not(pre) {
+  font-family: var(--font-inter), system-ui, sans-serif !important;
 }
 
+html[data-lang="en"] h1,
+html[data-lang="en"] h2,
+html[data-lang="en"] h3,
+html[data-lang="en"] h4,
+.lang-en h1,
+.lang-en h2,
+.lang-en h3,
 .lang-en .hero-display-en {
-  font-family: "Fraunces", "Plus Jakarta Sans", serif;
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
+  font-family: var(--font-jakarta), var(--font-inter), sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.22 !important;
 }
 
-.lang-si {
-  font-family: "Noto Sans Sinhala", "Plus Jakarta Sans", system-ui, sans-serif;
-  line-height: 1.58;
+/* 2. SINHALA — Maname Headings + Noto Serif Sinhala UI */
+html[data-lang="si"],
+html[data-lang="si"] body,
+html[data-lang="si"] *:not(svg):not(path):not(code):not(pre),
+.lang-si,
+.lang-si *:not(svg):not(path):not(code):not(pre) {
+  font-family: var(--font-noto-si), var(--font-inter), serif !important;
 }
 
+html[data-lang="si"] h1,
+html[data-lang="si"] h2,
+html[data-lang="si"] h3,
+html[data-lang="si"] h4,
+.lang-si h1,
+.lang-si h2,
+.lang-si h3,
 .lang-si .hero-display-si {
-  font-family: "Abhaya Libre", "Noto Sans Sinhala", serif;
-  font-weight: 700;
-  line-height: 1.32;
-  letter-spacing: normal;
+  font-family: var(--font-maname), var(--font-noto-si), serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.38 !important;
 }
 
-.lang-ta {
-  font-family: "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, sans-serif;
-  line-height: 1.48;
+/* 3. TAMIL — Noto Serif Tamil Headings + Hind Madurai UI */
+html[data-lang="ta"],
+html[data-lang="ta"] body,
+html[data-lang="ta"] *:not(svg):not(path):not(code):not(pre),
+.lang-ta,
+.lang-ta *:not(svg):not(path):not(code):not(pre) {
+  font-family: var(--font-hind-ta), var(--font-inter), sans-serif !important;
 }
 
+html[data-lang="ta"] h1,
+html[data-lang="ta"] h2,
+html[data-lang="ta"] h3,
+html[data-lang="ta"] h4,
+.lang-ta h1,
+.lang-ta h2,
+.lang-ta h3,
 .lang-ta .hero-display-ta {
-  font-family: "Noto Serif Tamil", "Noto Sans Tamil", serif;
-  font-weight: 700;
-  line-height: 1.48;
-  letter-spacing: normal;
+  font-family: var(--font-noto-ta-serif), var(--font-hind-ta), serif !important;
+  font-weight: 700 !important;
+  line-height: 1.48 !important;
+  letter-spacing: normal !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -334,55 +372,4 @@
   .btn-shimmer::after {
     animation: none !important;
   }
-}
-
-/* Trilingual Dynamic Font System - Next.js Font Variables */
-html[data-lang="en"] body,
-html[data-lang="en"] button,
-html[data-lang="en"] input,
-html[data-lang="en"] select,
-html[data-lang="en"] textarea {
-  font-family: var(--font-ubuntu), system-ui, sans-serif !important;
-}
-html[data-lang="en"] h1,
-html[data-lang="en"] h2,
-html[data-lang="en"] h3 {
-  font-family: var(--font-playfair), Georgia, serif !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.015em;
-  line-height: 1.22;
-}
-
-html[data-lang="si"] body,
-html[data-lang="si"] button,
-html[data-lang="si"] input,
-html[data-lang="si"] select,
-html[data-lang="si"] textarea {
-  font-family: var(--font-noto-si), var(--font-ubuntu), serif !important;
-  line-height: 1.65;
-}
-html[data-lang="si"] h1,
-html[data-lang="si"] h2,
-html[data-lang="si"] h3 {
-  font-family: var(--font-maname), var(--font-noto-si), serif !important;
-  font-weight: 400 !important;
-  letter-spacing: 0.01em;
-  line-height: 1.38;
-}
-
-html[data-lang="ta"] body,
-html[data-lang="ta"] button,
-html[data-lang="ta"] input,
-html[data-lang="ta"] select,
-html[data-lang="ta"] textarea {
-  font-family: var(--font-hind-ta), var(--font-ubuntu), sans-serif !important;
-  line-height: 1.68;
-}
-html[data-lang="ta"] h1,
-html[data-lang="ta"] h2,
-html[data-lang="ta"] h3 {
-  font-family: var(--font-noto-ta-serif), var(--font-hind-ta), serif !important;
-  font-weight: 700 !important;
-  line-height: 1.48;
-  letter-spacing: normal;
 }

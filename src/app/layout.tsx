@@ -1,6 +1,6 @@
 import {
-  Playfair_Display,
-  Ubuntu,
+  Plus_Jakarta_Sans,
+  Inter,
   Maname,
   Noto_Serif_Sinhala,
   Noto_Serif_Tamil,
@@ -12,15 +12,15 @@ import type { Metadata, Viewport } from "next";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
 import "./globals.css";
 
-const playfair = Playfair_Display({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-playfair",
+  weight: ["600", "700", "800"],
+  variable: "--font-jakarta",
 });
-const ubuntu = Ubuntu({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-ubuntu",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
 });
 const maname = Maname({
   subsets: ["sinhala"],
@@ -84,7 +84,7 @@ export default function RootLayout({
       lang="en"
       data-lang="en"
       suppressHydrationWarning
-      className={`${playfair.variable} ${ubuntu.variable} ${maname.variable} ${notoSerifSinhala.variable} ${notoSerifTamil.variable} ${hindMadurai.variable}`}
+      className={`${jakarta.variable} ${inter.variable} ${maname.variable} ${notoSerifSinhala.variable} ${notoSerifTamil.variable} ${hindMadurai.variable}`}
     >
       <head>
         <script
