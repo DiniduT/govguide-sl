@@ -294,6 +294,12 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   }
 
   useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
     try {
       const offlineKey = "govguide_offline_db_v1";
       const existing = window.localStorage.getItem(offlineKey);

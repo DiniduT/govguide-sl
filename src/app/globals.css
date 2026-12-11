@@ -6,11 +6,13 @@
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
   }
 
   body {
     @apply bg-[#FAF9F6] text-zinc-900 antialiased transition-colors duration-300 dark:bg-[#090D16] dark:text-zinc-100;
     font-family: var(--font-inter), var(--font-noto-si), var(--font-hind-ta), system-ui, sans-serif;
+    overscroll-behavior-y: none;
   }
 }
 
