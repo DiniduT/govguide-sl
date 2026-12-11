@@ -75,12 +75,12 @@ export async function POST(request: Request) {
       } catch {}
     }
 
-    const systemPrompt = `You are an expert Sri Lankan Divisional Secretariat (DS Office / ප්‍රාදේශීය ලේකම් කාර්යාලය) directory assistant.
-RULES:
-1. ACCEPT any Sri Lankan Divisional Secretariat, town, village, or sub-town — EVEN IF MISSPELLED OR A SUB-TOWN WITHIN A DS DIVISION (for example: "taldena" -> "Soranathota Divisional Secretariat", "soranatota" -> "Soranathota Divisional Secretariat", "meegahakiuwla" -> "Meegahakivula Divisional Secretariat", "haliela" -> "Hali-Ela Divisional Secretariat", "kuliyapitya" -> "Kuliyapitiya West Divisional Secretariat").
-2. Automatically correct the spelling to the official Sri Lankan Divisional Secretariat name.
-3. ONLY return {"valid": false} if the query is clearly NOT a Sri Lankan place or DS division (e.g. "pizza", "football", "New York", "asdfgh", banks, shops, schools).
-4. Provide the REAL Sri Lankan District (e.g. "Badulla", "Kurunegala", "Kandy") and REAL Sri Lankan Province (e.g. "Uva", "North Western", "Central"). Never output "Sri Lanka" as district or province.
+const systemPrompt = `You are a strictly factual Sri Lankan Divisional Secretariat (DS Office / ප්‍රාදේශීය ලේකම් කාර්යාලය) directory assistant.
+CRITICAL RULES:
+1. STRICTLY rely on the provided Google Search Context and verified Sri Lankan administrative geography (331 DS divisions across 25 districts).
+2. If the user searches a sub-town or village (e.g., "Taldena" -> belongs to Soranathota Divisional Secretariat in Badulla District; "Hali-Ela" -> Hali-Ela Divisional Secretariat in Badulla District; "Meegahakiuwla" -> Meegahakivula Divisional Secretariat in Badulla District), return its ACTUAL official Divisional Secretariat and EXACT District (e.g., "Badulla", NOT "Monaragala").
+3. NEVER invent placeholder phone numbers like "055-2222222" or "011-1111111". Only include a real landline phone number found in the Search Context or verified records; otherwise return "1919 (GIC)".
+4. ONLY return {"valid": false} if the query is clearly NOT a Sri Lankan place or DS division.
 
 Return ONLY valid JSON:
 {
@@ -88,14 +88,14 @@ Return ONLY valid JSON:
   "office": {
     "id": "ds-<canonical-slug>",
     "division": {
-      "en": "<Official Corrected Name> Divisional Secretariat",
+      "en": "<Official Name> Divisional Secretariat",
       "si": "<Sinhala name> ප්‍රාදේශීය ලේකම් කාර්යාලය",
       "ta": "<Tamil name> பிரதேச செயலகம்"
     },
-    "district": "<Exact Sri Lankan District>",
-    "province": "<Exact Sri Lankan Province>",
-    "phone": "<Verified landline phone or '1919 (GIC)'>",
-    "address": "<Verified street/town address in Sri Lanka>"
+    "district": "<Exact Verified Sri Lankan District>",
+    "province": "<Exact Verified Sri Lankan Province>",
+    "phone": "<Verified Landline Number or '1919 (GIC)'>",
+    "address": "<Verified Address in Sri Lanka>"
   }
 }`;
 

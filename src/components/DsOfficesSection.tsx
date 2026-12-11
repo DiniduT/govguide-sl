@@ -30,7 +30,7 @@ interface DsOffice {
   isAiAdded?: boolean;
 }
 
-const AI_DS_STORAGE_KEY = "govguide_ai_ds_offices_v2";
+const AI_DS_STORAGE_KEY = "govguide_ai_ds_offices_v3";
 
 const DS_OFFICES: DsOffice[] = [
   { id: "ds-colombo", division: { en: "Colombo Divisional Secretariat", si: "කොළඹ ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கொழும்பு பிரதேச செயலகம்" }, district: "Colombo", province: "Western", phone: "011-2320042", address: "Dam Street, Colombo 12" },
@@ -170,6 +170,9 @@ function isValidCleanDsOffice(o: DsOffice): boolean {
   const dist = o.district.trim().toLowerCase();
   const prov = o.province.trim().toLowerCase();
   if (dist === "sri lanka" || prov === "sri lanka" || dist.length < 3 || prov.length < 3) {
+    return false;
+  }
+  if (/2222222|1111111|0000000/.test(o.phone || "")) {
     return false;
   }
   return true;
@@ -430,6 +433,30 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
             ))}
           </select>
         </div>
+
+        {(province !== "all" || district !== "all" || query.trim() !== "") && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs dark:border-slate-800">
+            <span className="font-semibold text-slate-600 dark:text-slate-300">
+              {language === "si"
+                ? `ප්‍රාදේශීය ලේකම් කාර්යාල ${filtered.length} ක් පෙන්වයි`
+                : language === "ta"
+                  ? `${filtered.length} பிரதேச செயலகங்கள் காட்டப்படுகின்றன`
+                  : `Showing ${filtered.length} DS Office${filtered.length === 1 ? "" : "s"}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setProvince("all");
+                setDistrict("all");
+                setQuery("");
+                setInvalidError(null);
+              }}
+              className="rounded-lg bg-slate-100 px-2.5 py-1 font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              {language === "si" ? "සියල්ල පෙන්වන්න" : language === "ta" ? "அனைத்தையும் காட்டு" : "Reset Filters"}
+            </button>
+          </div>
+        )}
 
         {invalidError && (
           <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300">
