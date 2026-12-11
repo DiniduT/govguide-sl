@@ -672,6 +672,4 @@ export function LandingShowcase({
     </div>
   );
 }
-    </div>
-  );
-}
+
