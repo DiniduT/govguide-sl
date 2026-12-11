@@ -1,773 +1,458 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   onAuthStateChanged,
   signInWithPopup,
+  GoogleAuthProvider,
   signOut,
   type User,
 } from "firebase/auth";
 import {
   collection,
+  addDoc,
+  getDocs,
   deleteDoc,
   doc,
-  getDoc,
-  getDocs,
+  setDoc,
+  serverTimestamp,
   orderBy,
   query,
-  serverTimestamp,
-  setDoc,
 } from "firebase/firestore";
-import {
-  CalendarDays,
-  CheckCircle2,
-  ListChecks,
-  Loader2,
-  LogOut,
-  Megaphone,
-  MessageSquareHeart,
-  Plus,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Trash2,
-} from "lucide-react";
-import { auth, db, googleProvider } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 
-const ADMIN_EMAIL = (
-  process.env.NEXT_PUBLIC_ADMIN_EMAIL || "contact.govguide@gmail.com"
-).toLowerCase();
+// Add admin mail
+const ADMIN_EMAILS = [
+  (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "").toLowerCase(),
+  "dinidut20@gmail.com",
+  // "Admin Gmail",
+].filter(Boolean);
 
-interface AdminService {
+interface ServiceItem {
   id: string;
-  active: boolean;
-  title: { en: string; si: string; ta: string };
-  department: { en: string; si: string; ta: string };
-  summary: { en: string; si: string; ta: string };
-  official_portal_url: string;
-  fee_en: string;
-  fee_si: string;
-  fee_ta: string;
+  titleEn: string;
+  titleSi: string;
+  titleTa: string;
+  category: string;
+  fee: string;
+  officialUrl: string;
 }
 
-interface HolidayItem {
+interface FeedbackItem {
   id: string;
-  date: string;
-  name: string;
-  type: string;
+  rating?: number;
+  comment?: string;
+  email?: string;
 }
 
-interface RatingItem {
-  uid: string;
-  displayName: string;
-  rating: number;
-  comment: string;
-  resolved?: boolean;
-}
-
-export default function AdminDashboardPage() {
+export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [tab, setTab] = useState<"services" | "announcements" | "ratings">(
-    "services"
-  );
-  const [toast, setToast] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<
+    "services" | "announcement" | "feedback"
+  >("services");
 
-  // Services state
-  const [services, setServices] = useState<AdminService[]>([]);
-  const [translating, setTranslating] = useState(false);
-  const [svcForm, setSvcForm] = useState({
-    id: "",
-    titleEn: "",
-    titleSi: "",
-    titleTa: "",
-    deptEn: "",
-    deptSi: "",
-    deptTa: "",
-    summaryEn: "",
-    summarySi: "",
-    summaryTa: "",
-    feeEn: "",
-    feeSi: "",
-    feeTa: "",
-    portalUrl: "https://gic.gov.lk",
-    active: true,
-  });
+  // Services State
+  const [services, setServices] = useState<ServiceItem[]>([]);
+  const [titleEn, setTitleEn] = useState("");
+  const [titleSi, setTitleSi] = useState("");
+  const [titleTa, setTitleTa] = useState("");
+  const [category, setCategory] = useState("Identity & Civil");
+  const [fee, setFee] = useState("");
+  const [officialUrl, setOfficialUrl] = useState("https://www.gov.lk");
+  const [saving, setSaving] = useState(false);
 
-  // Announcements & Holidays state
-  const [announcement, setAnnouncement] = useState({
-    active: false,
-    en: "",
-    si: "",
-    ta: "",
-  });
-  const [holidays, setHolidays] = useState<HolidayItem[]>([]);
-  const [holidayForm, setHolidayForm] = useState({
-    date: "",
-    name: "",
-    type: "Public & Bank Holiday",
-  });
+  // Announcement State
+  const [bannerActive, setBannerActive] = useState(false);
+  const [bannerTextEn, setBannerTextEn] = useState("");
+  const [bannerTextSi, setBannerTextSi] = useState("");
 
-  // Ratings state
-  const [ratings, setRatings] = useState<RatingItem[]>([]);
-
-  const notify = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3500);
-  };
+  // Feedback State
+  const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
 
   useEffect(() => {
-    if (!auth) {
-      setAuthLoading(false);
-      return;
-    }
-    const unsub = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setAuthLoading(false);
+    const unsub = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
     });
     return () => unsub();
   }, []);
 
-  const isAdmin = Boolean(
-    user?.email && user.email.toLowerCase() === ADMIN_EMAIL
-  );
-
-  const loadAllData = useCallback(async () => {
-    if (!db || !isAdmin) return;
-    try {
-      const [svcSnap, annSnap, holSnap, ratSnap] = await Promise.all([
-        getDocs(collection(db, "services")),
-        getDoc(doc(db, "announcements", "banner")),
-        getDocs(collection(db, "holidays")),
-        getDocs(query(collection(db, "ratings"), orderBy("createdAt", "desc"))),
-      ]);
-
-      setServices(
-        svcSnap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<AdminService, "id">),
-        }))
-      );
-
-      if (annSnap.exists()) {
-        const a = annSnap.data() as {
-          active?: boolean;
-          en?: string;
-          si?: string;
-          ta?: string;
-        };
-        setAnnouncement({
-          active: Boolean(a.active),
-          en: a.en || "",
-          si: a.si || "",
-          ta: a.ta || "",
-        });
-      }
-
-      setHolidays(
-        holSnap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<HolidayItem, "id">),
-        }))
-      );
-
-      setRatings(
-        ratSnap.docs.map((d) => ({
-          uid: d.id,
-          ...(d.data() as Omit<RatingItem, "uid">),
-        }))
-      );
-    } catch {
-      notify("Failed to load Firestore data.");
-    }
-  }, [isAdmin]);
+  const isAdmin =
+    !!user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
 
   useEffect(() => {
-    if (isAdmin) void loadAllData();
-  }, [isAdmin, loadAllData]);
+    if (!isAdmin) return;
+    loadAdminData();
+  }, [isAdmin]);
 
-  async function handleGoogleSignIn() {
-    if (!auth || !googleProvider) return;
+  async function loadAdminData() {
     try {
-      await signInWithPopup(auth, googleProvider);
-    } catch {
-      notify("Google Sign-In failed.");
+      const srvSnap = await getDocs(collection(db, "services"));
+      setServices(
+        srvSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ServiceItem, "id">) }))
+      );
+
+      const fbQuery = query(
+        collection(db, "feedback"),
+        orderBy("createdAt", "desc")
+      );
+      const fbSnap = await getDocs(fbQuery).catch(() =>
+        getDocs(collection(db, "feedback"))
+      );
+      setFeedbacks(
+        fbSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<FeedbackItem, "id">) }))
+      );
+    } catch (err) {
+      console.error("Failed to load admin data:", err);
     }
   }
 
-  async function handleAutoTranslate() {
-    if (!svcForm.titleEn.trim()) {
-      notify("Enter English Title first.");
-      return;
-    }
-    setTranslating(true);
+  async function handleGoogleLogin() {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+  }
+
+  async function handleAddService(e: React.FormEvent) {
+    e.preventDefault();
+    if (!titleEn.trim()) return;
+    setSaving(true);
     try {
-      const res = await fetch("/api/translate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: svcForm.titleEn,
-          department: svcForm.deptEn,
-          summary: svcForm.summaryEn,
-          fee: svcForm.feeEn,
-        }),
+      await addDoc(collection(db, "services"), {
+        titleEn: titleEn.trim(),
+        titleSi: titleSi.trim() || titleEn.trim(),
+        titleTa: titleTa.trim() || titleEn.trim(),
+        category,
+        fee: fee.trim() || "Free / Refer Official Portal",
+        officialUrl: officialUrl.trim() || "https://www.gov.lk",
+        createdAt: serverTimestamp(),
       });
-      if (!res.ok) throw new Error("Translate failed");
-      const data = (await res.json()) as {
-        si?: { title?: string; department?: string; summary?: string; fee?: string };
-        ta?: { title?: string; department?: string; summary?: string; fee?: string };
-      };
-      setSvcForm((prev) => ({
-        ...prev,
-        titleSi: data.si?.title || prev.titleSi,
-        deptSi: data.si?.department || prev.deptSi,
-        summarySi: data.si?.summary || prev.summarySi,
-        feeSi: data.si?.fee || prev.feeSi,
-        titleTa: data.ta?.title || prev.titleTa,
-        deptTa: data.ta?.department || prev.deptTa,
-        summaryTa: data.ta?.summary || prev.summaryTa,
-        feeTa: data.ta?.fee || prev.feeTa,
-      }));
-      notify("Auto-translated to Sinhala & Tamil!");
-    } catch {
-      notify("Auto-translate failed.");
+      setTitleEn("");
+      setTitleSi("");
+      setTitleTa("");
+      setFee("");
+      await loadAdminData();
+      alert("Service added successfully!");
+    } catch (err) {
+      alert("Error saving service. Check Firestore Rules.");
+      console.error(err);
     } finally {
-      setTranslating(false);
+      setSaving(false);
     }
   }
 
-  async function handleSaveService(e: React.FormEvent) {
+  async function handleDeleteService(id: string) {
+    if (!confirm("Delete this service?")) return;
+    await deleteDoc(doc(db, "services", id));
+    await loadAdminData();
+  }
+
+  async function handleSaveAnnouncement(e: React.FormEvent) {
     e.preventDefault();
-    if (!db || !svcForm.titleEn.trim()) return;
-    const id =
-      svcForm.id.trim() ||
-      svcForm.titleEn
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-    const payload: Omit<AdminService, "id"> = {
-      active: svcForm.active,
-      title: {
-        en: svcForm.titleEn.trim(),
-        si: svcForm.titleSi.trim() || svcForm.titleEn.trim(),
-        ta: svcForm.titleTa.trim() || svcForm.titleEn.trim(),
-      },
-      department: {
-        en: svcForm.deptEn.trim() || "Government Department",
-        si: svcForm.deptSi.trim() || svcForm.deptEn.trim(),
-        ta: svcForm.deptTa.trim() || svcForm.deptEn.trim(),
-      },
-      summary: {
-        en: svcForm.summaryEn.trim(),
-        si: svcForm.summarySi.trim() || svcForm.summaryEn.trim(),
-        ta: svcForm.summaryTa.trim() || svcForm.summaryEn.trim(),
-      },
-      official_portal_url: svcForm.portalUrl.trim() || "https://gic.gov.lk",
-      fee_en: svcForm.feeEn.trim(),
-      fee_si: svcForm.feeSi.trim(),
-      fee_ta: svcForm.feeTa.trim(),
-    };
-    await setDoc(doc(db, "services", id), {
-      ...payload,
-      updatedAt: serverTimestamp(),
-    });
-    notify("Service saved to Firestore!");
-    setSvcForm({
-      id: "",
-      titleEn: "",
-      titleSi: "",
-      titleTa: "",
-      deptEn: "",
-      deptSi: "",
-      deptTa: "",
-      summaryEn: "",
-      summarySi: "",
-      summaryTa: "",
-      feeEn: "",
-      feeSi: "",
-      feeTa: "",
-      portalUrl: "https://gic.gov.lk",
-      active: true,
-    });
-    void loadAllData();
+    setSaving(true);
+    try {
+      await setDoc(doc(db, "announcements", "global"), {
+        active: bannerActive,
+        textEn: bannerTextEn.trim(),
+        textSi: bannerTextSi.trim(),
+        updatedAt: serverTimestamp(),
+      });
+      alert("Announcement updated!");
+    } catch (err) {
+      alert("Error updating announcement. Check Firestore Rules.");
+      console.error(err);
+    } finally {
+      setSaving(false);
+    }
   }
 
-  async function toggleServiceActive(svc: AdminService) {
-    if (!db) return;
-    await setDoc(
-      doc(db, "services", svc.id),
-      { active: !svc.active, updatedAt: serverTimestamp() },
-      { merge: true }
-    );
-    void loadAllData();
-  }
-
-  async function saveAnnouncement(e: React.FormEvent) {
-    e.preventDefault();
-    if (!db) return;
-    await setDoc(doc(db, "announcements", "banner"), {
-      ...announcement,
-      updatedAt: serverTimestamp(),
-    });
-    notify("Announcement updated!");
-  }
-
-  async function addHoliday(e: React.FormEvent) {
-    e.preventDefault();
-    if (!db || !holidayForm.date || !holidayForm.name.trim()) return;
-    await setDoc(doc(db, "holidays", holidayForm.date), {
-      date: holidayForm.date,
-      name: holidayForm.name.trim(),
-      type: holidayForm.type,
-    });
-    setHolidayForm({ date: "", name: "", type: "Public & Bank Holiday" });
-    notify("Holiday added!");
-    void loadAllData();
-  }
-
-  async function deleteHoliday(id: string) {
-    if (!db) return;
-    await deleteDoc(doc(db, "holidays", id));
-    void loadAllData();
-  }
-
-  async function toggleResolveRating(r: RatingItem) {
-    if (!db) return;
-    await setDoc(
-      doc(db, "ratings", r.uid),
-      { resolved: !r.resolved },
-      { merge: true }
-    );
-    void loadAllData();
-  }
-
-  async function deleteRating(uid: string) {
-    if (!db) return;
-    await deleteDoc(doc(db, "ratings", uid));
-    notify("Rating deleted.");
-    void loadAllData();
-  }
-
-  if (authLoading) {
+  if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] dark:bg-[#090D16]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#8D153A]" />
+      <div className="flex min-h-screen items-center justify-center text-sm font-semibold text-slate-600">
+        Checking Admin Access...
       </div>
     );
   }
 
+  // Not Signed In
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] p-4 dark:bg-[#090D16]">
-        <div className="w-full max-w-sm rounded-3xl border border-stone-200/80 bg-white p-6 text-center shadow-lg dark:border-slate-800 dark:bg-[#131A2A]">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8D153A]/10 text-[#8D153A] dark:bg-amber-400/15 dark:text-amber-300">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <h1 className="mt-4 text-lg font-bold text-zinc-900 dark:text-zinc-100">
-            GovGuide Admin Panel
+      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#8D153A]">
+            GovGuide Administration
+          </p>
+          <h1 className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+            Admin Sign In
           </h1>
-          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Sign in with the authorized administrator Google account.
+          <p className="mt-2 text-xs text-slate-500">
+            Sign in with your authorized Admin Google account to manage
+            services, announcements, and user feedback.
           </p>
           <button
-            type="button"
-            onClick={() => void handleGoogleSignIn()}
-            className="mt-5 w-full rounded-xl bg-[#8D153A] py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#6B0F2B] dark:bg-amber-500 dark:text-slate-950"
+            onClick={handleGoogleLogin}
+            className="mt-6 w-full rounded-xl bg-[#8D153A] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#73102f]"
           >
             Sign in with Google
           </button>
+          <Link
+            href="/"
+            className="mt-4 inline-block text-xs font-semibold text-slate-500 hover:underline"
+          >
+            ← Back to GovGuide Home
+          </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
+  // Signed in, but NOT Admin
   if (!isAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] p-4 dark:bg-[#090D16]">
-        <div className="w-full max-w-sm rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-lg dark:border-rose-900/50 dark:bg-[#131A2A]">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
-            <ShieldAlert className="h-6 w-6" />
-          </div>
-          <h1 className="mt-4 text-lg font-bold text-zinc-900 dark:text-zinc-100">
-            Access Denied
-          </h1>
-          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Signed in as <strong>{user.email}</strong>. This account is not
-            authorized to access the GovGuide Admin Panel.
+      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
+        <div className="rounded-3xl border border-red-200 bg-white p-8 text-center shadow-sm dark:border-red-900/40 dark:bg-slate-900">
+          <h1 className="text-xl font-extrabold text-red-600">Access Denied</h1>
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+            Signed in as: <strong>{user.email}</strong>
           </p>
-          <button
-            type="button"
-            onClick={() => auth && void signOut(auth)}
-            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white dark:bg-slate-800"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign Out
-          </button>
+          <p className="mt-1 text-xs text-slate-500">
+            This account does not have Admin privileges.
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            <button
+              onClick={() => signOut(auth)}
+              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-slate-700"
+            >
+              Sign Out
+            </button>
+            <Link
+              href="/"
+              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+            >
+              Home
+            </Link>
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 
+  // Authorized Admin Dashboard
   return (
-    <div className="min-h-screen bg-[#FAF9F6] p-4 pb-16 dark:bg-[#090D16] sm:p-6">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#131A2A]">
-          <div>
-            <h1 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-              GovGuide Admin Panel
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {user.email}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => auth && void signOut(auth)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800 dark:text-zinc-200"
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      {/* Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+        <div>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+            ADMIN ACCESS ACTIVE
+          </span>
+          <h1 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
+            GovGuide Admin Dashboard
+          </h1>
+          <p className="text-xs text-slate-500">Signed in as {user.email}</p>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/"
+            className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            View Live Site
+          </Link>
+          <button
+            onClick={() => signOut(auth)}
+            className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800"
+          >
             Sign Out
           </button>
-        </header>
-
-        {toast && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
-            {toast}
-          </div>
-        )}
-
-        {/* Admin Tabs */}
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setTab("services")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-              tab === "services"
-                ? "bg-[#8D153A] text-white dark:bg-amber-500 dark:text-slate-950"
-                : "border border-stone-200 bg-white text-zinc-700 dark:border-slate-800 dark:bg-[#131A2A] dark:text-zinc-300"
-            }`}
-          >
-            <ListChecks className="h-4 w-4" />
-            Manage Services ({services.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("announcements")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-              tab === "announcements"
-                ? "bg-[#8D153A] text-white dark:bg-amber-500 dark:text-slate-950"
-                : "border border-stone-200 bg-white text-zinc-700 dark:border-slate-800 dark:bg-[#131A2A] dark:text-zinc-300"
-            }`}
-          >
-            <Megaphone className="h-4 w-4" />
-            Announcements &amp; Holidays
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("ratings")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-              tab === "ratings"
-                ? "bg-[#8D153A] text-white dark:bg-amber-500 dark:text-slate-950"
-                : "border border-stone-200 bg-white text-zinc-700 dark:border-slate-800 dark:bg-[#131A2A] dark:text-zinc-300"
-            }`}
-          >
-            <MessageSquareHeart className="h-4 w-4" />
-            User Feedback &amp; Ratings ({ratings.length})
-          </button>
         </div>
+      </div>
 
-        {/* TAB 1: Manage Services */}
-        {tab === "services" && (
-          <div className="space-y-6">
-            <form
-              onSubmit={handleSaveService}
-              className="space-y-4 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#131A2A]"
+      {/* Navigation Tabs */}
+      <div className="mt-6 flex gap-2">
+        {(
+          [
+            ["services", "Manage Services"],
+            ["announcement", "Site Announcement"],
+            ["feedback", `User Feedback (${feedbacks.length})`],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setActiveTab(key)}
+            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+              activeTab === key
+                ? "bg-[#8D153A] text-white"
+                : "bg-white text-slate-700 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab 1: Manage Services */}
+      {activeTab === "services" && (
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <form
+            onSubmit={handleAddService}
+            className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+          >
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Add New Service
+            </h2>
+            <input
+              required
+              placeholder="Service Title (English)"
+              value={titleEn}
+              onChange={(e) => setTitleEn(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              placeholder="සේවාවේ නම (සිංහල)"
+              value={titleSi}
+              onChange={(e) => setTitleSi(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              placeholder="சேவையின் பெயர் (தமிழ்)"
+              value={titleTa}
+              onChange={(e) => setTitleTa(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              placeholder="Category (e.g., Passport, NIC, Driving License)"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              placeholder="Fee (e.g., Rs. 10,000 Normal / Rs. 20,000 One-Day)"
+              value={fee}
+              onChange={(e) => setFee(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              placeholder="Official .gov.lk URL"
+              value={officialUrl}
+              onChange={(e) => setOfficialUrl(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+            />
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full rounded-xl bg-[#8D153A] py-2.5 text-xs font-bold text-white hover:bg-[#73102f] disabled:opacity-50"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                  Add / Edit Service in Firestore
-                </h2>
-                <button
-                  type="button"
-                  disabled={translating}
-                  onClick={() => void handleAutoTranslate()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
-                >
-                  {translating ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
-                  Auto-Translate with AI
-                </button>
-              </div>
+              {saving ? "Saving..." : "+ Publish Service"}
+            </button>
+          </form>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <input
-                  type="text"
-                  placeholder="Title (English) *"
-                  required
-                  value={svcForm.titleEn}
-                  onChange={(e) =>
-                    setSvcForm({ ...svcForm, titleEn: e.target.value })
-                  }
-                  className="h-10 rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-                />
-                <input
-                  type="text"
-                  placeholder="Department (English)"
-                  value={svcForm.deptEn}
-                  onChange={(e) =>
-                    setSvcForm({ ...svcForm, deptEn: e.target.value })
-                  }
-                  className="h-10 rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-                />
-                <input
-                  type="text"
-                  placeholder="Title (Sinhala)"
-                  value={svcForm.titleSi}
-                  onChange={(e) =>
-                    setSvcForm({ ...svcForm, titleSi: e.target.value })
-                  }
-                  className="h-10 rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-                />
-                <input
-                  type="text"
-                  placeholder="Title (Tamil)"
-                  value={svcForm.titleTa}
-                  onChange={(e) =>
-                    setSvcForm({ ...svcForm, titleTa: e.target.value })
-                  }
-                  className="h-10 rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-                />
-                <input
-                  type="text"
-                  placeholder="Official .gov.lk URL"
-                  value={svcForm.portalUrl}
-                  onChange={(e) =>
-                    setSvcForm({ ...svcForm, portalUrl: e.target.value })
-                  }
-                  className="h-10 rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-                />
-                <input
-                  type="text"
-                  placeholder="Official Fee (English)"
-                  value={svcForm.feeEn}
-                  onChange={(e) =>
-                    setSvcForm({ ...svcForm, feeEn: e.target.value })
-                  }
-                  className="h-10 rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#8D153A] px-4 py-2 text-xs font-bold text-white hover:bg-[#6B0F2B]"
-              >
-                <Plus className="h-4 w-4" />
-                Save Service
-              </button>
-            </form>
-
-            <div className="space-y-2">
-              {services.map((svc) => (
-                <div
-                  key={svc.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#131A2A]"
-                >
-                  <div>
-                    <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                      {svc.title?.en}
-                    </p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {svc.official_portal_url}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void toggleServiceActive(svc)}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
-                      svc.active
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                        : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-                    }`}
-                  >
-                    {svc.active ? "Active" : "Inactive"}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: Announcements & Holidays */}
-        {tab === "announcements" && (
-          <div className="grid gap-6 md:grid-cols-2">
-            <form
-              onSubmit={saveAnnouncement}
-              className="space-y-3 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#131A2A]"
-            >
-              <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                Top Site Announcement Banner
-              </h2>
-              <label className="flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                <input
-                  type="checkbox"
-                  checked={announcement.active}
-                  onChange={(e) =>
-                    setAnnouncement({ ...announcement, active: e.target.checked })
-                  }
-                />
-                Banner Active
-              </label>
-              <input
-                type="text"
-                placeholder="Announcement (English)"
-                value={announcement.en}
-                onChange={(e) =>
-                  setAnnouncement({ ...announcement, en: e.target.value })
-                }
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-              />
-              <input
-                type="text"
-                placeholder="Announcement (Sinhala)"
-                value={announcement.si}
-                onChange={(e) =>
-                  setAnnouncement({ ...announcement, si: e.target.value })
-                }
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-              />
-              <input
-                type="text"
-                placeholder="Announcement (Tamil)"
-                value={announcement.ta}
-                onChange={(e) =>
-                  setAnnouncement({ ...announcement, ta: e.target.value })
-                }
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-              />
-              <button
-                type="submit"
-                className="rounded-xl bg-[#8D153A] px-4 py-2 text-xs font-bold text-white"
-              >
-                Save Announcement
-              </button>
-            </form>
-
-            <div className="space-y-4 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#131A2A]">
-              <h2 className="flex items-center gap-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                <CalendarDays className="h-4 w-4 text-[#8D153A] dark:text-amber-400" />
-                Public Holidays
-              </h2>
-              <form onSubmit={addHoliday} className="flex gap-2">
-                <input
-                  type="date"
-                  required
-                  value={holidayForm.date}
-                  onChange={(e) =>
-                    setHolidayForm({ ...holidayForm, date: e.target.value })
-                  }
-                  className="h-10 rounded-xl border border-stone-200 bg-stone-50 px-2.5 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="Holiday name"
-                  value={holidayForm.name}
-                  onChange={(e) =>
-                    setHolidayForm({ ...holidayForm, name: e.target.value })
-                  }
-                  className="h-10 flex-1 rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-zinc-100"
-                />
-                <button
-                  type="submit"
-                  className="rounded-xl bg-[#8D153A] px-3 text-xs font-bold text-white"
-                >
-                  Add
-                </button>
-              </form>
-
-              <div className="space-y-2">
-                {holidays.map((h) => (
-                  <div
-                    key={h.id}
-                    className="flex items-center justify-between rounded-xl border border-stone-100 bg-stone-50 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-900"
-                  >
-                    <span>
-                      <strong>{h.date}</strong> — {h.name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void deleteHoliday(h.id)}
-                      className="text-rose-500 hover:text-rose-700"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: User Feedback & Ratings */}
-        {tab === "ratings" && (
-          <div className="space-y-3">
-            {ratings.length === 0 ? (
-              <div className="rounded-2xl border border-stone-200/80 bg-white p-8 text-center text-xs text-zinc-500 dark:border-slate-800 dark:bg-[#131A2A]">
-                No user ratings submitted yet.
-              </div>
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Custom Firestore Services ({services.length})
+            </h2>
+            {services.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                No custom services added in Firestore yet.
+              </p>
             ) : (
-              ratings.map((r) => (
-                <div
-                  key={r.uid}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#131A2A]"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                        {r.displayName}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5 text-xs font-bold text-amber-500">
-                        {r.rating} <Star className="h-3 w-3 fill-amber-400" />
-                      </span>
-                      {r.resolved && (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                          Resolved
-                        </span>
-                      )}
-                    </div>
-                    {r.comment && (
-                      <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
-                        {r.comment}
+              <ul className="space-y-2.5">
+                {services.map((srv) => (
+                  <li
+                    key={srv.id}
+                    className="flex items-center justify-between rounded-xl border border-slate-100 p-3 text-xs dark:border-slate-800"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900 dark:text-white">
+                        {srv.titleEn}
                       </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
+                      <p className="text-[11px] text-slate-500">
+                        {srv.category} • {srv.fee}
+                      </p>
+                    </div>
                     <button
-                      type="button"
-                      onClick={() => void toggleResolveRating(r)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-stone-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:border-slate-700 dark:text-zinc-200"
+                      onClick={() => handleDeleteService(srv.id)}
+                      className="rounded-lg bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-600 hover:bg-red-100"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                      {r.resolved ? "Unresolve" : "Resolve"}
+                      Delete
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void deleteRating(r.uid)}
-                      className="rounded-xl border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+
+      {/* Tab 2: Site Announcement */}
+      {activeTab === "announcement" && (
+        <form
+          onSubmit={handleSaveAnnouncement}
+          className="mt-6 max-w-xl space-y-4 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+        >
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Top Site Announcement Banner
+          </h2>
+          <label className="flex items-center gap-2 text-xs font-semibold">
+            <input
+              type="checkbox"
+              checked={bannerActive}
+              onChange={(e) => setBannerActive(e.target.checked)}
+            />
+            Show Announcement Banner on Live Site
+          </label>
+          <input
+            placeholder="Announcement Message (English)"
+            value={bannerTextEn}
+            onChange={(e) => setBannerTextEn(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+          />
+          <input
+            placeholder="නිවේදනය (සිංහල)"
+            value={bannerTextSi}
+            onChange={(e) => setBannerTextSi(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+          />
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-xl bg-[#8D153A] px-5 py-2.5 text-xs font-bold text-white"
+          >
+            {saving ? "Saving..." : "Save Announcement"}
+          </button>
+        </form>
+      )}
+
+      {/* Tab 3: User Feedback */}
+      {activeTab === "feedback" && (
+        <div className="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            User Ratings &amp; Feedback
+          </h2>
+          {feedbacks.length === 0 ? (
+            <p className="text-xs text-slate-500">No feedback submitted yet.</p>
+          ) : (
+            <ul className="space-y-2.5">
+              {feedbacks.map((fb) => (
+                <li
+                  key={fb.id}
+                  className="rounded-xl border border-slate-100 p-3.5 text-xs dark:border-slate-800"
+                >
+                  <p className="font-bold">
+                    Rating: {fb.rating ?? "N/A"} / 5{" "}
+                    <span className="font-normal text-slate-500">
+                      ({fb.email || "Anonymous"})
+                    </span>
+                  </p>
+                  <p className="mt-1 text-slate-700 dark:text-slate-300">
+                    {fb.comment || "No comment"}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </main>
   );
 }

@@ -1178,6 +1178,20 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
             </button>
 
             {/* Auth / Profile Button */}
+            {user &&
+              (user.email?.toLowerCase() === "dinidut20@gmail.com" ||
+                (process.env.NEXT_PUBLIC_ADMIN_EMAIL &&
+                  user.email?.toLowerCase() ===
+                    process.env.NEXT_PUBLIC_ADMIN_EMAIL.toLowerCase())) && (
+                <a
+                  href="/admin"
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-300"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Admin Panel</span>
+                </a>
+              )}
+
             {user ? (
               <div className="relative">
                 <button
