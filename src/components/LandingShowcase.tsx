@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Bot,
@@ -628,6 +629,49 @@ export function LandingShowcase({
 
       {/* 6. Interactive User Rating & Feedback */}
       <AppRatingWidget language={lang} user={user} onOpenAuth={onOpenAuth} />
+
+      {/* 7. Legal & Compliance Footer (Required for Google AdSense) */}
+      <footer className="rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-5 text-xs text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-400">
+        <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+          <div className="text-center sm:text-left">
+            <p className="font-bold text-slate-800 dark:text-slate-200">
+              GovGuide SL — Independent Sri Lankan Citizen Guide
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              Not affiliated with the Government of Sri Lanka • Official Hotline: 1919
+            </p>
+          </div>
+
+          <nav
+            aria-label="Legal and About links"
+            className="flex flex-wrap items-center justify-center gap-4 font-semibold text-slate-700 dark:text-slate-300"
+          >
+            <Link
+              href="/about"
+              className="transition hover:text-[#8D153A] hover:underline dark:hover:text-amber-400"
+            >
+              About Us
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <Link
+              href="/privacy"
+              className="transition hover:text-[#8D153A] hover:underline dark:hover:text-amber-400"
+            >
+              Privacy Policy
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <Link
+              href="/terms"
+              className="transition hover:text-[#8D153A] hover:underline dark:hover:text-amber-400"
+            >
+              Terms of Service
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
     </div>
   );
 }
