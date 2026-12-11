@@ -59,7 +59,8 @@ import { LandingShowcase } from "./LandingShowcase";
 import { GovNewsSection } from "./GovNewsSection";
 import { DsOfficesSection } from "./DsOfficesSection";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { collection, doc, getDocs, setDoc } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 
 const CHECKLIST_STORAGE_KEY = "govguide_sl_checklist_v1";
 const LANGUAGE_STORAGE_KEY = "govguide_sl_lang_v1";
@@ -211,9 +212,39 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
+    try {
+      const raw = window.localStorage.getItem("govguide_discovered_services_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw) as Array<ServiceRecord & { raw_user_query?: string }>;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setPendingServices(parsed);
+        }
+      }
+    } catch {}
+
+    if (!db) return;
+    void (async () => {
+      try {
+        const snap = await getDocs(collection(db, "discovered_services"));
+        const remote = snap.docs.map(
+          (d) => d.data() as ServiceRecord & { raw_user_query?: string }
+        );
+        if (remote.length > 0) {
+          setPendingServices((prev) => {
+            const map = new Map<string, ServiceRecord & { raw_user_query?: string }>();
+            for (const s of [...remote, ...prev]) map.set(s.id, s);
+            const merged = Array.from(map.values());
+            try {
+              window.localStorage.setItem(
+                "govguide_discovered_services_v1",
+                JSON.stringify(merged)
+              );
+            } catch {}
+            return merged;
+          });
+        }
+      } catch {}
+    })();
   }, []);
 
   useEffect(() => {
@@ -294,11 +325,22 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         if (added) {
           setPendingServices((prev) => {
             const exists = prev.some((s) => s.id === added.id);
-            if (exists) {
-              return prev.map((s) => (s.id === added.id ? added : s));
-            }
-            return [added, ...prev];
+            const next = exists
+              ? prev.map((s) => (s.id === added.id ? added : s))
+              : [added, ...prev];
+            try {
+              window.localStorage.setItem(
+                "govguide_discovered_services_v1",
+                JSON.stringify(next)
+              );
+            } catch {}
+            return next;
           });
+          if (db) {
+            void setDoc(doc(db, "discovered_services", added.id), added).catch(
+              () => {}
+            );
+          }
           setDirectoryTab("explored");
           setSelectedService(added);
           setSearchQuery("");
@@ -1576,8 +1618,8 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
 
             {/* Live Explore Banner */}
             {searchQuery.trim().replace(/[^a-zA-Z0-9\u0D80-\u0DFF\u0B80-\u0BFF]/g, "").length >= 3 && !hasExactTitleMatch && (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-2.5 shadow-xs">
-                <p className="text-xs font-medium text-amber-900">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-2.5 shadow-xs dark:border-amber-500/30 dark:bg-slate-900">
+                <p className="text-xs font-medium text-amber-900 dark:text-amber-200">
                   {language === "si"
                     ? `ලැයිස්තුවේ නැද්ද? "${searchQuery.trim()}" සඳහා නිල .gov.lk මාර්ගෝපදේශය සොයන්න`
                     : language === "ta"

@@ -11,6 +11,8 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
+import { collection, doc, getDocs, setDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import type { Language } from "@/lib/types";
 
 interface DsOfficesSectionProps {
@@ -330,6 +332,25 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
         if (Array.isArray(parsed)) setAiOffices(parsed);
       }
     } catch {}
+
+    if (!db) return;
+    void (async () => {
+      try {
+        const snap = await getDocs(collection(db, "discovered_ds_offices"));
+        const remote = snap.docs.map((d) => d.data() as DsOffice);
+        if (remote.length > 0) {
+          setAiOffices((prev) => {
+            const map = new Map<string, DsOffice>();
+            for (const o of [...remote, ...prev]) map.set(o.id, o);
+            const merged = Array.from(map.values());
+            try {
+              window.localStorage.setItem(AI_DS_STORAGE_KEY, JSON.stringify(merged));
+            } catch {}
+            return merged;
+          });
+        }
+      } catch {}
+    })();
   }, []);
 
   const allOffices = useMemo(() => {
@@ -396,6 +417,11 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
         } catch {}
         return next;
       });
+      if (db) {
+        void setDoc(doc(db, "discovered_ds_offices", added.id), added).catch(
+          () => {}
+        );
+      }
       setProvince("all");
       setDistrict("all");
     } catch {

@@ -352,25 +352,6 @@ Return a JSON object with this EXACT structure (or {"is_valid_gov_service": fals
       };
     }
 
-    // 4. Save to /data/pending_services.json ("New Services Explored by Users")
-    const dataDir = path.join(process.cwd(), "data");
-    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-    const pendingPath = path.join(dataDir, "pending_services.json");
-
-    let pendingList: Array<{ id?: string }> = [];
-    if (fs.existsSync(pendingPath)) {
-      const parsedPending = JSON.parse(fs.readFileSync(pendingPath, "utf-8"));
-      pendingList = Array.isArray(parsedPending)
-        ? parsedPending
-        : parsedPending && typeof parsedPending === "object"
-          ? [parsedPending]
-          : [];
-    }
-
-    pendingList = pendingList.filter((item) => item.id !== serviceData.id);
-    pendingList.unshift(serviceData);
-    fs.writeFileSync(pendingPath, JSON.stringify(pendingList, null, 2), "utf-8");
-
     return NextResponse.json({ success: true, service: serviceData });
   } catch (error: unknown) {
     console.error("Discover Service Error:", error);

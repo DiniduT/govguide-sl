@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, BookOpen, Loader2, Search, Sparkles } from "lucide-react";
+import { collection, doc, getDocs, setDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import type { Language } from "@/lib/types";
 
 interface CitizenGlossaryCardProps {
@@ -167,6 +169,30 @@ export function CitizenGlossaryCard({ language }: CitizenGlossaryCardProps) {
         if (Array.isArray(parsed)) setAiTerms(parsed);
       }
     } catch {}
+
+    if (!db) return;
+    void (async () => {
+      try {
+        const snap = await getDocs(collection(db, "discovered_glossary"));
+        const remote = snap.docs.map((d) => d.data() as GlossaryEntry);
+        if (remote.length > 0) {
+          setAiTerms((prev) => {
+            const map = new Map<string, GlossaryEntry>();
+            for (const g of [...remote, ...prev]) {
+              map.set(g.term.en.toLowerCase(), g);
+            }
+            const merged = Array.from(map.values());
+            try {
+              window.localStorage.setItem(
+                AI_GLOSSARY_STORAGE_KEY,
+                JSON.stringify(merged)
+              );
+            } catch {}
+            return merged;
+          });
+        }
+      } catch {}
+    })();
   }, []);
 
   const allTerms = useMemo(() => [...aiTerms, ...GLOSSARY_TERMS], [aiTerms]);
@@ -220,6 +246,12 @@ export function CitizenGlossaryCard({ language }: CitizenGlossaryCardProps) {
         } catch {}
         return next;
       });
+      if (db) {
+        const slug = added.term.en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        void setDoc(doc(db, "discovered_glossary", slug), added).catch(
+          () => {}
+        );
+      }
     } catch {
       setInvalidError(t.invalidMsg);
     } finally {

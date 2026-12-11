@@ -28,7 +28,11 @@ function writeMainServices(updatedServices: ServiceRecord[]) {
     ...kb,
     services: updatedServices,
   };
-  fs.writeFileSync(servicesPath, JSON.stringify(nextKb, null, 2), "utf-8");
+  try {
+    fs.writeFileSync(servicesPath, JSON.stringify(nextKb, null, 2), "utf-8");
+  } catch {
+    // Read-only filesystem on Vercel serverless
+  }
 }
 
 export async function GET(req: NextRequest) {

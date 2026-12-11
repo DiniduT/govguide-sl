@@ -79,7 +79,11 @@ export async function POST(req: Request) {
         ...(body.stampDuty || {}),
       },
     };
-    fs.writeFileSync(filePath, JSON.stringify(updated, null, 2), "utf8");
+    try {
+      fs.writeFileSync(filePath, JSON.stringify(updated, null, 2), "utf8");
+    } catch {
+      // Read-only filesystem on Vercel serverless
+    }
     return NextResponse.json({ success: true, rates: updated });
   } catch (err) {
     return NextResponse.json(
