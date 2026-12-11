@@ -10,6 +10,7 @@ import {
 import MaintenanceOverlay from "@/components/MaintenanceOverlay";
 import type { Metadata, Viewport } from "next";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -117,13 +118,8 @@ export default function RootLayout({
           }}
         />
         <AnimatedBackground />
-        {children}
+        <ErrorBoundary>{children}</ErrorBoundary>
         <MaintenanceOverlay />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }`,
-          }}
-        />
       </body>
     </html>
   );
