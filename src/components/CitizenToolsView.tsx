@@ -483,14 +483,24 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
   async function detectNearMePostal(silent = false) {
     if (!silent) setDetectingLoc(true);
 
-    const applyDetectedPlace = (town: string, dist: string) => {
-      if (town) setNearLocation(town);
-      if (dist) setNearDistrict(dist);
-      if (!silent) {
-        const target = town || dist;
-        if (target) setPostalQuery(target);
-      }
-    };
+  const applyDetectedPlace = (rawTown: string, rawDist: string) => {
+    const cleanTown = rawTown
+      .replace(/\b(west|east|north|south|central|town|divisional secretariat|division|ds|pradeshiya sabha|municipal council)\b/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const cleanDist = rawDist
+      .replace(/\b(district|province)\b/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (cleanTown) setNearLocation(cleanTown);
+    if (cleanDist) setNearDistrict(cleanDist);
+    if (!silent) {
+      // Clear search query so the full directory sorts automatically from closest town (60200) -> nearby 60xxx -> same district!
+      setPostalQuery("");
+    }
+  };
+
 
     const detectViaIpFallback = async () => {
       try {
