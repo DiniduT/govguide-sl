@@ -61,7 +61,6 @@ import { LandingShowcase } from "./LandingShowcase";
 import { GovNewsSection } from "./GovNewsSection";
 import { DsOfficesSection } from "./DsOfficesSection";
 import { AppUpdateBanner } from "./AppUpdateBanner";
-import { GovGuideLogo } from "./GovGuideLogo";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { collection, doc, getDocs, setDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
