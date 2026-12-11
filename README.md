@@ -1,4 +1,4 @@
-# GovGuide SL
+# GovGuide
 
 AI-powered Sri Lankan Government Form & Service Guide in **English**, **සිංහල**, and **தமிழ்**.
 
