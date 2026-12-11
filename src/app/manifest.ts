@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GovGuide - Sri Lanka Government Service Guide",
+    name: "GovGuide",
     short_name: "GovGuide",
     description:
       "Independent citizen guide for Sri Lankan government services, checklists, hotlines, and office directories in Sinhala, Tamil, and English.",

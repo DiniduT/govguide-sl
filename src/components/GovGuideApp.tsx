@@ -1071,8 +1071,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               className="flex items-center gap-3 text-left group"
             >
               <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8D153A] via-[#7A1132] to-[#EB7400] text-white shadow-md transition-transform duration-200 group-hover:scale-105">
-                <GovGuideLogo className="h-6 w-6 text-white" />
-                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#FFBE29]" />
+                <Landmark className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
