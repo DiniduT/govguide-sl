@@ -515,10 +515,15 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
             return next;
           });
           if (db) {
-            void setDoc(doc(db, "discovered_services", added.id), added).catch(
-              () => {}
-            );
+            const stableDocId =
+              normalizeServiceKey(added.title.en).replace(/\s+/g, "-") ||
+              added.id;
+            void setDoc(doc(db, "discovered_services", stableDocId), {
+              ...added,
+              id: stableDocId,
+            }).catch(() => {});
           }
+
           setDirectoryTab("explored");
           setSelectedService(added);
           setSearchQuery("");
