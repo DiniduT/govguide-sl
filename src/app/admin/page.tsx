@@ -193,6 +193,7 @@ export default function AdminPage() {
         required_documents: {
           originals: [],
           certified_photocopies: [],
+          photo_specifications: { en: "", si: "", ta: "" },
         },
         step_by_step_process: [],
       };
