@@ -1,7 +1,7 @@
-const CACHE_NAME = "govguide-offline-v5";
-
-const PRECACHE_URLS = [
+const CACHE_NAME = "govguide-offline-v6";
+const APP_SHELL = [
   "/",
+  "/?source=pwa",
   "/manifest.webmanifest",
   "/app-icon-192.png",
   "/app-icon-512.png",
@@ -11,7 +11,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) => cache.addAll(APP_SHELL))
       .catch(() => {})
       .then(() => self.skipWaiting())
   );
@@ -38,30 +38,28 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache version polling endpoint
   if (url.pathname.startsWith("/api/version")) {
     event.respondWith(
       fetch(event.request).catch(
         () =>
-          new Response(
-            JSON.stringify({ offline: true, error: "No internet connection" }),
-            {
-              status: 503,
-              headers: { "Content-Type": "application/json" },
-            }
-          )
+          new Response(JSON.stringify({ offline: true }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
       )
     );
     return;
   }
 
-  // /api/* requests: Network-First, clean JSON 503 when offline
   if (url.pathname.startsWith("/api/")) {
     event.respondWith(
       fetch(event.request).catch(
         () =>
           new Response(
-            JSON.stringify({ offline: true, error: "No internet connection" }),
+            JSON.stringify({
+              offline: true,
+              error: "No internet connection",
+            }),
             {
               status: 503,
               headers: { "Content-Type": "application/json" },
@@ -72,33 +70,43 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // /_next/static/* assets: Cache-First with network fallback
-  if (url.pathname.startsWith("/_next/static/")) {
+  // Navigation requests (including Pull-to-Refresh while offline)
+  const isNavigation =
+    event.request.mode === "navigate" ||
+    event.request.headers.get("accept")?.includes("text/html");
+
+  if (isNavigation) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((response) => {
+      fetch(event.request)
+        .then((response) => {
           if (response && response.ok) {
             const clone = response.clone();
             caches
               .open(CACHE_NAME)
-              .then((cache) => cache.put(event.request, clone))
+              .then((cache) => {
+                cache.put(event.request, clone.clone());
+                cache.put("/", clone);
+              })
               .catch(() => {});
           }
           return response;
-        });
-      })
+        })
+        .catch(async () => {
+          const cachedExact = await caches.match(event.request, {
+            ignoreSearch: true,
+          });
+          if (cachedExact) return cachedExact;
+          const cachedRoot = await caches.match("/");
+          return cachedRoot || Response.error();
+        })
     );
     return;
   }
 
-  // Navigation requests: Network-First with fallback to cached "/"
-  if (
-    event.request.mode === "navigate" ||
-    event.request.headers.get("accept")?.includes("text/html")
-  ) {
-    event.respondWith(
-      fetch(event.request)
+  // Static JS/CSS/Images: Cache-First with Network Update
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      const networkFetch = fetch(event.request)
         .then((response) => {
           if (response && response.ok) {
             const clone = response.clone();
@@ -109,28 +117,9 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() =>
-          caches
-            .match(event.request)
-            .then((cached) => cached || caches.match("/"))
-        )
-    );
-    return;
-  }
+        .catch(() => cached);
 
-  // Other static assets: Network-First with cache fallback
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.ok) {
-          const clone = response.clone();
-          caches
-            .open(CACHE_NAME)
-            .then((cache) => cache.put(event.request, clone))
-            .catch(() => {});
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request))
+      return cached || networkFetch;
+    })
   );
 });
