@@ -45,6 +45,9 @@ const hindMadurai = Hind_Madurai({
 });
 
 export const metadata: Metadata = {
+  verification: {
+    google: "<meta name="google-site-verification" content="Citw3gyfzFSrUJBzo0-U12hOx7XUHhuNiMcuTIc0Vwc" />",
+  },
   title: "GovGuide SL — Sri Lankan Government Service & Form Guide",
   description:
     "Trilingual AI-powered Sri Lankan public service guide in English, Sinhala, and Tamil with verified .gov.lk checklists, NIC & Passport guides, Postal Codes, Holidays, and 1919 GIC support.",
