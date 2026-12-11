@@ -113,12 +113,15 @@ function isBadDownloadUrl(url: string) {
 
 export async function POST(req: Request) {
   try {
-    const { query } = await req.json();
+    const { query, existingTitles } = (await req.json()) as {
+      query?: string;
+      existingTitles?: Array<{ id: string; title: string }>;
+    };
     if (!query || isGibberishQuery(query)) {
       return NextResponse.json(
         {
           error:
-            "Invalid search query. Please enter a valid Sri Lankan government service (e.g., Passport Renewal, Birth Certificate, Timber Permit).",
+            "Invalid search query. Please enter a valid Sri Lankan government service or procedure (e.g., Passport Renewal, Police Entry, Timber Permit).",
         },
         { status: 400 }
       );
@@ -156,21 +159,36 @@ ${cleanLinks
   .join("\n\n")}
 `;
 
-    // 2. Extract Deep, Verified Trilingual JSON via Groq (with strict Gov Service Gatekeeper)
-    const systemPrompt = `You are a Sri Lankan Government Administrative Expert. Output ONLY a single valid JSON object (no markdown fences, no commentary).
-STRICT GATEKEEPER & RULES:
-1. FIRST CHECK VALIDITY ("is_valid_gov_service"): Set "is_valid_gov_service": true ONLY if the user's query clearly refers to a genuine Sri Lankan government ministry, department, provincial council, local authority, state fund (EPF/ETF), or state utility service (CEB/LECO/NWSDB).
-   - If the query is gibberish (like "dgjjjn"), random letters, commercial shopping, sports, food, coding, or unrelated to Sri Lankan public/government services, you MUST return ONLY:
-     { "is_valid_gov_service": false, "reason": "Not a valid Sri Lankan government service." }
-   - NEVER guess or invent an unrelated government service when the query is invalid!
-2. Normalize the service title into a complete, clear, official Sri Lankan government service name (4 to 8 words) in English (en), Sinhala (si), and Tamil (ta).
-3. REQUIRED FORMS: List exact statutory Form Code(s) and Form Name(s). NEVER write generic "Official Form".
-4. STRICT URL RULE: Both "downloads_page_url" and "official_portal_url" MUST be chosen strictly from the exact URLs listed in VERIFIED GOOGLE SEARCH RESULTS above (and must NOT end in .pdf).
-5. DOCUMENTS: Provide 5 to 8 specific real documents split into "originals" and "photocopies" in en, si, and ta.
-6. STEPS: Provide 6 detailed step objects in "step_by_step_process", each with a distinct "office" heading and 2-3 sentence "instruction" in en, si, and ta.`;
+    const existingTitlesContext =
+      Array.isArray(existingTitles) && existingTitles.length > 0
+        ? `\nEXISTING SERVICES IN DIRECTORY (if the user's query matches one of these EXACTLY in intent, set "matched_existing_id" to that service's id):\n${existingTitles
+            .slice(0, 80)
+            .map((e) => `- ${e.id}: ${e.title}`)
+            .join("\n")}\n`
+        : "";
+
+    // 2. Extract Deep, Verified Trilingual JSON via Groq (with strict Gov Service & Citizen Procedure Gatekeeper)
+    const systemPrompt = `You are a Sri Lankan Government & Public Procedure Expert. Output ONLY a single valid JSON object (no markdown fences, no commentary).
+STRICT GATEKEEPER & INTENT RULES:
+1. VALIDITY ("is_valid_gov_service"): Set "is_valid_gov_service": true for ALL legitimate citizen interactions with Sri Lankan government institutions, including:
+   - Citizen Procedures / Complaints / Reports: Filing a Police Entry / Police Complaint / Lost Item Report (Sri Lanka Police, CIB / Information Book, telligp.police.lk / 119), Court / Legal / Grama Niladhari / DS Office procedures.
+   - Permits, Licenses, Certificates, Welfare, Utilities (CEB, LECO, NWSDB), Transport (DMT), Health, and Education services.
+   - If the query is gibberish (like "dgjjjn"), random letters, commercial shopping, sports, food recipes, or unrelated to Sri Lankan public/government services or procedures, return ONLY:
+     { "is_valid_gov_service": false, "reason": "Not a valid Sri Lankan government service or procedure." }
+2. CRITICAL INTENT DISTINCTION (Police Entry vs Police Clearance):
+   - If the user asks about filing a "police entry", "police complaint", "police report", or "lost item entry", generate a guide specifically for "Filing a Police Entry / Complaint at Sri Lanka Police" (visiting nearest Police Station with NIC, recording statement in the Information Book / CIB, obtaining the certified entry receipt/reference number, or online reporting via Sri Lanka Police portals / 119). NEVER misclassify it as "Police Clearance Certificate".
+3. DEDUPLICATION ("matched_existing_id"):
+   - Check EXISTING SERVICES IN DIRECTORY below. If the user's query is clearly the SAME service/intent as an existing entry (for example "Police Clearance" when "Police Clearance Certificate" exists), return ONLY:
+     { "is_valid_gov_service": true, "matched_existing_id": "<exact existing id>" }
+   - Do NOT set "matched_existing_id" if the intent is different (e.g., "Police Entry" is NOT "Police Clearance Certificate").
+4. Normalize the service title into a complete, clear, official Sri Lankan service/procedure name (4 to 8 words) in English (en), Sinhala (si), and Tamil (ta).
+5. REQUIRED FORMS: List exact statutory Form Code(s) / Reference Book (e.g., Information Book / CIB Entry Receipt if applicable) and Form Name(s).
+6. STRICT URL RULE: Both "downloads_page_url" and "official_portal_url" MUST be chosen strictly from the exact URLs listed in VERIFIED GOOGLE SEARCH RESULTS above (and must NOT end in .pdf).
+7. DOCUMENTS: Provide 4 to 8 specific real documents split into "originals" and "photocopies" in en, si, and ta.
+8. STEPS: Provide 5 to 6 detailed step objects in "step_by_step_process", each with a distinct "office" heading and 2-3 sentence "instruction" in en, si, and ta.`;
 
     const userPrompt = `User searched for: "${query}"
-
+${existingTitlesContext}
 Verified Google Search Context:
 ${searchContext}
 
@@ -228,10 +246,18 @@ Return a JSON object with this EXACT structure (or {"is_valid_gov_service": fals
       return NextResponse.json(
         {
           error:
-            "Not a valid Sri Lankan government service. GovGuide SL only supports official government & public services.",
+            "Not a valid Sri Lankan government service or procedure. GovGuide SL only supports official public services and procedures.",
         },
         { status: 400 }
       );
+    }
+
+    if (serviceData?.matched_existing_id) {
+      return NextResponse.json({
+        success: true,
+        alreadyExists: true,
+        matchedId: String(serviceData.matched_existing_id),
+      });
     }
 
     delete serviceData.is_valid_gov_service;

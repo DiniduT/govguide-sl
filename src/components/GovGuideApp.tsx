@@ -212,8 +212,81 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   const [fetchingAiService, setFetchingAiService] = useState(false);
   const [discoverStatus, setDiscoverStatus] = useState("");
   const [discoverError, setDiscoverError] = useState<string | null>(null);
+  const [existingMatchNotice, setExistingMatchNotice] = useState<string | null>(null);
   const [quickAccessPage, setQuickAccessPage] = useState(0);
   const [hydrated, setHydrated] = useState(false);
+
+  function normalizeServiceKey(title: string): string {
+    const stop = new Set([
+      "a", "an", "the", "for", "of", "in", "on", "to", "and", "or",
+      "registration", "application", "sri", "lanka", "service", "services",
+      "obtain", "obtaining", "apply", "applying", "how", "make", "file", "filing", "get",
+    ]);
+    return title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 2 && !stop.has(w))
+      .sort()
+      .join(" ");
+  }
+
+  function dedupeServiceList<T extends ServiceRecord>(list: T[]): T[] {
+    const seenIds = new Set<string>();
+    const seenKeys = new Set<string>();
+    const result: T[] = [];
+    for (const item of list) {
+      const key = normalizeServiceKey(item.title?.en || item.id);
+      if (seenIds.has(item.id) || (key && seenKeys.has(key))) continue;
+      seenIds.add(item.id);
+      if (key) seenKeys.add(key);
+      result.push(item);
+    }
+    return result;
+  }
+
+  function findMatchingExistingService(
+    query: string
+  ): { service: ServiceRecord; tab: "main" | "explored" } | null {
+    const qLower = query.trim().toLowerCase();
+    const qKey = normalizeServiceKey(query);
+    const qTokens = qKey ? qKey.split(" ") : [];
+    const isEntryQuery = /\b(entry|complaint|report|lost|theft|stolen|incident)\b/i.test(
+      qLower
+    );
+
+    const searchPool = (
+      list: ServiceRecord[],
+      tab: "main" | "explored"
+    ): { service: ServiceRecord; tab: "main" | "explored" } | null => {
+      for (const svc of list) {
+        if (
+          svc.title.en.toLowerCase() === qLower ||
+          svc.title.si.toLowerCase() === qLower ||
+          svc.title.ta.toLowerCase() === qLower
+        ) {
+          return { service: svc, tab };
+        }
+        if (isEntryQuery && /\bclearance\b/i.test(svc.title.en)) continue;
+        if (qTokens.length === 0) continue;
+        const svcTokens = normalizeServiceKey(svc.title.en).split(" ").filter(Boolean);
+        const svcSet = new Set(svcTokens);
+        const overlap = qTokens.filter((t) => svcSet.has(t)).length;
+        const union = new Set([...qTokens, ...svcTokens]).size;
+        if (
+          (overlap === qTokens.length && overlap === svcTokens.length) ||
+          (union > 0 && overlap / union >= 0.75)
+        ) {
+          return { service: svc, tab };
+        }
+      }
+      return null;
+    };
+
+    return (
+      searchPool(services, "main") || searchPool(pendingServices, "explored")
+    );
+  }
 
   useEffect(() => {
     try {
@@ -221,7 +294,12 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       if (raw) {
         const parsed = JSON.parse(raw) as Array<ServiceRecord & { raw_user_query?: string }>;
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setPendingServices(parsed);
+          const cleaned = dedupeServiceList(parsed);
+          setPendingServices(cleaned);
+          window.localStorage.setItem(
+            "govguide_discovered_services_v1",
+            JSON.stringify(cleaned)
+          );
         }
       }
     } catch {}
@@ -235,9 +313,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         );
         if (remote.length > 0) {
           setPendingServices((prev) => {
-            const map = new Map<string, ServiceRecord & { raw_user_query?: string }>();
-            for (const s of [...remote, ...prev]) map.set(s.id, s);
-            const merged = Array.from(map.values());
+            const merged = dedupeServiceList([...remote, ...prev]);
             try {
               window.localStorage.setItem(
                 "govguide_discovered_services_v1",
@@ -298,8 +374,25 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   async function handleFetchAndAddService(query: string) {
     const trimmed = query.trim();
     if (!trimmed || fetchingAiService) return;
+
+    const localMatch = findMatchingExistingService(trimmed);
+    if (localMatch) {
+      setDiscoverError(null);
+      setExistingMatchNotice(
+        language === "si"
+          ? "ඔබේ සෙවුමට ගැලපෙන දැනටමත් තහවුරු කළ සේවාව පෙන්වයි."
+          : language === "ta"
+            ? "உங்கள் தேடலுக்குப் பொருந்தும் ஏற்கனவே உள்ள சேவை காட்டப்படுகிறது."
+            : "Showing existing verified/explored service matching your search."
+      );
+      setDirectoryTab(localMatch.tab);
+      setSelectedService(localMatch.service);
+      return;
+    }
+
     setFetchingAiService(true);
     setDiscoverError(null);
+    setExistingMatchNotice(null);
     setDiscoverStatus("Finding official .gov.lk procedure & forms...");
     const t1 = setTimeout(
       () => setDiscoverStatus("Reading steps & documents from official site..."),
@@ -313,25 +406,61 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       3800
     );
     try {
+      const existingTitles = [...services, ...pendingServices].map((s) => ({
+        id: s.id,
+        title: s.title.en,
+      }));
       const res = await fetch("/api/discover-service", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: trimmed }),
+        body: JSON.stringify({ query: trimmed, existingTitles }),
       });
       if (res.ok) {
         const data = (await res.json()) as {
           success?: boolean;
+          alreadyExists?: boolean;
+          matchedId?: string;
           service?: ServiceRecord;
         };
+        if (data.alreadyExists) {
+          const allCombined = [...services, ...pendingServices];
+          const matchedSvc =
+            (data.matchedId && allCombined.find((s) => s.id === data.matchedId)) ||
+            (data.service && allCombined.find((s) => s.id === data.service?.id)) ||
+            data.service;
+          if (matchedSvc) {
+            const isMain = services.some((s) => s.id === matchedSvc.id);
+            setExistingMatchNotice(
+              language === "si"
+                ? "ඔබේ සෙවුමට ගැලපෙන දැනටමත් තහවුරු කළ සේවාව පෙන්වයි."
+                : language === "ta"
+                  ? "உங்கள் தேடலுக்குப் பொருந்தும் ஏற்கனவே உள்ள சேவை காட்டப்படுகிறது."
+                  : "Showing existing verified/explored service matching your search."
+            );
+            setDirectoryTab(isMain ? "main" : "explored");
+            setSelectedService(matchedSvc);
+            return;
+          }
+        }
         const added = data.service as
           | (ServiceRecord & { raw_user_query?: string })
           | undefined;
         if (added) {
+          const duplicateAfterAi = findMatchingExistingService(added.title.en);
+          if (duplicateAfterAi) {
+            setExistingMatchNotice(
+              language === "si"
+                ? "ඔබේ සෙවුමට ගැලපෙන දැනටමත් තහවුරු කළ සේවාව පෙන්වයි."
+                : language === "ta"
+                  ? "உங்கள் தேடலுக்குப் பொருந்தும் ஏற்கனவே உள்ள சேவை காட்டப்படுகிறது."
+                  : "Showing existing verified/explored service matching your search."
+            );
+            setDirectoryTab(duplicateAfterAi.tab);
+            setSelectedService(duplicateAfterAi.service);
+            return;
+          }
           setPendingServices((prev) => {
-            const exists = prev.some((s) => s.id === added.id);
-            const next = exists
-              ? prev.map((s) => (s.id === added.id ? added : s))
-              : [added, ...prev];
+            const next = dedupeServiceList([added, ...prev]);
             try {
               window.localStorage.setItem(
                 "govguide_discovered_services_v1",
@@ -1619,6 +1748,19 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </div>
               )}
             </div>
+
+            {existingMatchNotice && (
+              <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-2.5 text-xs font-semibold text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+                <span>✓ {existingMatchNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setExistingMatchNotice(null)}
+                  className="rounded-lg p-1 hover:bg-emerald-200/50 dark:hover:bg-emerald-900"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
 
             {/* Live Explore Banner */}
             {searchQuery.trim().replace(/[^a-zA-Z0-9\u0D80-\u0DFF\u0B80-\u0BFF]/g, "").length >= 3 && !hasExactTitleMatch && (

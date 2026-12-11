@@ -20,8 +20,12 @@ export function loadPendingServices(): PendingServiceRecord[] {
 }
 
 export function savePendingServices(list: PendingServiceRecord[]): void {
-  fs.mkdirSync(path.dirname(PENDING_PATH), { recursive: true });
-  fs.writeFileSync(PENDING_PATH, JSON.stringify(list, null, 2) + "\n", "utf-8");
+  try {
+    fs.mkdirSync(path.dirname(PENDING_PATH), { recursive: true });
+    fs.writeFileSync(PENDING_PATH, JSON.stringify(list, null, 2) + "\n", "utf-8");
+  } catch {
+    // Read-only filesystem on Vercel serverless
+  }
 }
 
 export function addPendingService(svc: PendingServiceRecord): void {
@@ -43,23 +47,37 @@ export function removePendingService(id: string): boolean {
   return true;
 }
 
-export function findExistingService(
-  candidateTitle: string,
-  candidateId?: string
-): { location: "main" | "pending"; service: ServiceRecord } | null {
+export function normalizeServiceTitle(title: string): string {
   const stopWords = new Set([
     "a", "an", "the", "for", "of", "in", "on", "to", "and", "or",
-    "registration", "application", "sri", "lanka", "service", "services",
+    "registration", "application", "sri", "lanka", "sri lankan", "service",
+    "services", "obtain", "obtaining", "apply", "applying", "how", "make",
+    "file", "filing", "get", "getting",
   ]);
-  const tokenize = (str: string) =>
-    str
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
-      .split(/\s+/)
-      .filter((w) => w.length >= 2 && !stopWords.has(w));
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !stopWords.has(w))
+    .sort()
+    .join(" ");
+}
+
+export function findExistingService(
+  candidateTitle: string,
+  candidateId?: string,
+  extraServices: ServiceRecord[] = []
+): { location: "main" | "pending"; service: ServiceRecord } | null {
+  const tokenize = (str: string) => {
+    const norm = normalizeServiceTitle(str);
+    return norm ? norm.split(" ") : [];
+  };
 
   const candLower = candidateTitle.trim().toLowerCase();
   const candTokens = tokenize(candidateTitle);
+  const isComplaintOrEntryQuery = /\b(entry|complaint|report|lost|theft|stolen|incident)\b/i.test(
+    candLower
+  );
 
   const checkList = (
     list: ServiceRecord[],
@@ -74,10 +92,28 @@ export function findExistingService(
       ) {
         return { location, service: svc };
       }
+
+      // Never treat a police entry/complaint query as a clearance certificate
+      if (
+        isComplaintOrEntryQuery &&
+        /\bclearance\b/i.test(svc.title.en)
+      ) {
+        continue;
+      }
+
       if (candTokens.length > 0) {
-        const svcTokens = new Set(tokenize(svc.title.en));
-        const overlap = candTokens.filter((t) => svcTokens.has(t)).length;
-        if (overlap / candTokens.length >= 0.75) {
+        const svcTokens = tokenize(svc.title.en);
+        const svcSet = new Set(svcTokens);
+        const overlap = candTokens.filter((t) => svcSet.has(t)).length;
+        const unionSize = new Set([...candTokens, ...svcTokens]).size;
+        const jaccard = unionSize > 0 ? overlap / unionSize : 0;
+        if (
+          overlap === candTokens.length &&
+          overlap === svcTokens.length
+        ) {
+          return { location, service: svc };
+        }
+        if (jaccard >= 0.75) {
           return { location, service: svc };
         }
       }
@@ -98,5 +134,11 @@ export function findExistingService(
     }
   }
 
-  return checkList(loadPendingServices(), "pending");
+  const localPendingHit = checkList(loadPendingServices(), "pending");
+  if (localPendingHit) return localPendingHit;
+
+  if (extraServices.length > 0) {
+    return checkList(extraServices, "pending");
+  }
+  return null;
 }
