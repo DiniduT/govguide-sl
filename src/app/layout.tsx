@@ -1,3 +1,19 @@
+import {
+  Playfair_Display,
+  Ubuntu,
+  Maname,
+  Noto_Serif_Sinhala,
+  Noto_Serif_Tamil,
+  Hind_Madurai,
+} from "next/font/google";
+
+const playfair = Playfair_Display({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-playfair" });
+const ubuntu = Ubuntu({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-ubuntu" });
+const maname = Maname({ subsets: ["sinhala"], weight: ["400"], variable: "--font-maname" });
+const notoSerifSinhala = Noto_Serif_Sinhala({ subsets: ["sinhala"], weight: ["400", "500", "600", "700"], variable: "--font-noto-si" });
+const notoSerifTamil = Noto_Serif_Tamil({ subsets: ["tamil"], weight: ["600", "700"], variable: "--font-noto-ta-serif" });
+const hindMadurai = Hind_Madurai({ subsets: ["tamil"], weight: ["400", "500", "600", "700"], variable: "--font-hind-ta" });
+
 import MaintenanceOverlay from "@/components/MaintenanceOverlay";
 import type { Metadata, Viewport } from "next";
 import { AnimatedBackground } from "@/components/AnimatedBackground";
@@ -41,17 +57,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://googleapis.com"
-          rel="stylesheet"
-        />
+      <html
+  lang="en"
+  data-lang="en"
+  suppressHydrationWarning
+  className={`${playfair.variable} ${ubuntu.variable} ${maname.variable} ${notoSerifSinhala.variable} ${notoSerifTamil.variable} ${hindMadurai.variable}`}
+>
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('govguide-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,

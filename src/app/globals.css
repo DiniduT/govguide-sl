@@ -336,38 +336,53 @@
   }
 }
 
-/* Trilingual Dynamic Font System - Editorial Serif & Clean UI */
-html[data-lang="en"] body {
-  font-family: 'Ubuntu', system-ui, sans-serif !important;
+/* Trilingual Dynamic Font System - Next.js Font Variables */
+html[data-lang="en"] body,
+html[data-lang="en"] button,
+html[data-lang="en"] input,
+html[data-lang="en"] select,
+html[data-lang="en"] textarea {
+  font-family: var(--font-ubuntu), system-ui, sans-serif !important;
 }
 html[data-lang="en"] h1,
-html[data-lang="en"] h2 {
-  font-family: 'Playfair Display', Georgia, serif !important;
-  font-weight: 700;
+html[data-lang="en"] h2,
+html[data-lang="en"] h3 {
+  font-family: var(--font-playfair), Georgia, serif !important;
+  font-weight: 700 !important;
   letter-spacing: -0.015em;
-  line-height: 1.2;
+  line-height: 1.22;
 }
 
-html[data-lang="si"] body {
-  font-family: 'Noto Serif Sinhala', 'Ubuntu', serif !important;
+html[data-lang="si"] body,
+html[data-lang="si"] button,
+html[data-lang="si"] input,
+html[data-lang="si"] select,
+html[data-lang="si"] textarea {
+  font-family: var(--font-noto-si), var(--font-ubuntu), serif !important;
   line-height: 1.65;
 }
 html[data-lang="si"] h1,
-html[data-lang="si"] h2 {
-  font-family: 'Maname', 'Noto Serif Sinhala', serif !important;
-  font-weight: 400;
+html[data-lang="si"] h2,
+html[data-lang="si"] h3 {
+  font-family: var(--font-maname), var(--font-noto-si), serif !important;
+  font-weight: 400 !important;
   letter-spacing: 0.01em;
-  line-height: 1.35;
+  line-height: 1.38;
 }
 
-html[data-lang="ta"] body {
-  font-family: 'Hind Madurai', 'Ubuntu', sans-serif !important;
+html[data-lang="ta"] body,
+html[data-lang="ta"] button,
+html[data-lang="ta"] input,
+html[data-lang="ta"] select,
+html[data-lang="ta"] textarea {
+  font-family: var(--font-hind-ta), var(--font-ubuntu), sans-serif !important;
   line-height: 1.68;
 }
 html[data-lang="ta"] h1,
-html[data-lang="ta"] h2 {
-  font-family: 'Noto Serif Tamil', serif !important;
-  font-weight: 700;
+html[data-lang="ta"] h2,
+html[data-lang="ta"] h3 {
+  font-family: var(--font-noto-ta-serif), var(--font-hind-ta), serif !important;
+  font-weight: 700 !important;
   line-height: 1.48;
   letter-spacing: normal;
 }
