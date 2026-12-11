@@ -335,3 +335,35 @@
     animation: none !important;
   }
 }
+/* Trilingual Dynamic Font System */
+html[data-lang="en"] body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+html[data-lang="en"] h1 {
+  font-family: 'Fraunces', 'Plus Jakarta Sans', serif;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+html[data-lang="si"] body {
+  font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.6;
+}
+html[data-lang="si"] h1,
+html[data-lang="si"] h2 {
+  font-family: 'Abhaya Libre', 'Noto Sans Sinhala', serif;
+  font-weight: 700;
+  line-height: 1.32;
+}
+
+html[data-lang="ta"] body {
+  font-family: 'Noto Sans Tamil', 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.65;
+}
+html[data-lang="ta"] h1,
+html[data-lang="ta"] h2 {
+  font-family: 'Noto Serif Tamil', 'Noto Sans Tamil', serif;
+  font-weight: 700;
+  line-height: 1.48;
+  letter-spacing: normal;
+}

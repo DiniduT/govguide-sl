@@ -178,6 +178,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   }, [largeText]);
 
   const [language, setLanguage] = useState<Language>("en");
+    useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.setAttribute("data-lang", language);
+  }, [language]);
   const [activeView, setActiveView] = useState<ActiveView>("home");
   const [user, setUser] = useState<User | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
