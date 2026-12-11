@@ -1059,10 +1059,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   })();
   return (
     <div className={`min-h-screen w-full max-w-full overflow-x-hidden flex flex-col pb-28 sm:pb-12 lang-${language}`}>
-      <HotlineBanner
-        language={language}
-        officeTips={initialData.office_tips}
-      />
 
       <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-xl shadow-2xs dark:border-slate-800 dark:bg-[#0B0F19]/90">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -1325,6 +1321,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           </button>
         </div>
       </header>
+      <HotlineBanner
+        language={language}
+        officeTips={initialData.office_tips}
+      />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-7">
         {activeView === "home" && (
