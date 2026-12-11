@@ -46,7 +46,7 @@ const hindMadurai = Hind_Madurai({
 
 export const metadata: Metadata = {
   verification: {
-    google: "<meta name="google-site-verification" content="Citw3gyfzFSrUJBzo0-U12hOx7XUHhuNiMcuTIc0Vwc" />",
+    google: "Citw3gyfzFSrUJBzo0-U12hOx7XUHhuNiMcuTIc0Vwc",
   },
   title: "GovGuide SL — Sri Lankan Government Service & Form Guide",
   description:
