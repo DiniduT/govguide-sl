@@ -4,11 +4,84 @@ import Groq from "groq-sdk";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SYSTEM_PROMPT = `You are a Sri Lankan Divisional Secretariat (DS Office / ප්‍රාදේශීය ලේකම් කාර්යාලය) directory assistant.
-ACCEPT any Sri Lankan city, town, village, district, or Divisional Secretariat name (such as "Hali-Ela", "Haliela", "Kuliyapitiya", "Kurunegala", "Kandy", "Matara", "Jaffna", "Wattala", "Gampaha", etc.) and fix minor spelling/spacing errors automatically.
-ONLY return {"valid": false} if the query is clearly NOT a Sri Lankan place or office (e.g. "pizza", "football", "New York", "asdfgh").
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-If valid, return ONLY a JSON object in this exact shape:
+const MODELS = [
+  "openai/gpt-oss-120b",
+  "qwen/qwen3-32b",
+  "openai/gpt-oss-20b",
+];
+
+function buildMapsSearchUrl(placeText: string): string {
+  const u = new URL("https://google.com");
+  u.pathname = "/maps/search/";
+  u.searchParams.set("api", "1");
+  u.searchParams.set("query", placeText);
+  return u.toString();
+}
+
+export async function POST(request: Request) {
+  try {
+    const body = (await request.json()) as { query?: string };
+    const query = (body.query || "").trim();
+
+    if (query.length < 2 || query.length > 80) {
+      return NextResponse.json({ valid: false });
+    }
+
+    if (!process.env.GROQ_API_KEY) {
+      return NextResponse.json(
+        { error: "AI service temporarily busy, please try again" },
+        { status: 500 }
+      );
+    }
+
+    let searchContext = "";
+    if (process.env.SERPER_API_KEY) {
+      try {
+        const serperEndpoint = "https://" + "google." + "serper.dev" + "/search";
+        const serperRes = await fetch(serperEndpoint, {
+          method: "POST",
+          headers: {
+            "X-API-KEY": process.env.SERPER_API_KEY,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            q: `"${query}" "Divisional Secretariat" Sri Lanka phone address`,
+            gl: "lk",
+            num: 6,
+          }),
+          cache: "no-store",
+        });
+
+        if (serperRes.ok) {
+          const data = (await serperRes.json()) as {
+            organic?: Array<{
+              title?: string;
+              link?: string;
+              snippet?: string;
+            }>;
+            knowledgeGraph?: {
+              title?: string;
+              address?: string;
+              phone?: string;
+            };
+          };
+          searchContext = JSON.stringify({
+            knowledgeGraph: data.knowledgeGraph || null,
+            organic: (data.organic || []).slice(0, 6),
+          });
+        }
+      } catch {
+        // Proceed with Groq even if Serper fails
+      }
+    }
+
+    const systemPrompt = `You are a Sri Lankan Divisional Secretariat (DS Office / ප්‍රාදේශීය ලේකම් කාර්යාලය) directory assistant.
+ACCEPT any Sri Lankan city, town, village, district, or Divisional Secretariat name (such as "Hali-Ela", "Haliela", "Kuliyapitiya", "Kurunegala", "Kandy", "Matara", "Jaffna", "Wattala", "Gampaha", etc.) and fix minor spelling/spacing typos automatically.
+ONLY return {"valid": false} if the query is clearly NOT a Sri Lankan place or office (e.g. "pizza", "football", "New York", "asdfgh", banks, shops, schools).
+
+If valid, return ONLY a valid JSON object (no markdown, no extra text) in this exact shape:
 {
   "valid": true,
   "office": {
@@ -25,117 +98,41 @@ If valid, return ONLY a JSON object in this exact shape:
   }
 }`;
 
-export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as { query?: string };
-    const query = (body.query || "").trim();
+    const userPrompt = `Query: "${query}"\nSearch Context: ${searchContext || "None"}`;
 
-    if (query.length < 2 || query.length > 80) {
-      return NextResponse.json({ valid: false });
-    }
-
-    const serperKey = process.env.SERPER_API_KEY;
-    const groqKey = process.env.GROQ_API_KEY;
-    const geminiKey =
-      process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-
-    let searchContext = "";
-    if (serperKey) {
+    let raw = "";
+    for (const model of MODELS) {
       try {
-        const serperRes = await fetch("https://serper.dev", {
-          method: "POST",
-          headers: {
-            "X-API-KEY": serperKey,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            q: `"${query}" "Divisional Secretariat" Sri Lanka`,
-            gl: "lk",
-            num: 6,
-          }),
-          cache: "no-store",
+        const completion = await groq.chat.completions.create({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          temperature: 0.1,
+          max_completion_tokens: 1024,
         });
-
-        if (serperRes.ok) {
-          const data = (await serperRes.json()) as {
-            organic?: Array<{ title?: string; snippet?: string }>;
-            knowledgeGraph?: { title?: string; address?: string; phone?: string };
-          };
-          searchContext = JSON.stringify({
-            knowledgeGraph: data.knowledgeGraph || null,
-            organic: (data.organic || []).slice(0, 6),
-          });
+        const text = (completion.choices?.[0]?.message?.content || "")
+          .replace(/<think>[\s\S]*?<\/think>/gi, "")
+          .trim();
+        if (text) {
+          raw = text;
+          break;
         }
-      } catch {}
-    }
-
-    let rawJson = "";
-
-    // 1. Try Groq models
-    if (groqKey) {
-      const groq = new Groq({ apiKey: groqKey });
-      for (const model of ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]) {
-        try {
-          const completion = await groq.chat.completions.create({
-            model,
-            temperature: 0.1,
-            response_format: { type: "json_object" },
-            messages: [
-              { role: "system", content: SYSTEM_PROMPT },
-              {
-                role: "user",
-                content: `Query: "${query}"\nSearch Context: ${searchContext || "None"}`,
-              },
-            ],
-          });
-          rawJson = (completion.choices[0]?.message?.content || "").trim();
-          if (rawJson) break;
-        } catch {}
+      } catch (err) {
+        console.error(`DS search model ${model} failed:`, err);
       }
     }
 
-    // 2. Fallback to Gemini if Groq is busy or rate-limited
-    if (!rawJson && geminiKey) {
-      try {
-        const gRes = await fetch(
-          `https://googleapis.com{geminiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    {
-                      text: `${SYSTEM_PROMPT}\n\nQuery: "${query}"\nSearch Context: ${searchContext || "None"}`,
-                    },
-                  ],
-                },
-              ],
-              generationConfig: {
-                temperature: 0.1,
-                responseMimeType: "application/json",
-              },
-            }),
-          }
-        );
-        if (gRes.ok) {
-          const gData = await gRes.json();
-          rawJson = (
-            gData?.candidates?.[0]?.content?.parts?.[0]?.text || ""
-          ).trim();
-        }
-      } catch {}
-    }
-
-    if (!rawJson) {
+    if (!raw) {
       return NextResponse.json(
         { error: "AI service temporarily busy, please try again" },
         { status: 500 }
       );
     }
 
-    const cleaned = rawJson.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    const cleaned = (jsonMatch ? jsonMatch[0] : raw).trim();
     const parsed = JSON.parse(cleaned) as {
       valid?: boolean;
       office?: {
@@ -157,11 +154,9 @@ export async function POST(request: Request) {
       .replace(/divisional secretariat/gi, "")
       .replace(/[^a-z0-9]/g, "");
 
-    const mapsUrl =
-      "https://google.com" +
-      encodeURIComponent(
-        `${parsed.office.division.en}, ${parsed.office.district || ""}, Sri Lanka`
-      );
+    const mapsUrl = buildMapsSearchUrl(
+      `${parsed.office.division.en}, ${parsed.office.district || ""}, Sri Lanka`
+    );
 
     return NextResponse.json({
       valid: true,
@@ -171,7 +166,9 @@ export async function POST(request: Request) {
         district: parsed.office.district || "Badulla",
         province: parsed.office.province || "Uva",
         phone: parsed.office.phone || "1919 (GIC)",
-        address: parsed.office.address || `${parsed.office.division.en}, Sri Lanka`,
+        address:
+          parsed.office.address ||
+          `${parsed.office.division.en}, ${parsed.office.district || "Sri Lanka"}`,
         mapsUrl,
       },
     });
