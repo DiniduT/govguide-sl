@@ -24,7 +24,7 @@ export default function Error({
           Connection or Rendering Error
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          Please tap below to reload GovGuide SL cleanly.
+          Please tap below to reload GovGuide cleanly.
           <br />
           කරුණාකර නැවත උත්සාහ කරන්න • தயவுசெய்து மீண்டும் ஏற்றவும்
         </p>

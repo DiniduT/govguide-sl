@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Privacy Policy for GovGuide SL — how we handle user data, cookies, local storage, and third-party services.",
+    "Privacy Policy for GovGuide — how we handle user data, cookies, local storage, and third-party services.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
             1. Overview &amp; Independent Status
           </h2>
           <p>
-            GovGuide SL (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) operates{" "}
+            GovGuide (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) operates{" "}
             <strong>https://govguide-sl.vercel.app</strong>. We are an
             independent civic information platform created to help citizens of
             Sri Lanka understand public service requirements. We are not
@@ -96,7 +96,7 @@ export default function PrivacyPolicyPage() {
           <p>
             Our guides link directly to official Sri Lankan government portals
             (such as <code>gov.lk</code> and <code>gic.gov.lk</code>). Once you
-            leave GovGuide SL, your interactions are governed by the privacy
+            leave GovGuide, your interactions are governed by the privacy
             policies of those respective official websites.
           </p>
 

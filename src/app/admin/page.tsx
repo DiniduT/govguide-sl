@@ -220,7 +220,7 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <h1 className="text-lg font-extrabold text-slate-900">
-                GovGuide SL — Admin Portal
+                GovGuide — Admin Portal
               </h1>
               <p className="text-xs text-slate-500">
                 Restricted backend management console
@@ -271,7 +271,7 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <h1 className="text-lg font-extrabold text-slate-900">
-                GovGuide SL — Backend Admin Console
+                GovGuide — Backend Admin Console
               </h1>
               <p className="text-xs text-slate-500">
                 Main Services: <strong>{mainServices.length}</strong> • Pending Review:{" "}

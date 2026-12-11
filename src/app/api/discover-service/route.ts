@@ -246,7 +246,7 @@ Return a JSON object with this EXACT structure (or {"is_valid_gov_service": fals
       return NextResponse.json(
         {
           error:
-            "Not a valid Sri Lankan government service or procedure. GovGuide SL only supports official public services and procedures.",
+            "Not a valid Sri Lankan government service or procedure. GovGuide only supports official public services and procedures.",
         },
         { status: 400 }
       );

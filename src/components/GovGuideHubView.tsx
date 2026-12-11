@@ -241,13 +241,13 @@ const DEFAULT_FAQS: FaqItem[] = [
   },
   {
     q: {
-      en: "Is GovGuide SL an official Sri Lankan government website?",
-      si: "GovGuide SL යනු රජයේ නිල වෙබ් අඩවියක්ද?",
-      ta: "GovGuide SL என்பது இலங்கையின் அதிகாரப்பூர்வ அரச இணையதளமா?",
+      en: "Is GovGuide an official Sri Lankan government website?",
+      si: "GovGuide යනු රජයේ නිල වෙබ් අඩවියක්ද?",
+      ta: "GovGuide என்பது இலங்கையின் அதிகாரப்பூர்வ அரச இணையதளமா?",
     },
     a: {
-      en: "No. GovGuide SL is a free, independent citizen guide designed to organize verified procedures, document checklists, and official .gov.lk links in Sinhala, Tamil, and English.",
-      si: "නැත. GovGuide SL යනු පුරවැසියන්ට පහසුවෙන් රාජ්‍ය සේවා තොරතුරු, ලේඛන ලැයිස්තු සහ නිල .gov.lk සබැඳි සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂාවන්ගෙන් ලබා දෙන ස්වාධීන මාර්ගෝපදේශක වේදිකාවකි.",
+      en: "No. GovGuide is a free, independent citizen guide designed to organize verified procedures, document checklists, and official .gov.lk links in Sinhala, Tamil, and English.",
+      si: "නැත. GovGuide යනු පුරවැසියන්ට පහසුවෙන් රාජ්‍ය සේවා තොරතුරු, ලේඛන ලැයිස්තු සහ නිල .gov.lk සබැඳි සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂාවන්ගෙන් ලබා දෙන ස්වාධීන මාර්ගෝපදේශක වේදිකාවකි.",
       ta: "இல்லை. இது குடிமக்களுக்கு அரச சேவைத் தகவல்கள் மற்றும் அதிகாரப்பூர்வ .gov.lk இணைப்புகளை எளிதாக வழங்கும் ஒரு சுயாதீன வழிகாட்டி தளமாகும்.",
     },
   },

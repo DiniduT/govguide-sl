@@ -59,9 +59,9 @@ const COPY: Record<
   en: {
     title: "Citizen Ratings & Reviews",
     subtitle:
-      "Real feedback from registered Sri Lankan citizens using GovGuide SL.",
+      "Real feedback from registered Sri Lankan citizens using GovGuide.",
     emptyTitle:
-      "No ratings yet — be the first registered citizen to rate GovGuide SL!",
+      "No ratings yet — be the first registered citizen to rate GovGuide!",
     reviewsCount: "reviews",
     signInPrompt: "Sign in with Google or Email to submit your rating and review.",
     signInBtn: "Sign In to Rate & Review",
@@ -76,9 +76,9 @@ const COPY: Record<
   si: {
     title: "පුරවැසි ශ්‍රේණිගත කිරීම් සහ අදහස්",
     subtitle:
-      "GovGuide SL භාවිතා කරන ලියාපදිංචි ශ්‍රී ලාංකික පුරවැසියන්ගේ සැබෑ අදහස්.",
+      "GovGuide භාවිතා කරන ලියාපදිංචි ශ්‍රී ලාංකික පුරවැසියන්ගේ සැබෑ අදහස්.",
     emptyTitle:
-      "තවමත් ශ්‍රේණිගත කිරීම් නොමැත — GovGuide SL ශ්‍රේණිගත කරන පළමු පුරවැසියා වන්න!",
+      "තවමත් ශ්‍රේණිගත කිරීම් නොමැත — GovGuide ශ්‍රේණිගත කරන පළමු පුරවැසියා වන්න!",
     reviewsCount: "අදහස්",
     signInPrompt: "ඔබේ ශ්‍රේණිගත කිරීම සහ අදහස එක් කිරීමට පිවිසෙන්න.",
     signInBtn: "ශ්‍රේණිගත කිරීමට පිවිසෙන්න",
@@ -93,9 +93,9 @@ const COPY: Record<
   ta: {
     title: "குடிமகன் மதிப்பீடுகள் & கருத்துக்கள்",
     subtitle:
-      "GovGuide SL ஐப் பயன்படுத்தும் பதிவுசெய்யப்பட்ட இலங்கை குடிமக்களின் உண்மையான கருத்துக்கள்.",
+      "GovGuide ஐப் பயன்படுத்தும் பதிவுசெய்யப்பட்ட இலங்கை குடிமக்களின் உண்மையான கருத்துக்கள்.",
     emptyTitle:
-      "இன்னும் மதிப்பீடுகள் இல்லை — GovGuide SL ஐ மதிப்பிடும் முதல் குடிமகனாக இருங்கள்!",
+      "இன்னும் மதிப்பீடுகள் இல்லை — GovGuide ஐ மதிப்பிடும் முதல் குடிமகனாக இருங்கள்!",
     reviewsCount: "கருத்துக்கள்",
     signInPrompt: "உங்கள் மதிப்பீடு மற்றும் கருத்தைச் சமர்ப்பிக்க உள்நுழையவும்.",
     signInBtn: "மதிப்பிட உள்நுழையவும்",

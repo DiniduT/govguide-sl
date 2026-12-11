@@ -21,7 +21,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error) {
-    console.error("GovGuide SL ErrorBoundary caught:", error);
+    console.error("GovGuide ErrorBoundary caught:", error);
   }
 
   handleReload = async () => {

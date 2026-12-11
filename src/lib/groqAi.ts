@@ -13,7 +13,7 @@ export function getGroqClient(): Groq | null {
 
 export async function generateGroqText(
   prompt: string,
-  systemPrompt = "You are GovGuide SL, an expert assistant for Sri Lankan government services."
+  systemPrompt = "You are GovGuide, an expert assistant for Sri Lankan government services."
 ): Promise<string> {
   const groq = getGroqClient();
   if (groq) {
@@ -56,7 +56,7 @@ export async function generateGroqText(
 
 export async function generateGroqJson<T = unknown>(
   prompt: string,
-  systemPrompt = "You are GovGuide SL. Return ONLY valid JSON."
+  systemPrompt = "You are GovGuide. Return ONLY valid JSON."
 ): Promise<T> {
   const groq = getGroqClient();
   if (groq) {

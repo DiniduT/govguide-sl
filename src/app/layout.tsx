@@ -53,12 +53,12 @@ export const metadata: Metadata = {
   },
   title: {
     default:
-      "GovGuide SL — Sri Lankan Government Service, Form & Document Checklist Guide",
-    template: "%s | GovGuide SL",
+      "GovGuide — Sri Lankan Government Service, Form & Document Checklist Guide",
+    template: "%s | GovGuide",
   },
   description:
-    "GovGuide SL (GovGuideSL) is Sri Lanka's free trilingual AI-powered public service guide in English, Sinhala, and Tamil. Find verified .gov.lk document checklists, fees, forms, and office locations for NIC, Passport, Driving License, Birth Certificate, Police Clearance, Divisional Secretariat, Postal Codes, Holidays, and 1919 GIC support.",
-  applicationName: "GovGuide SL",
+    "GovGuide (GovGuide) is Sri Lanka's free trilingual AI-powered public service guide in English, Sinhala, and Tamil. Find verified .gov.lk document checklists, fees, forms, and office locations for NIC, Passport, Driving License, Birth Certificate, Police Clearance, Divisional Secretariat, Postal Codes, Holidays, and 1919 GIC support.",
+  applicationName: "GovGuide",
   alternates: {
     canonical: SITE_URL,
   },
@@ -75,9 +75,9 @@ export const metadata: Metadata = {
   },
   keywords: [
     // Brand & Core Variations
-    "GovGuide SL",
-    "GovGuideSL",
-    "Gov Guide SL",
+    "GovGuide",
+    "GovGuide",
+    "GovGuide",
     "GovGuide Sri Lanka",
     "Sri Lanka government services",
     "Sri Lanka government forms",
@@ -162,17 +162,17 @@ export const metadata: Metadata = {
   ],
   manifest: "/manifest.json",
   openGraph: {
-    title: "GovGuide SL — Sri Lankan Government Service & Form Guide",
+    title: "GovGuide — Sri Lankan Government Service & Form Guide",
     description:
       "Step-by-step document checklists, official .gov.lk portals, fee breakdowns, DS offices, Postal Codes, Holidays, and AI assistant in Sinhala, Tamil, and English.",
     url: SITE_URL,
-    siteName: "GovGuide SL",
+    siteName: "GovGuide",
     type: "website",
     locale: "en_LK",
   },
   twitter: {
     card: "summary_large_image",
-    title: "GovGuide SL — Sri Lankan Government Service & Form Guide",
+    title: "GovGuide — Sri Lankan Government Service & Form Guide",
     description:
       "Verified .gov.lk checklists, fees, forms & AI assistance for Sri Lankan citizens in English, Sinhala & Tamil.",
   },
@@ -214,15 +214,15 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "WebSite",
-                name: "GovGuide SL",
-                alternateName: ["GovGuideSL", "Gov Guide SL", "GovGuide Sri Lanka"],
+                name: "GovGuide",
+                alternateName: ["GovGuide", "GovGuide", "GovGuide Sri Lanka"],
                 url: SITE_URL,
                 inLanguage: ["en", "si", "ta"],
               },
               {
                 "@context": "https://schema.org",
                 "@type": "WebApplication",
-                name: "GovGuide SL",
+                name: "GovGuide",
                 url: SITE_URL,
                 applicationCategory: "CitizenUtilityApplication",
                 operatingSystem: "Web, Android",

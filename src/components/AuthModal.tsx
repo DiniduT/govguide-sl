@@ -44,7 +44,7 @@ const COPY: Record<
   }
 > = {
   en: {
-    signInTitle: "Sign in to GovGuide SL",
+    signInTitle: "Sign in to GovGuide",
     signUpTitle: "Create your Citizen Account",
     subtitle: "Save your document checklists and bookmarked services across devices.",
     googleBtn: "Continue with Google",
@@ -66,7 +66,7 @@ const COPY: Record<
     genericError: "Authentication failed. Please check your details and try again.",
   },
   si: {
-    signInTitle: "GovGuide SL වෙත පිවිසෙන්න",
+    signInTitle: "GovGuide වෙත පිවිසෙන්න",
     signUpTitle: "ඔබගේ පුරවැසි ගිණුම සාදන්න",
     subtitle: "ඔබගේ ලේඛන පිරික්සුම් ලැයිස්තු සහ සුරැකි සේවා උපාංග අතර සුරකින්න.",
     googleBtn: "Google සමඟ ඉදිරියට යන්න",
@@ -88,7 +88,7 @@ const COPY: Record<
     genericError: "පිවිසීම අසාර්ථක විය. කරුණාකර ඔබගේ තොරතුරු පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
   },
   ta: {
-    signInTitle: "GovGuide SL இல் உள்நுழையவும்",
+    signInTitle: "GovGuide இல் உள்நுழையவும்",
     signUpTitle: "உங்கள் குடிமகன் கணக்கை உருவாக்கவும்",
     subtitle: "உங்கள் ஆவண சரிபார்ப்பு பட்டியல்கள் மற்றும் சேமித்த சேவைகளை சாதனங்களில் ஒத்திசைக்கவும்.",
     googleBtn: "Google உடன் தொடரவும்",

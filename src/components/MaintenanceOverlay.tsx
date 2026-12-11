@@ -12,7 +12,7 @@ const CONTENT: Record<
     badge: "SYSTEM UPDATE IN PROGRESS",
     title: "Service Under Maintenance",
     message:
-      "We are currently updating GovGuide SL with the latest Sri Lankan government service details and improvements.",
+      "We are currently updating GovGuide with the latest Sri Lankan government service details and improvements.",
     sub: "Please check back in a few minutes. The app will automatically resume once completed.",
     retry: "Check Again",
   },
@@ -28,7 +28,7 @@ const CONTENT: Record<
     badge: "கணினி புதுப்பிப்பு நடைபெறுகிறது",
     title: "சேவை பராமரிப்பில் உள்ளது",
     message:
-      "இலங்கை அரச சேவை விவரங்கள் மற்றும் புதிய மேம்பாடுகளுடன் GovGuide SL தற்போது புதுப்பிக்கப்படுகிறது.",
+      "இலங்கை அரச சேவை விவரங்கள் மற்றும் புதிய மேம்பாடுகளுடன் GovGuide தற்போது புதுப்பிக்கப்படுகிறது.",
     sub: "சில நிமிடங்களில் மீண்டும் முயற்சிக்கவும். புதுப்பிப்பு முடிந்ததும் செயலி தானாகவே இயங்கும்.",
     retry: "மீண்டும் சரிபார்க்கவும்",
   },

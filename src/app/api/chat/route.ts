@@ -170,9 +170,9 @@ export async function POST(req: NextRequest) {
 
       if (!isGovTopic) {
         const invalidMsg: Record<Language, string> = {
-          en: "⚠️ Invalid query. GovGuide SL only assists with official Sri Lankan government and public services (such as NIC, Passport, Birth Certificate, Driving License, or Land Registry). Please ask about a government service.",
-          si: "⚠️ වලංගු නොවන සෙවුමකි. GovGuide SL සහාය දක්වන්නේ ශ්‍රී ලංකා රජයේ නිල සේවාවන් (උදා: ජාතික හැඳුනුම්පත, විදේශ ගමන් බලපත්‍රය, උප්පැන්න සහතික, රියදුරු බලපත්‍ර) සඳහා පමණි. කරුණාකර රජයේ සේවාවක් පිළිබඳව විමසන්න.",
-          ta: "⚠️ செல்லுபடியாகாத தேடல். GovGuide SL இலங்கை அரசாங்கத்தின் அதிகாரப்பூர்வ சேவைகளுக்கு (NIC, கடவுச்சீட்டு, பிறப்புச் சான்றிதழ், சாரதி அனுமதிப்பத்திரம் போன்றவை) மட்டுமே உதவுகிறது. தயவுசெய்து அரசாங்க சேவை குறித்து கேட்கவும்.",
+          en: "⚠️ Invalid query. GovGuide only assists with official Sri Lankan government and public services (such as NIC, Passport, Birth Certificate, Driving License, or Land Registry). Please ask about a government service.",
+          si: "⚠️ වලංගු නොවන සෙවුමකි. GovGuide සහාය දක්වන්නේ ශ්‍රී ලංකා රජයේ නිල සේවාවන් (උදා: ජාතික හැඳුනුම්පත, විදේශ ගමන් බලපත්‍රය, උප්පැන්න සහතික, රියදුරු බලපත්‍ර) සඳහා පමණි. කරුණාකර රජයේ සේවාවක් පිළිබඳව විමසන්න.",
+          ta: "⚠️ செல்லுபடியாகாத தேடல். GovGuide இலங்கை அரசாங்கத்தின் அதிகாரப்பூர்வ சேவைகளுக்கு (NIC, கடவுச்சீட்டு, பிறப்புச் சான்றிதழ், சாரதி அனுமதிப்பத்திரம் போன்றவை) மட்டுமே உதவுகிறது. தயவுசெய்து அரசாங்க சேவை குறித்து கேட்கவும்.",
         };
 
         return NextResponse.json({
@@ -236,7 +236,7 @@ export async function POST(req: NextRequest) {
           ? "Tamil (தமிழ்)"
           : "English";
 
-    const systemPrompt = `You are GovGuide SL, an expert Sri Lankan Government Services AI Analyst.
+    const systemPrompt = `You are GovGuide, an expert Sri Lankan Government Services AI Analyst.
 Analyze BOTH our verified service record AND the live Google (.gov.lk) search results to directly and thoroughly answer the user's exact question in ${langLabel}.
 RULES:
 1. Do NOT just repeat the basic summary if the user asks a specific follow-up question (such as "are there any other documents?", "is there another process?", special cases, private vs state land, exemptions, furniture transport, urgent processing, or appeals).

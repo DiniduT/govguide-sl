@@ -106,7 +106,7 @@ const COPY: Record<
     toolFormDesc: "Translate & understand official forms",
     popularTitle: "Most Searched Services",
     popularSub: "Jump straight into the checklists citizens use every day",
-    howTitle: "How GovGuide SL Works",
+    howTitle: "How GovGuide Works",
     howSub: "Four simple steps from preparation to submission",
     steps: [
       { title: "Choose a Service", desc: "Pick from 43+ verified Sri Lankan public services." },
@@ -152,7 +152,7 @@ const COPY: Record<
     toolFormDesc: "නිල පෝරම පරිවර්තනය කර තේරුම් ගන්න",
     popularTitle: "වැඩිපුරම සොයන සේවා",
     popularSub: "පුරවැසියන් නිතර භාවිතා කරන සේවා වෙත කෙලින්ම පිවිසෙන්න",
-    howTitle: "GovGuide SL ක්‍රියා කරන ආකාරය",
+    howTitle: "GovGuide ක්‍රියා කරන ආකාරය",
     howSub: "සූදානම් වීමේ සිට ඉදිරිපත් කිරීම දක්වා සරල පියවර 4ක්",
     steps: [
       { title: "සේවාව තෝරන්න", desc: "තහවුරු කළ රාජ්‍ය සේවා 43+ අතරින් තෝරන්න." },
@@ -198,7 +198,7 @@ const COPY: Record<
     toolFormDesc: "அதிகாரப்பூர்வ படிவங்களை மொழிபெயர்க்கவும்",
     popularTitle: "அதிகம் தேடப்படும் சேவைகள்",
     popularSub: "தினசரி பயன்படுத்தப்படும் முக்கிய சேவைகளுக்குச் செல்லுங்கள்",
-    howTitle: "GovGuide SL எவ்வாறு செயல்படுகிறது",
+    howTitle: "GovGuide எவ்வாறு செயல்படுகிறது",
     howSub: "தயாரிப்பு முதல் சமர்ப்பிப்பு வரை 4 எளிய படிகள்",
     steps: [
       { title: "சேவையைத் தேர்ந்தெடுக்கவும்", desc: "43+ சரிபார்க்கப்பட்ட சேவைகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்." },
@@ -583,17 +583,17 @@ export function LandingShowcase({
         </div>
       </section>
 
-      {/* 5. About GovGuide SL */}
+      {/* 5. About GovGuide */}
       <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
         <div className="grid gap-6 md:grid-cols-3">
           <div className="space-y-2 md:col-span-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-teal/10 px-3 py-1 text-xs font-bold text-civic-teal dark:bg-teal-950/60 dark:text-teal-300">
               <ShieldCheck className="h-3.5 w-3.5" />
               {lang === "si"
-                ? "GovGuide SL පිළිබඳව"
+                ? "GovGuide පිළිබඳව"
                 : lang === "ta"
-                  ? "GovGuide SL பற்றி"
-                  : "About GovGuide SL"}
+                  ? "GovGuide பற்றி"
+                  : "About GovGuide"}
             </span>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {lang === "si"
@@ -604,10 +604,10 @@ export function LandingShowcase({
             </h2>
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
               {lang === "si"
-                ? "GovGuide SL යනු ශ්‍රී ලංකාවේ රාජ්‍ය සේවා පහසුවෙන් අවබෝධ කර ගැනීමට නිර්මාණය කළ ස්වාධීන වේදිකාවකි. තහවුරු කළ .gov.lk මූලාශ්‍ර, නොබැඳි PWA සහාය සහ පෞද්ගලිකත්වයට මුල්තැන දෙන නිර්මාණය."
+                ? "GovGuide යනු ශ්‍රී ලංකාවේ රාජ්‍ය සේවා පහසුවෙන් අවබෝධ කර ගැනීමට නිර්මාණය කළ ස්වාධීන වේදිකාවකි. තහවුරු කළ .gov.lk මූලාශ්‍ර, නොබැඳි PWA සහාය සහ පෞද්ගලිකත්වයට මුල්තැන දෙන නිර්මාණය."
                 : lang === "ta"
-                  ? "GovGuide SL என்பது இலங்கை அரச சேவைகளை எளிதாகப் புரிந்துகொள்ள உருவாக்கப்பட்ட சுயாதீன தளமாகும். சரிபார்க்கப்பட்ட .gov.lk ஆதாரங்கள், ஆஃப்லைன் PWA ஆதரவு மற்றும் தனியுரிமைக்கு முன்னுரிமை."
-                  : "GovGuide SL is an independent civic platform built to help Sri Lankans navigate public services with clarity — powered by verified .gov.lk sources, offline PWA support, and a privacy-first design."}
+                  ? "GovGuide என்பது இலங்கை அரச சேவைகளை எளிதாகப் புரிந்துகொள்ள உருவாக்கப்பட்ட சுயாதீன தளமாகும். சரிபார்க்கப்பட்ட .gov.lk ஆதாரங்கள், ஆஃப்லைன் PWA ஆதரவு மற்றும் தனியுரிமைக்கு முன்னுரிமை."
+                  : "GovGuide is an independent civic platform built to help Sri Lankans navigate public services with clarity — powered by verified .gov.lk sources, offline PWA support, and a privacy-first design."}
             </p>
           </div>
           <div className="flex flex-col justify-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200">
@@ -635,7 +635,7 @@ export function LandingShowcase({
         <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
           <div className="text-center sm:text-left">
             <p className="font-bold text-slate-800 dark:text-slate-200">
-              GovGuide SL — Independent Sri Lankan Citizen Guide
+              GovGuide — Independent Sri Lankan Citizen Guide
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
               Not affiliated with the Government of Sri Lanka • Gov Info Center (GIC): 1919

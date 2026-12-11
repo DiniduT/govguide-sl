@@ -309,12 +309,12 @@ function findMatchingServices(
 
 function outOfScopeReply(language: Language): string {
   if (language === "si") {
-    return "සමාවන්න, ඔබ විමසූ රජයේ සේවාව හෝ නීතිමය විස්තරය GovGuide SL හි දැනට තහවුරු කර ඇති දත්ත ගබඩාවේ අඩංගු නොවේ. නිවැරදි නවතම ක්‍රියාපටිපාටි සහ ගාස්තු සඳහා කරුණාකර 1919 රාජ්‍ය තොරතුරු කේන්ද්‍රය (GIC) අමතන්න හෝ gic.gov.lk වෙත පිවිසෙන්න.";
+    return "සමාවන්න, ඔබ විමසූ රජයේ සේවාව හෝ නීතිමය විස්තරය GovGuide හි දැනට තහවුරු කර ඇති දත්ත ගබඩාවේ අඩංගු නොවේ. නිවැරදි නවතම ක්‍රියාපටිපාටි සහ ගාස්තු සඳහා කරුණාකර 1919 රාජ්‍ය තොරතුරු කේන්ද්‍රය (GIC) අමතන්න හෝ gic.gov.lk වෙත පිවිසෙන්න.";
   }
   if (language === "ta") {
-    return "மன்னிக்கவும், நீங்கள் கேட்ட அரசாங்க சேவை அல்லது விதிமுறை GovGuide SL இன் தற்போதைய சரிபார்க்கப்பட்ட தரவுத்தளத்தில் இல்லை. துல்லியமான நடைமுறைகள் மற்றும் கட்டணங்களை அறிய தயவுசெய்து 1919 அரசாங்க தகவல் நிலையத்தை (GIC) அழைக்கவும் அல்லது gic.gov.lk இணையதளத்தைப் பார்வையிடவும்.";
+    return "மன்னிக்கவும், நீங்கள் கேட்ட அரசாங்க சேவை அல்லது விதிமுறை GovGuide இன் தற்போதைய சரிபார்க்கப்பட்ட தரவுத்தளத்தில் இல்லை. துல்லியமான நடைமுறைகள் மற்றும் கட்டணங்களை அறிய தயவுசெய்து 1919 அரசாங்க தகவல் நிலையத்தை (GIC) அழைக்கவும் அல்லது gic.gov.lk இணையதளத்தைப் பார்வையிடவும்.";
   }
-  return "I cannot verify rules or fees for that request because it is outside GovGuide SL's current verified dataset. Please call the 1919 Government Information Centre (GIC) hotline or check gic.gov.lk for official guidance.";
+  return "I cannot verify rules or fees for that request because it is outside GovGuide's current verified dataset. Please call the 1919 Government Information Centre (GIC) hotline or check gic.gov.lk for official guidance.";
 }
 
 /**

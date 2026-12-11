@@ -10,7 +10,7 @@ export default function GlobalError({
     <html lang="en">
       <body className="flex min-h-screen items-center justify-center bg-[#FAF9F6] p-4 text-zinc-900">
         <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 text-center shadow-lg">
-          <h2 className="text-lg font-bold">GovGuide SL — Recovery Mode</h2>
+          <h2 className="text-lg font-bold">GovGuide — Recovery Mode</h2>
           <p className="mt-2 text-xs leading-relaxed text-zinc-600">
             A temporary error occurred. Tap below to reload the latest version.
             <br />

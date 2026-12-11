@@ -166,7 +166,7 @@ export function ServiceDetailDrawer({
 
   function buildChecklistSummaryText() {
     const lines: string[] = [
-      `*GovGuide SL — ${service.title[language]}*`,
+      `*GovGuide — ${service.title[language]}*`,
       `🏛️ ${service.department[language]}`,
       `📊 Readiness: ${completedCount}/${allDocIds.length} (${progressPct}%)`,
       "",
@@ -260,7 +260,7 @@ export function ServiceDetailDrawer({
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>${esc(service.title[language] || service.title.en)} - GovGuide SL</title>
+  <title>${esc(service.title[language] || service.title.en)} - GovGuide</title>
   <style>
     @page { size: A4; margin: 16mm; }
     body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; line-height: 1.5; margin: 0; padding: 0; }
@@ -284,7 +284,7 @@ export function ServiceDetailDrawer({
 <body>
   <div class="header">
     <div>
-      <div class="brand">GovGuide SL • Official Citizen Checklist</div>
+      <div class="brand">GovGuide • Official Citizen Checklist</div>
       <h1>${esc(service.title[language] || service.title.en)}</h1>
       <p class="dept">${esc(service.department[language] || service.department.en)}</p>
     </div>

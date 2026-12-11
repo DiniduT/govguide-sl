@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About Us & Contact",
   description:
-    "Learn about GovGuide SL, our mission to make Sri Lankan public services accessible in English, Sinhala, and Tamil, and how to contact us.",
+    "Learn about GovGuide, our mission to make Sri Lankan public services accessible in English, Sinhala, and Tamil, and how to contact us.",
 };
 
 export default function AboutPage() {
@@ -17,7 +17,7 @@ export default function AboutPage() {
               Our Mission
             </p>
             <h1 className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
-              About GovGuide SL
+              About GovGuide
             </h1>
           </div>
           <Link
@@ -30,7 +30,7 @@ export default function AboutPage() {
 
         <section className="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           <p>
-            <strong>GovGuide SL</strong> was created with a simple goal: to
+            <strong>GovGuide</strong> was created with a simple goal: to
             help every Sri Lankan citizen prepare for government services
             without confusion, repeated office visits, or missing documents.
           </p>
@@ -38,12 +38,12 @@ export default function AboutPage() {
             Whether you are applying for a National Identity Card (NIC),
             renewing a Passport or Driving License, requesting a certified Birth
             Certificate, or locating your nearest Divisional Secretariat office,
-            GovGuide SL organizes official requirements into clear, interactive
+            GovGuide organizes official requirements into clear, interactive
             checklists in <strong>English, සිංහල, and தமிழ்</strong>.
           </p>
 
           <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
-            <strong>Important Notice:</strong> GovGuide SL is an independent
+            <strong>Important Notice:</strong> GovGuide is an independent
             community initiative and is not an official government entity. For
             official inquiries, please contact the Sri Lanka Government
             Information Center (GIC) by dialing <strong>1919</strong>.

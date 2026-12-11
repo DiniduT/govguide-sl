@@ -613,11 +613,11 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   async function handleShareApp() {
     const shareUrl = window.location.origin;
     const shareText =
-      "GovGuide SL — Sri Lanka Citizen Guide for NIC, Passport, Driving License, Postal Codes & Official .gov.lk Portals:";
+      "GovGuide — Sri Lanka Citizen Guide for NIC, Passport, Driving License, Postal Codes & Official .gov.lk Portals:";
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "GovGuide SL",
+          title: "GovGuide",
           text: shareText,
           url: shareUrl,
         });
@@ -1138,7 +1138,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
             <button
               type="button"
               onClick={() => void handleShareApp()}
-              title="Share GovGuide SL"
+              title="Share GovGuide"
               aria-label="Share App"
               className="flex items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-2.5 text-slate-700 shadow-2xs transition hover:border-[#8D153A] hover:text-[#8D153A] active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-amber-400 dark:hover:text-amber-400"
             >

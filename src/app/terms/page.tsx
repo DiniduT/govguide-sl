@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Terms of Service & Disclaimer",
   description:
-    "Terms of Service and official disclaimer for GovGuide SL Sri Lankan Citizen Guide.",
+    "Terms of Service and official disclaimer for GovGuide Sri Lankan Citizen Guide.",
 };
 
 export default function TermsPage() {
@@ -37,7 +37,7 @@ export default function TermsPage() {
             1. Acceptance of Terms
           </h2>
           <p>
-            By accessing or using GovGuide SL (
+            By accessing or using GovGuide (
             <strong>https://govguide-sl.vercel.app</strong>), you agree to be
             bound by these Terms of Service. If you do not agree, please
             discontinue use of the platform.
@@ -47,7 +47,7 @@ export default function TermsPage() {
             2. Non-Government Informational Purpose Only
           </h2>
           <p>
-            GovGuide SL is an independent informational tool designed to
+            GovGuide is an independent informational tool designed to
             simplify public service procedures in Sri Lanka. While we strive to
             keep document checklists, stamp duties, processing times, and
             department contacts accurate based on official{" "}
@@ -73,7 +73,7 @@ export default function TermsPage() {
             4. Limitation of Liability
           </h2>
           <p>
-            GovGuide SL and its creators shall not be held liable for any
+            GovGuide and its creators shall not be held liable for any
             delays, rejected applications, financial loss, or inconvenience
             arising from reliance on information published on this website.
           </p>
