@@ -359,6 +359,17 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         }
       } catch {}
     })();
+    void (async () => {
+      try {
+        const approvedSnap = await getDocs(collection(db, "services"));
+        const approvedRemote = approvedSnap.docs.map(
+          (d) => d.data() as ServiceRecord
+        );
+        if (approvedRemote.length > 0) {
+          setServices((prev) => dedupeServiceList([...approvedRemote, ...prev]));
+        }
+      } catch {}
+    })();
   }, []);
 
   useEffect(() => {
