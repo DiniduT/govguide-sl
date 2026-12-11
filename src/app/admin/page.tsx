@@ -161,9 +161,10 @@ export default function AdminPage() {
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-");
-      const newRecord: ServiceRecord = {
+      const newRecord = {
         id: `${slug}-${Date.now()}`,
         category,
+        last_verified_date: new Date().toISOString().split("T")[0],
         title: {
           en: titleEn.trim(),
           si: titleSi.trim() || titleEn.trim(),
@@ -196,7 +197,7 @@ export default function AdminPage() {
           photo_specifications: { en: "", si: "", ta: "" },
         },
         step_by_step_process: [],
-      };
+      } as ServiceRecord;
 
       await setDoc(doc(db, "services", newRecord.id), newRecord);
       setTitleEn("");
