@@ -17,7 +17,6 @@ import {
   Filter,
   Globe,
   GraduationCap,
-  HelpCircle,
   Home,
   IdCard,
   Landmark,
@@ -36,7 +35,6 @@ import {
   Sparkles,
   Star,
   Wifi,
-  WifiOff,
   X,
   Zap,
 } from "lucide-react";
@@ -54,7 +52,6 @@ import { AiAssistantView } from "./AiAssistantView";
 import { PortalsView } from "./PortalsView";
 import { CitizenToolsView } from "./CitizenToolsView";
 import { HotlinesView } from "./HotlinesView";
-import { GovGuideHubView } from "./GovGuideHubView";
 import { ThemeToggle } from "./ThemeToggle";
 import { AuthModal } from "./AuthModal";
 import { LandingShowcase } from "./LandingShowcase";
@@ -92,7 +89,8 @@ function getCategoryTheme(category: string) {
         topBar: "from-[#8D153A] via-rose-500 to-[#FFBE29]",
         iconBg:
           "bg-gradient-to-br from-[#8D153A] to-rose-600 text-white shadow-sm",
-        pillBg: "bg-rose-50 text-[#8D153A] border-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/50",
+        pillBg:
+          "bg-rose-50 text-[#8D153A] border-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/50",
         ringHover: "hover:border-[#8D153A]/45",
       };
     case "vehicles":
@@ -101,7 +99,8 @@ function getCategoryTheme(category: string) {
         topBar: "from-[#EB7400] via-amber-500 to-[#FFBE29]",
         iconBg:
           "bg-gradient-to-br from-[#EB7400] to-amber-500 text-white shadow-sm",
-        pillBg: "bg-amber-50 text-amber-900 border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/50",
+        pillBg:
+          "bg-amber-50 text-amber-900 border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/50",
         ringHover: "hover:border-amber-400/70",
       };
     case "business-tax":
@@ -110,7 +109,8 @@ function getCategoryTheme(category: string) {
         topBar: "from-indigo-600 via-sky-500 to-cyan-400",
         iconBg:
           "bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-sm",
-        pillBg: "bg-indigo-50 text-indigo-800 border-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/50",
+        pillBg:
+          "bg-indigo-50 text-indigo-800 border-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/50",
         ringHover: "hover:border-indigo-400/60",
       };
     case "land-utilities":
@@ -119,7 +119,8 @@ function getCategoryTheme(category: string) {
         topBar: "from-[#00534E] via-emerald-500 to-teal-400",
         iconBg:
           "bg-gradient-to-br from-[#00534E] to-emerald-600 text-white shadow-sm",
-        pillBg: "bg-emerald-50 text-[#00534E] border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/50",
+        pillBg:
+          "bg-emerald-50 text-[#00534E] border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/50",
         ringHover: "hover:border-emerald-400/60",
       };
     case "welfare-education":
@@ -128,7 +129,8 @@ function getCategoryTheme(category: string) {
         topBar: "from-violet-600 via-fuchsia-500 to-rose-400",
         iconBg:
           "bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-sm",
-        pillBg: "bg-violet-50 text-violet-800 border-violet-200/80 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/50",
+        pillBg:
+          "bg-violet-50 text-violet-800 border-violet-200/80 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/50",
         ringHover: "hover:border-violet-400/60",
       };
     case "health-environment":
@@ -137,7 +139,8 @@ function getCategoryTheme(category: string) {
         topBar: "from-teal-600 via-green-500 to-lime-400",
         iconBg:
           "bg-gradient-to-br from-teal-600 to-green-600 text-white shadow-sm",
-        pillBg: "bg-teal-50 text-teal-900 border-teal-200/80 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/50",
+        pillBg:
+          "bg-teal-50 text-teal-900 border-teal-200/80 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/50",
         ringHover: "hover:border-teal-400/60",
       };
     case "employment-legal":
@@ -146,7 +149,8 @@ function getCategoryTheme(category: string) {
         topBar: "from-sky-700 via-blue-600 to-indigo-500",
         iconBg:
           "bg-gradient-to-br from-sky-700 to-blue-600 text-white shadow-sm",
-        pillBg: "bg-sky-50 text-sky-900 border-sky-200/80 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/50",
+        pillBg:
+          "bg-sky-50 text-sky-900 border-sky-200/80 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/50",
         ringHover: "hover:border-sky-400/60",
       };
     default:
@@ -154,7 +158,8 @@ function getCategoryTheme(category: string) {
         icon: BookOpenCheck,
         topBar: "from-slate-700 to-slate-500",
         iconBg: "bg-slate-700 text-white",
-        pillBg: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700",
+        pillBg:
+          "bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700",
         ringHover: "hover:border-slate-300",
       };
   }
@@ -172,13 +177,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   );
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [isListening, setIsListening] = useState(false);
-  const [largeText, setLargeText] = useState(false);
-
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.style.fontSize = largeText ? "18.5px" : "16px";
-    }
-  }, [largeText]);
 
   const [language, setLanguage] = useState<Language>("en");
   const isOnline = useOnlineStatus();
@@ -216,7 +214,9 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   const [fetchingAiService, setFetchingAiService] = useState(false);
   const [discoverStatus, setDiscoverStatus] = useState("");
   const [discoverError, setDiscoverError] = useState<string | null>(null);
-  const [existingMatchNotice, setExistingMatchNotice] = useState<string | null>(null);
+  const [existingMatchNotice, setExistingMatchNotice] = useState<string | null>(
+    null
+  );
   const [quickAccessPage, setQuickAccessPage] = useState(0);
   const [hydrated, setHydrated] = useState(false);
 
@@ -255,9 +255,8 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
     const qLower = query.trim().toLowerCase();
     const qKey = normalizeServiceKey(query);
     const qTokens = qKey ? qKey.split(" ") : [];
-    const isEntryQuery = /\b(entry|complaint|report|lost|theft|stolen|incident)\b/i.test(
-      qLower
-    );
+    const isEntryQuery =
+      /\b(entry|complaint|report|lost|theft|stolen|incident)\b/i.test(qLower);
 
     const searchPool = (
       list: ServiceRecord[],
@@ -273,7 +272,9 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         }
         if (isEntryQuery && /\bclearance\b/i.test(svc.title.en)) continue;
         if (qTokens.length === 0) continue;
-        const svcTokens = normalizeServiceKey(svc.title.en).split(" ").filter(Boolean);
+        const svcTokens = normalizeServiceKey(svc.title.en)
+          .split(" ")
+          .filter(Boolean);
         const svcSet = new Set(svcTokens);
         const overlap = qTokens.filter((t) => svcSet.has(t)).length;
         const union = new Set([...qTokens, ...svcTokens]).size;
@@ -291,7 +292,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
       searchPool(services, "main") || searchPool(pendingServices, "explored")
     );
   }
-
   useEffect(() => {
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -326,7 +326,9 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
     try {
       const raw = window.localStorage.getItem("govguide_discovered_services_v1");
       if (raw) {
-        const parsed = JSON.parse(raw) as Array<ServiceRecord & { raw_user_query?: string }>;
+        const parsed = JSON.parse(raw) as Array<
+          ServiceRecord & { raw_user_query?: string }
+        >;
         if (Array.isArray(parsed) && parsed.length > 0) {
           const cleaned = dedupeServiceList(parsed);
           setPendingServices(cleaned);
@@ -470,8 +472,10 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         if (data.alreadyExists) {
           const allCombined = [...services, ...pendingServices];
           const matchedSvc =
-            (data.matchedId && allCombined.find((s) => s.id === data.matchedId)) ||
-            (data.service && allCombined.find((s) => s.id === data.service?.id)) ||
+            (data.matchedId &&
+              allCombined.find((s) => s.id === data.matchedId)) ||
+            (data.service &&
+              allCombined.find((s) => s.id === data.service?.id)) ||
             data.service;
           if (matchedSvc) {
             const isMain = services.some((s) => s.id === matchedSvc.id);
@@ -814,7 +818,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
   }, [initialData.verified_sources, services]);
 
   const uniquePortalCount = dynamicVerifiedSources.length;
-
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const searchParam =
@@ -1066,7 +1069,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
     setActiveView("assistant");
   }
 
-  // Live SL Gov Office Hours & Expiry Alert Check
   const [expiringAlerts, setExpiringAlerts] = useState<
     Array<{ id: string; type: string; label: string; daysLeft: number }>
   >([]);
@@ -1107,10 +1109,68 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
     }
   })();
 
-  return (
-    <div className={`min-h-screen w-full max-w-full overflow-x-hidden flex flex-col pb-28 sm:pb-12 lang-${language}`}>
+  const navItems: Array<{
+    id: ActiveView;
+    icon: typeof Home;
+    label: string;
+  }> = [
+    {
+      id: "home",
+      icon: Home,
+      label: language === "si" ? "මුල් පිටුව" : language === "ta" ? "முகப்பு" : "Home",
+    },
+    {
+      id: "services",
+      icon: BookOpenCheck,
+      label: t.navServices,
+    },
+    {
+      id: "assistant",
+      icon: MessageSquareText,
+      label: t.navAssistant,
+    },
+    {
+      id: "portals",
+      icon: Globe,
+      label: t.navPortals,
+    },
+    {
+      id: "tools",
+      icon: Calculator,
+      label: language === "si" ? "මෙවලම්" : language === "ta" ? "கருவிகள்" : "Tools",
+    },
+    {
+      id: "ds-offices",
+      icon: Building2,
+      label:
+        language === "si"
+          ? "ප්‍රාදේශීය ලේකම්"
+          : language === "ta"
+            ? "பிரதேச செயலகம்"
+            : "DS Offices",
+    },
+    {
+      id: "news",
+      icon: Newspaper,
+      label: language === "si" ? "පුවත්" : language === "ta" ? "செய்திகள்" : "News",
+    },
+    {
+      id: "hotlines",
+      icon: PhoneCall,
+      label:
+        language === "si"
+          ? "හදිසි අංක"
+          : language === "ta"
+            ? "அவசர எண்கள்"
+            : "Hotlines",
+    },
+  ];
 
-      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-xl shadow-2xs dark:border-slate-800 dark:bg-[#0B0F19]/90">
+  return (
+    <div
+      className={`min-h-screen w-full max-w-full overflow-x-hidden flex flex-col pb-28 sm:pb-12 lang-${language}`}
+    >
+      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/95 backdrop-blur-xl shadow-2xs dark:border-slate-800 dark:bg-[#0B0F19]/95">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <button
@@ -1138,10 +1198,22 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isSlOfficeOpen ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                        isSlOfficeOpen
+                          ? "bg-emerald-500 animate-pulse"
+                          : "bg-amber-500"
                       }`}
                     />
-                    {isSlOfficeOpen ? "Offices Open" : "Offices Closed"}
+                    {isSlOfficeOpen
+                      ? language === "si"
+                        ? "කාර්යාල විවෘතයි"
+                        : language === "ta"
+                          ? "திறந்துள்ளது"
+                          : "Offices Open"
+                      : language === "si"
+                        ? "කාර්යාල වසා ඇත"
+                        : language === "ta"
+                          ? "மூடப்பட்டுள்ளது"
+                          : "Offices Closed"}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
@@ -1179,10 +1251,8 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               ))}
             </div>
 
-            {/* Theme Toggle */}
             <ThemeToggle />
 
-            {/* Share App Button */}
             <button
               type="button"
               onClick={() => void handleShareApp()}
@@ -1193,7 +1263,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               <Share2 className="h-4 w-4" />
             </button>
 
-            {/* Auth / Profile Button */}
             {user &&
               (user.email?.toLowerCase() === "dinidut20@gmail.com" ||
                 (process.env.NEXT_PUBLIC_ADMIN_EMAIL &&
@@ -1209,7 +1278,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               )}
 
             {user ? (
-              <div className="relative">
+              <div className="relative flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((v) => !v)}
@@ -1226,13 +1295,32 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       {(user.displayName || user.email || "U")[0].toUpperCase()}
                     </span>
                   )}
-                  <span className="hidden max-w-[90px] truncate sm:inline">
+                  <span className="max-w-[85px] truncate">
                     {user.displayName || user.email?.split("@")[0]}
                   </span>
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (auth) void signOut(auth);
+                    setProfileMenuOpen(false);
+                  }}
+                  title="Sign Out"
+                  className="inline-flex items-center gap-1 rounded-2xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 active:scale-95 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>
+                    {language === "si"
+                      ? "ඉවත්වන්න"
+                      : language === "ta"
+                        ? "வெளியேறு"
+                        : "Sign Out"}
+                  </span>
+                </button>
+
                 {profileMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                  <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
                     <button
                       type="button"
                       onClick={() => {
@@ -1244,17 +1332,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     >
                       <Star className="h-3.5 w-3.5 text-amber-500" />
                       Saved Services ({savedIds.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (auth) void signOut(auth);
-                        setProfileMenuOpen(false);
-                      }}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Sign Out
                     </button>
                   </div>
                 )}
@@ -1272,116 +1349,27 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           </div>
         </div>
 
-        {/* Desktop Tab Bar (Clean Pill Highlight) */}
-        <div className="mx-auto hidden max-w-6xl px-4 sm:px-6 sm:flex items-center gap-1.5 py-2 border-t border-slate-100/90 dark:border-slate-800">
-          <button
-            type="button"
-            onClick={() => setActiveView("home")}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-              activeView === "home"
-                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
-                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
-            }`}
-          >
-            <Home className="h-4 w-4" />
-            <span>
-              {language === "si"
-                ? "මුල් පිටුව"
-                : language === "ta"
-                  ? "முகப்பு"
-                  : "Home"}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView("services")}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-              activeView === "services"
-                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
-                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
-            }`}
-          >
-            <BookOpenCheck className="h-4 w-4" />
-            <span>{t.navServices}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView("assistant")}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-              activeView === "assistant"
-                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
-                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
-            }`}
-          >
-            <MessageSquareText className="h-4 w-4" />
-            <span>{t.navAssistant}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView("portals")}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-              activeView === "portals"
-                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
-                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
-            }`}
-          >
-            <Globe className="h-4 w-4" />
-            <span>{t.navPortals}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView("tools")}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-              activeView === "tools"
-                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
-                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
-            }`}
-          >
-            <Calculator className="h-4 w-4" />
-            <span>
-              {language === "si"
-                ? "මෙවලම් (Tools)"
-                : language === "ta"
-                  ? "கருவிகள்"
-                  : "Tools"}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView("ds-offices")}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-              activeView === "ds-offices"
-                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
-                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
-            }`}
-          >
-            <Building2 className="h-4 w-4" />
-            <span>
-              {language === "si"
-                ? "ප්‍රාදේශීය ලේකම්"
-                : language === "ta"
-                  ? "பிரதேச செயலகம்"
-                  : "DS Offices"}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView("news")}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-              activeView === "news"
-                ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
-                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
-            }`}
-          >
-            <Newspaper className="h-4 w-4" />
-            <span>
-              {language === "si"
-                ? "පුවත්"
-                : language === "ta"
-                  ? "செய்திகள்"
-                  : "News"}
-            </span>
-          </button>
+        {/* All-Views Navigation Strip (Visible on Desktop AND Mobile Homepage) */}
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 border-t border-slate-100/90 dark:border-slate-800">
+          {navItems.map((nav) => {
+            const NavIcon = nav.icon;
+            const active = activeView === nav.id;
+            return (
+              <button
+                key={nav.id}
+                type="button"
+                onClick={() => setActiveView(nav.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold transition ${
+                  active
+                    ? "bg-rose-50 text-[#8D153A] shadow-2xs ring-1 ring-rose-200/80 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200"
+                }`}
+              >
+                <NavIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <span>{nav.label}</span>
+              </button>
+            );
+          })}
         </div>
       </header>
       <HotlineBanner
@@ -1467,15 +1455,19 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       <ListChecks className="h-3.5 w-3.5 text-civic-maroon dark:text-amber-400" />
                       <strong>{services.length}</strong> {t.totalServicesLabel}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setActiveView("portals")}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1 text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    >
                       <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       <strong>{uniquePortalCount}</strong>{" "}
                       {language === "si"
-                        ? ".gov.lk වෙබ් අඩවි"
+                        ? ".gov.lk වෙබ් අඩවි →"
                         : language === "ta"
-                          ? ".gov.lk தளங்கள்"
-                          : ".gov.lk Portals"}
-                    </span>
+                          ? ".gov.lk தளங்கள் →"
+                          : ".gov.lk Portals →"}
+                    </button>
                     <a
                       href="tel:1919"
                       className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-slate-700 transition hover:border-civic-maroon/40 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-amber-400/40"
@@ -1846,6 +1838,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 </button>
               </div>
             )}
+
             <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/90 p-2 shadow-xs backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/90">
               <div className="flex w-full items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <button
@@ -2056,6 +2049,9 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     allDocIds.length > 0 && readyCount === allDocIds.length;
                   const primaryFee =
                     service.official_fees_lkr?.[language]?.[0] ?? "";
+                  const portalHref =
+                    service.official_portal_url ||
+                    service.online_service?.online_url;
 
                   return (
                     <article
@@ -2125,11 +2121,23 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                               {service.step_by_step_process?.length ?? 0}{" "}
                               {t.stepsCountLabel}
                             </span>
-                            {service.online_service?.is_available && (
-                              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-1 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
-                                <Wifi className="h-3 w-3" />
-                                Online
-                              </span>
+                            {portalHref && (
+                              <a
+                                href={portalHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-1 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                              >
+                                <Globe className="h-3 w-3" />
+                                <span>
+                                  {language === "si"
+                                    ? "නිල වෙබ් අඩවිය ↗"
+                                    : language === "ta"
+                                      ? "அதிகாரப்பூர்வ தளம் ↗"
+                                      : "Official Portal ↗"}
+                                </span>
+                              </a>
                             )}
                           </div>
 
@@ -2227,7 +2235,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
             services={[...services, ...pendingServices]}
           />
         )}
-
       </main>
 
       {isFilterModalOpen && (
@@ -2251,7 +2258,11 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                         : "Filter & Sort Services"}
                   </h3>
                   <p className="text-[11px] text-rose-100">
-                    {filteredServices.length} of {services.length} services match
+                    {language === "si"
+                      ? `සේවා ${services.length} න් ${filteredServices.length} ක් ගැලපේ`
+                      : language === "ta"
+                        ? `${services.length} சேவைகளில் ${filteredServices.length} பொருந்துகிறது`
+                        : `${filteredServices.length} of ${services.length} services match`}
                   </p>
                 </div>
               </div>
@@ -2266,9 +2277,15 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
 
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
               <div className="space-y-2">
-                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                  <BookOpenCheck className="h-3.5 w-3.5 text-[#8D153A]" />
-                  <span>Category</span>
+                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <BookOpenCheck className="h-3.5 w-3.5 text-[#8D153A] dark:text-amber-400" />
+                  <span>
+                    {language === "si"
+                      ? "ප්‍රවර්ගය (Category)"
+                      : language === "ta"
+                        ? "பிரிவு (Category)"
+                        : "Category"}
+                  </span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {categories.map((cat) => (
@@ -2282,7 +2299,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
                         selectedCategory === cat.id
                           ? "bg-[#8D153A] text-white shadow-xs"
-                          : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                          : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                       }`}
                     >
                       <span>{cat.label}</span>
@@ -2293,17 +2310,55 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                  <ArrowUpDown className="h-3.5 w-3.5 text-[#8D153A]" />
-                  <span>Sort Order</span>
+                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <ArrowUpDown className="h-3.5 w-3.5 text-[#8D153A] dark:text-amber-400" />
+                  <span>
+                    {language === "si"
+                      ? "පෙළගැස්වීම (Sort Order)"
+                      : language === "ta"
+                        ? "வரிசைப்படுத்தல் (Sort Order)"
+                        : "Sort Order"}
+                  </span>
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: "default", label: "Recommended" },
-                      { id: "az", label: "Name (A → Z)" },
-                      { id: "docs", label: "Fewest Documents" },
-                      { id: "readiness", label: "Checklist Progress %" },
+                      {
+                        id: "default",
+                        label:
+                          language === "si"
+                            ? "නිර්දේශිත"
+                            : language === "ta"
+                              ? "பரிந்துரைக்கப்பட்டவை"
+                              : "Recommended",
+                      },
+                      {
+                        id: "az",
+                        label:
+                          language === "si"
+                            ? "නම අනුව (A → Z)"
+                            : language === "ta"
+                              ? "பெயர் (A → Z)"
+                              : "Name (A → Z)",
+                      },
+                      {
+                        id: "docs",
+                        label:
+                          language === "si"
+                            ? "අඩුම ලියකියවිලි"
+                            : language === "ta"
+                              ? "குறைந்த ஆவணங்கள்"
+                              : "Fewest Documents",
+                      },
+                      {
+                        id: "readiness",
+                        label:
+                          language === "si"
+                            ? "සූදානම් ප්‍රතිශතය %"
+                            : language === "ta"
+                              ? "ஆவண தயார்நிலை %"
+                              : "Checklist Progress %",
+                      },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -2312,8 +2367,8 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                       onClick={() => setSortBy(opt.id)}
                       className={`rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition ${
                         sortBy === opt.id
-                          ? "border-[#8D153A] bg-rose-50 text-[#8D153A]"
-                          : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                          ? "border-[#8D153A] bg-rose-50 text-[#8D153A] dark:border-amber-400 dark:bg-amber-400/15 dark:text-amber-300"
+                          : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                       }`}
                     >
                       {opt.label}
@@ -2323,9 +2378,15 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                   <Zap className="h-3.5 w-3.5 text-amber-500" />
-                  <span>Service Type &amp; Processing Speed</span>
+                  <span>
+                    {language === "si"
+                      ? "සේවා වර්ගය සහ වේගය"
+                      : language === "ta"
+                        ? "சேவை வகை & வேகம்"
+                        : "Service Type & Processing Speed"}
+                  </span>
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -2335,12 +2396,18 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     }
                     className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                       serviceMode === "online"
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                        ? "border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     }`}
                   >
-                    <Wifi className="h-4 w-4 text-emerald-600" />
-                    <span>Online Portal Available</span>
+                    <Wifi className="h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>
+                      {language === "si"
+                        ? "මාර්ගගත (Online) සේවා"
+                        : language === "ta"
+                          ? "ஆன்லைன் சேவை"
+                          : "Online Portal Available"}
+                    </span>
                   </button>
 
                   <button
@@ -2350,12 +2417,18 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     }
                     className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                       serviceMode === "forms"
-                        ? "border-indigo-600 bg-indigo-50 text-indigo-900"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                        ? "border-indigo-600 bg-indigo-50 text-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     }`}
                   >
-                    <Download className="h-4 w-4 text-indigo-600" />
-                    <span>Downloadable Forms</span>
+                    <Download className="h-4 w-4 shrink-0 text-indigo-600" />
+                    <span>
+                      {language === "si"
+                        ? "බාගත හැකි ආකෘති පත්‍ර"
+                        : language === "ta"
+                          ? "பதிவிறக்க படிவங்கள்"
+                          : "Downloadable Forms"}
+                    </span>
                   </button>
 
                   <button
@@ -2365,12 +2438,18 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     }
                     className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                       speedFilter === "oneday"
-                        ? "border-amber-500 bg-amber-50 text-amber-900"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                        ? "border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     }`}
                   >
-                    <Zap className="h-4 w-4 text-amber-500" />
-                    <span>One-Day / Same-Day</span>
+                    <Zap className="h-4 w-4 shrink-0 text-amber-500" />
+                    <span>
+                      {language === "si"
+                        ? "එක්දින සේවාව"
+                        : language === "ta"
+                          ? "ஒரு நாள் சேவை"
+                          : "One-Day / Same-Day"}
+                    </span>
                   </button>
 
                   <button
@@ -2378,21 +2457,31 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                     onClick={() => setFreeOnly((v) => !v)}
                     className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                       freeOnly
-                        ? "border-teal-600 bg-teal-50 text-teal-900"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                        ? "border-teal-600 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-300"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     }`}
                   >
-                    <Coins className="h-4 w-4 text-teal-600" />
-                    <span>Free / No Gov Fee</span>
+                    <Coins className="h-4 w-4 shrink-0 text-teal-600" />
+                    <span>
+                      {language === "si"
+                        ? "නොමිලේ සේවා"
+                        : language === "ta"
+                          ? "இலவச சேவைகள்"
+                          : "Free / No Gov Fee"}
+                    </span>
                   </button>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                  <Building2 className="h-3.5 w-3.5 text-[#00534E]" />
+                <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <Building2 className="h-3.5 w-3.5 text-[#00534E] dark:text-teal-400" />
                   <span>
-                    Ministry / Department ({departmentOptions.length})
+                    {language === "si"
+                      ? `අමාත්‍යාංශය / දෙපාර්තමේන්තුව (${departmentOptions.length})`
+                      : language === "ta"
+                        ? `அமைச்சு / திணைக்களம் (${departmentOptions.length})`
+                        : `Ministry / Department (${departmentOptions.length})`}
                   </span>
                 </label>
 
@@ -2400,7 +2489,13 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                   type="text"
                   value={deptSearchTerm}
                   onChange={(e) => setDeptSearchTerm(e.target.value)}
-                  placeholder="Search ministry or department..."
+                  placeholder={
+                    language === "si"
+                      ? "අමාත්‍යාංශය හෝ දෙපාර්තමේන්තුව සොයන්න..."
+                      : language === "ta"
+                        ? "அமைச்சு அல்லது திணைக்களத்தைத் தேடுங்கள்..."
+                        : "Search ministry or department..."
+                  }
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#00534E] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
 
@@ -2414,7 +2509,13 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                         : "text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
                     }`}
                   >
-                    <span>All Departments &amp; Ministries</span>
+                    <span>
+                      {language === "si"
+                        ? "සියලුම දෙපාර්තමේන්තු සහ අමාත්‍යාංශ"
+                        : language === "ta"
+                          ? "அனைத்து திணைக்களங்கள் & அமைச்சுகள்"
+                          : "All Departments & Ministries"}
+                    </span>
                     {selectedDepartment === "all" && (
                       <Check className="h-4 w-4" />
                     )}
@@ -2448,7 +2549,13 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset All</span>
+                <span>
+                  {language === "si"
+                    ? "සියල්ල ඉවත් කරන්න"
+                    : language === "ta"
+                      ? "மீட்டமை"
+                      : "Reset All"}
+                </span>
               </button>
 
               <button
@@ -2456,7 +2563,11 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                 onClick={() => setIsFilterModalOpen(false)}
                 className="flex-1 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] px-5 py-2.5 text-xs font-extrabold text-white shadow-md hover:opacity-95"
               >
-                Show {filteredServices.length} Services
+                {language === "si"
+                  ? `සේවා ${filteredServices.length} ක් පෙන්වන්න`
+                  : language === "ta"
+                    ? `${filteredServices.length} சேவைகளைக் காட்டு`
+                    : `Show ${filteredServices.length} Services`}
               </button>
             </div>
           </div>
@@ -2494,6 +2605,20 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         </button>
         <button
           type="button"
+          onClick={() => setActiveView("portals")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
+            activeView === "portals"
+              ? "text-[#8D153A] dark:text-amber-400"
+              : "text-slate-500 dark:text-slate-400"
+          }`}
+        >
+          <Globe className="h-4 w-4 shrink-0" />
+          <span className="w-full truncate text-center">
+            {language === "si" ? "වෙබ් අඩවි" : language === "ta" ? "தளங்கள்" : "Portals"}
+          </span>
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveView("ds-offices")}
           className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
             activeView === "ds-offices"
@@ -2504,20 +2629,6 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           <Building2 className="h-4 w-4 shrink-0" />
           <span className="w-full truncate text-center">
             {language === "si" ? "කාර්යාල" : language === "ta" ? "செயலகம்" : "DS Offices"}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView("news")}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-[9.5px] font-bold transition ${
-            activeView === "news"
-              ? "text-[#8D153A] dark:text-amber-400"
-              : "text-slate-500 dark:text-slate-400"
-          }`}
-        >
-          <Newspaper className="h-4 w-4 shrink-0" />
-          <span className="w-full truncate text-center">
-            {language === "si" ? "පුවත්" : language === "ta" ? "செய்திகள்" : "News"}
           </span>
         </button>
         <button

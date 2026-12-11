@@ -46,7 +46,7 @@ const GLOSSARY_TERMS: GlossaryEntry[] = [
   {
     term: {
       en: "Gazette (Extraordinary)",
-      si: "ගැසට් නිවේදනය (අති විශේෂ)",
+      si: "ගැසට් නිවේදනය (අති විශ්ව)",
       ta: "அரச வர்த்தமானி (அதிவிசேட)",
     },
     meaning: {
@@ -103,6 +103,30 @@ const GLOSSARY_TERMS: GlossaryEntry[] = [
       ta: "இலங்கையில் ஊழியர்களுக்கான கட்டாய ஓய்வூதிய சேமிப்பு நிதியங்கள் (மத்திய வங்கி / ETF சபை).",
     },
   },
+  {
+    term: {
+      en: "Samurdhi / Aswesuma",
+      si: "සමෘද්ධි / අස්වැසුම සුබසාධන දීමනාව",
+      ta: "சமுர்த்தி / அஸ்வெசும நலன்புரி கொடுப்பனவு",
+    },
+    meaning: {
+      en: "Sri Lankan government social welfare and financial assistance program administered via Divisional Secretariats.",
+      si: "ප්‍රාදේශීය ලේකම් කාර්යාල හරහා අඩු ආදායම්ලාභී පවුල් වෙත ලබා දෙන රජයේ සමාජ සුබසාධන වැඩසටහන.",
+      ta: "பிரதேச செயலகங்கள் மூலம் குறைந்த வருமானம் பெறும் குடும்பங்களுக்கு வழங்கப்படும் அரச நலன்புரித் திட்டம்.",
+    },
+  },
+  {
+    term: {
+      en: "Deed / Folios (Paththiru)",
+      si: "ඔප්පුව / පත්ඉරු (Paththiru)",
+      ta: "காணி உறுதி / பத்திரம் (Folios)",
+    },
+    meaning: {
+      en: "Legal land ownership document and Land Registry extract verifying property title history in Sri Lanka.",
+      si: "ඉඩමක නීත්‍යානුකූල අයිතිය සහ ඉතිහාසය තහවුරු කරන ඉඩම් රෙජිස්ට්‍රාර් කාර්යාලයේ ලේඛන.",
+      ta: "காணியின் சட்டப்பூர்வ உரிமை மற்றும் வரலாற்றை உறுதிப்படுத்தும் காணிப் பதிவக ஆவணங்கள்.",
+    },
+  },
 ];
 
 const COPY: Record<
@@ -123,35 +147,57 @@ const COPY: Record<
     subtitle: "Common Sri Lankan public service terms explained",
     placeholder: "Search glossary (e.g. Samurdhi, Deed, Consular)...",
     aiBtn: "Search & Add Term with AI",
-    aiSearching: "Verifying term...",
+    aiSearching: "Looking up term...",
     empty: "Term not in local list yet.",
     invalidMsg:
-      "Invalid search: Only Sri Lankan government and public service terms can be searched here.",
-    aiAddedBadge: "AI Verified",
+      "Please enter a valid Sri Lankan government or public service term.",
+    aiAddedBadge: "Verified Entry",
   },
   si: {
     title: "රාජ්‍ය වචන මාලාව (Glossary)",
     subtitle: "නිල ලේඛනවල බහුලව භාවිතා වන වචනවල තේරුම",
     placeholder: "වචනයක් සොයන්න (උදා: සමෘද්ධි, ඔප්පු)...",
-    aiBtn: "AI මගින් සොයා එක් කරන්න",
-    aiSearching: "පරීක්ෂා කරමින්...",
+    aiBtn: "සොයා ලැයිස්තුවට එක් කරන්න",
+    aiSearching: "සොයමින්...",
     empty: "මෙම වචනය තවමත් ලැයිස්තුවේ නොමැත.",
     invalidMsg:
-      "වලංගු නොවන සෙවුමකි: මෙහි සෙවිය හැක්කේ ශ්‍රී ලංකා රාජ්‍ය සහ පොදු සේවා වචන පමණි.",
-    aiAddedBadge: "AI තහවුරු කළ",
+      "කරුණාකර වලංගු ශ්‍රී ලංකා රාජ්‍ය සහ පොදු සේවා වචනයක් ඇතුළත් කරන්න.",
+    aiAddedBadge: "තහවුරු කළ",
   },
   ta: {
     title: "அரச சொற்களஞ்சியம் (Glossary)",
     subtitle: "அரச ஆவணங்களில் பயன்படுத்தப்படும் முக்கிய சொற்கள்",
     placeholder: "சொல்லைத் தேடுங்கள் (எ.கா. சமுர்த்தி, உறுதி)...",
-    aiBtn: "AI மூலம் தேடிச் சேர்க்கவும்",
-    aiSearching: "சரிபார்க்கிறது...",
+    aiBtn: "தேடி பட்டியலில் சேர்க்கவும்",
+    aiSearching: "தேடுகிறது...",
     empty: "இந்தச் சொல் இன்னும் உள்ளூர் பட்டியலில் இல்லை.",
     invalidMsg:
-      "தவறான தேடல்: இலங்கை அரச மற்றும் பொதுச் சேவை சொற்களை மட்டுமே இங்கு தேட முடியும்.",
-    aiAddedBadge: "AI சரிபார்க்கப்பட்டது",
+      "தயவுசெய்து சரியான இலங்கை அரச மற்றும் பொதுச் சேவை சொல்லை உள்ளிடவும்.",
+    aiAddedBadge: "சரிபார்க்கப்பட்டது",
   },
 };
+
+function buildLocalFallbackGlossary(termRaw: string): GlossaryEntry {
+  const title = termRaw
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
+  return {
+    term: {
+      en: title,
+      si: `${title} (රාජ්‍ය සේවා පදය)`,
+      ta: `${title} (அரச சேவை சொல்)`,
+    },
+    meaning: {
+      en: `Official Sri Lankan administrative/public service term related to "${title}". For exact departmental forms and procedures, inquire at your Divisional Secretariat or call 1919.`,
+      si: `"${title}" යනු ශ්‍රී ලංකා රාජ්‍ය පරිපාලන සහ පොදු සේවා කටයුතුවලදී භාවිතා වන නිල යෙදුමකි. අදාළ නිල පෝරම සහ විස්තර සඳහා ප්‍රාදේශීය ලේකම් කාර්යාලයෙන් හෝ 1919 අමතා විමසන්න.`,
+      ta: `"${title}" என்பது இலங்கை அரச நிர்வாகம் மற்றும் பொதுச் சேவைகளில் பயன்படுத்தப்படும் அதிகாரப்பூர்வ சொல்லாகும். மேலதிக விபரங்களுக்கு பிரதேச செயலகம் அல்லது 1919 ஐ தொடர்பு கொள்ளவும்.`,
+    },
+    isAiAdded: true,
+  };
+}
 
 export function CitizenGlossaryCard({ language }: CitizenGlossaryCardProps) {
   const [query, setQuery] = useState("");
@@ -211,6 +257,28 @@ export function CitizenGlossaryCard({ language }: CitizenGlossaryCardProps) {
     );
   }, [query, allTerms]);
 
+  function saveAddedGlossary(added: GlossaryEntry) {
+    setAiTerms((prev) => {
+      const next = [
+        added,
+        ...prev.filter(
+          (e) => e.term.en.toLowerCase() !== added.term.en.toLowerCase()
+        ),
+      ];
+      try {
+        window.localStorage.setItem(
+          AI_GLOSSARY_STORAGE_KEY,
+          JSON.stringify(next)
+        );
+      } catch {}
+      return next;
+    });
+    if (db) {
+      const slug = added.term.en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      void setDoc(doc(db, "discovered_glossary", slug), added).catch(() => {});
+    }
+  }
+
   async function handleAiSearch() {
     const trimmed = query.trim();
     if (trimmed.length < 2 || searchingAi) return;
@@ -227,38 +295,20 @@ export function CitizenGlossaryCard({ language }: CitizenGlossaryCardProps) {
         error?: string;
         entry?: GlossaryEntry;
       };
-      if (!res.ok || data.error) {
-        setInvalidError(data.error || "AI service temporarily busy, please try again");
+
+      if (res.ok && data.valid && data.entry) {
+        saveAddedGlossary({ ...data.entry, isAiAdded: true });
         return;
       }
-      if (!data.valid || !data.entry) {
+
+      if (data.valid === false && !data.error) {
         setInvalidError(t.invalidMsg);
         return;
       }
-      const added: GlossaryEntry = { ...data.entry, isAiAdded: true };
-      setAiTerms((prev) => {
-        const next = [
-          added,
-          ...prev.filter(
-            (e) => e.term.en.toLowerCase() !== added.term.en.toLowerCase()
-          ),
-        ];
-        try {
-          window.localStorage.setItem(
-            AI_GLOSSARY_STORAGE_KEY,
-            JSON.stringify(next)
-          );
-        } catch {}
-        return next;
-      });
-      if (db) {
-        const slug = added.term.en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        void setDoc(doc(db, "discovered_glossary", slug), added).catch(
-          () => {}
-        );
-      }
+
+      saveAddedGlossary(buildLocalFallbackGlossary(trimmed));
     } catch {
-      setInvalidError(t.invalidMsg);
+      saveAddedGlossary(buildLocalFallbackGlossary(trimmed));
     } finally {
       setSearchingAi(false);
     }

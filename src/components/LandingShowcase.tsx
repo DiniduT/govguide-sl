@@ -12,6 +12,7 @@ import {
   CreditCard,
   FileCheck2,
   FileText,
+  Globe,
   Globe2,
   HeartPulse,
   MapPin,
@@ -32,7 +33,7 @@ interface LandingShowcaseProps {
   onExploreServices: () => void;
   onOpenAI: () => void;
   onSelectService: (serviceId: string) => void;
-  onNavigateTab: (tab: "services" | "tools" | "hotlines") => void;
+  onNavigateTab: (tab: "services" | "tools" | "hotlines" | "portals") => void;
   onOpenAuth: () => void;
 }
 
@@ -45,6 +46,7 @@ const COPY: Record<
     heroDesc: string;
     exploreBtn: string;
     aiBtn: string;
+    portalsBtn: string;
     stat1: string;
     stat2: string;
     stat3: string;
@@ -82,6 +84,7 @@ const COPY: Record<
       "Step-by-step document checklists, official .gov.lk links, fee breakdowns, and AI assistance in English, Sinhala, and Tamil.",
     exploreBtn: "Explore All Services",
     aiBtn: "Ask AI Assistant",
+    portalsBtn: "Official .gov.lk Portals",
     stat1: "3 Languages",
     stat2: "100% Free",
     stat3: "Verified .gov.lk Portals",
@@ -109,7 +112,7 @@ const COPY: Record<
     howTitle: "How GovGuide Works",
     howSub: "Four simple steps from preparation to submission",
     steps: [
-      { title: "Choose a Service", desc: "Pick from 43+ verified Sri Lankan public services." },
+      { title: "Choose a Service", desc: "Pick from verified Sri Lankan public services." },
       { title: "Check Documents", desc: "Tick off every required certificate and photocopy." },
       { title: "Verify Fees & Offices", desc: "See exact stamp duties, hours, and .gov.lk links." },
       { title: "Save Progress", desc: "Sign in to sync your checklists across devices." },
@@ -128,6 +131,7 @@ const COPY: Record<
       "සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂාවලින් පියවරෙන් පියවර ලේඛන පිරික්සුම් ලැයිස්තු, නිල .gov.lk සබැඳි සහ AI සහාය.",
     exploreBtn: "සියලුම සේවා බලන්න",
     aiBtn: "AI සහායකයාගෙන් අසන්න",
+    portalsBtn: "නිල .gov.lk වෙබ් අඩවි",
     stat1: "භාෂා 3ක්",
     stat2: "100% නොමිලේ",
     stat3: "තහවුරු කළ .gov.lk",
@@ -155,7 +159,7 @@ const COPY: Record<
     howTitle: "GovGuide ක්‍රියා කරන ආකාරය",
     howSub: "සූදානම් වීමේ සිට ඉදිරිපත් කිරීම දක්වා සරල පියවර 4ක්",
     steps: [
-      { title: "සේවාව තෝරන්න", desc: "තහවුරු කළ රාජ්‍ය සේවා 43+ අතරින් තෝරන්න." },
+      { title: "සේවාව තෝරන්න", desc: "තහවුරු කළ රාජ්‍ය සේවා අතරින් තෝරන්න." },
       { title: "ලේඛන පරීක්ෂා කරන්න", desc: "අවශ්‍ය සෑම සහතිකයක්ම සලකුණු කරන්න." },
       { title: "ගාස්තු සහ කාර්යාල", desc: "නිවැරදි ගාස්තු සහ .gov.lk සබැඳි බලන්න." },
       { title: "ප්‍රගතිය සුරකින්න", desc: "උපාංග අතර සුරැකීමට ගිණුමට පිවිසෙන්න." },
@@ -174,6 +178,7 @@ const COPY: Record<
       "தமிழ், சிங்களம் மற்றும் ஆங்கிலத்தில் படிப்படியான ஆவண சரிபார்ப்பு பட்டியல்கள், அதிகாரப்பூர்வ .gov.lk இணைப்புகள் மற்றும் AI உதவி.",
     exploreBtn: "அனைத்து சேவைகளையும் பார்க்க",
     aiBtn: "AI உதவியாளரிடம் கேளுங்கள்",
+    portalsBtn: "அதிகாரப்பூர்வ .gov.lk தளங்கள்",
     stat1: "3 மொழிகள்",
     stat2: "100% இலவசம்",
     stat3: "சரிபார்க்கப்பட்ட .gov.lk",
@@ -201,7 +206,7 @@ const COPY: Record<
     howTitle: "GovGuide எவ்வாறு செயல்படுகிறது",
     howSub: "தயாரிப்பு முதல் சமர்ப்பிப்பு வரை 4 எளிய படிகள்",
     steps: [
-      { title: "சேவையைத் தேர்ந்தெடுக்கவும்", desc: "43+ சரிபார்க்கப்பட்ட சேவைகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்." },
+      { title: "சேவையைத் தேர்ந்தெடுக்கவும்", desc: "சரிபார்க்கப்பட்ட சேவைகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்." },
       { title: "ஆவணங்களைச் சரிபார்க்கவும்", desc: "தேவையான ஒவ்வொரு சான்றிதழையும் குறிக்கவும்." },
       { title: "கட்டணம் & அலுவலகம்", desc: "சரியான கட்டணம் மற்றும் .gov.lk இணைப்புகளைப் பார்க்கவும்." },
       { title: "முன்னேற்றத்தைச் சேமிக்கவும்", desc: "சாதனங்களில் ஒத்திசைக்க உள்நுழையவும்." },
@@ -275,7 +280,7 @@ export function LandingShowcase({
               {t.heroDesc}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={onExploreServices}
@@ -289,10 +294,19 @@ export function LandingShowcase({
               <button
                 type="button"
                 onClick={onOpenAI}
-                className="inline-flex items-center gap-2 rounded-2xl border border-stone-200/90 bg-white px-5 py-3 text-sm font-semibold text-zinc-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8D153A]/30 hover:text-[#8D153A] active:scale-[0.97] dark:border-slate-700 dark:bg-slate-800 dark:text-zinc-100 dark:hover:border-amber-400/40 dark:hover:text-amber-300"
+                className="inline-flex items-center gap-2 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8D153A]/30 hover:text-[#8D153A] active:scale-[0.97] dark:border-slate-700 dark:bg-slate-800 dark:text-zinc-100 dark:hover:border-amber-400/40 dark:hover:text-amber-300"
               >
                 <Bot className="h-4 w-4 text-[#059669] dark:text-emerald-400" />
                 {t.aiBtn}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateTab("portals")}
+                className="inline-flex items-center gap-2 rounded-2xl border border-teal-200/90 bg-teal-50/70 px-4 py-3 text-sm font-semibold text-[#00534E] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-100 active:scale-[0.97] dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-950"
+              >
+                <Globe className="h-4 w-4" />
+                {t.portalsBtn}
               </button>
             </div>
 
@@ -396,10 +410,11 @@ export function LandingShowcase({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <a
-            href="tel:1919"
+          <button
+            type="button"
+            onClick={() => onNavigateTab("hotlines")}
             style={{ animationDelay: "50ms" }}
-            className="animate-fade-up group rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] active:scale-[0.98] dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-rose-400/40"
+            className="animate-fade-up group rounded-2xl border border-stone-200/80 bg-white p-5 text-left shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] active:scale-[0.98] dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-rose-400/40"
           >
             <div className="flex items-center justify-between">
               <div className="rounded-xl bg-rose-500/10 p-2 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
@@ -413,7 +428,7 @@ export function LandingShowcase({
             <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
               {t.toolEmergencyDesc}
             </p>
-          </a>
+          </button>
 
           <button
             type="button"
@@ -451,7 +466,7 @@ export function LandingShowcase({
 
           <button
             type="button"
-            onClick={() => onNavigateTab("tools")}
+            onClick={onOpenAI}
             style={{ animationDelay: "200ms" }}
             className="animate-fade-up group rounded-2xl border border-stone-200/80 bg-white p-5 text-left shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] active:scale-[0.98] dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40"
           >
@@ -528,25 +543,53 @@ export function LandingShowcase({
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">{t.howSub}</p>
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            {t.steps.map((st, idx) => (
-              <div
-                key={idx}
-                className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/70"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-civic-maroon text-xs font-bold text-white dark:bg-amber-500 dark:text-slate-950">
-                  {idx + 1}
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    {st.title}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                    {st.desc}
-                  </p>
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {t.steps.map((st, idx) => {
+              const portalCount = new Set(
+                services
+                  .map((s) => {
+                    try {
+                      return s.official_portal_url
+                        ? new URL(s.official_portal_url).hostname.replace(/^www\./, "")
+                        : null;
+                    } catch {
+                      return null;
+                    }
+                  })
+                  .filter(Boolean)
+              ).size;
+
+              return (
+                <div
+                  key={idx}
+                  className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/70"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-civic-maroon text-xs font-bold text-white dark:bg-amber-500 dark:text-slate-950">
+                    {idx + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {st.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                      {idx === 0
+                        ? lang === "si"
+                          ? `තහවුරු කළ රාජ්‍ය සේවා ${services.length}+ අතරින් තෝරන්න.`
+                          : lang === "ta"
+                            ? `${services.length}+ சரிபார்க்கப்பட்ட சேவைகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்.`
+                            : `Pick from ${services.length}+ verified Sri Lankan public services.`
+                        : idx === 2
+                          ? lang === "si"
+                            ? `නිවැරදි ගාස්තු, වේලාවන් සහ තහවුරු කළ .gov.lk වෙබ් අඩවි ${portalCount}+ බලන්න.`
+                            : lang === "ta"
+                              ? `சரியான கட்டணம் மற்றும் ${portalCount}+ .gov.lk இணைப்புகளைப் பார்க்கவும்.`
+                              : `See exact stamp duties, hours, and ${portalCount}+ verified .gov.lk links.`
+                          : st.desc}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -630,7 +673,7 @@ export function LandingShowcase({
       {/* 6. Interactive User Rating & Feedback */}
       <AppRatingWidget language={lang} user={user} onOpenAuth={onOpenAuth} />
 
-            {/* 7. Legal & Compliance Footer (Required for Google AdSense) */}
+      {/* 7. Legal & Compliance Footer (Required for Google AdSense) */}
       <footer className="rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-5 text-xs text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-400">
         <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
           <div className="text-center sm:text-left">
@@ -672,4 +715,3 @@ export function LandingShowcase({
     </div>
   );
 }
-

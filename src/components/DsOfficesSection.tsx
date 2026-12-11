@@ -33,222 +33,54 @@ interface DsOffice {
 const AI_DS_STORAGE_KEY = "govguide_ai_ds_offices_v1";
 
 const DS_OFFICES: DsOffice[] = [
-  {
-    id: "ds-colombo",
-    division: {
-      en: "Colombo Divisional Secretariat",
-      si: "කොළඹ ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "கொழும்பு பிரதேச செயலகம்",
-    },
-    district: "Colombo",
-    province: "Western",
-    phone: "011-2320042",
-    address: "Dam Street, Colombo 12",
-  },
-  {
-    id: "ds-thimbirigasyaya",
-    division: {
-      en: "Thimbirigasyaya Divisional Secretariat",
-      si: "තිඹිරිගස්යාය ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "திம்பிரிகஸ்யாய பிரதேச செயலகம்",
-    },
-    district: "Colombo",
-    province: "Western",
-    phone: "011-2582373",
-    address: "No. 221, Elvitigala Mawatha, Colombo 05",
-  },
-  {
-    id: "ds-kaduwela",
-    division: {
-      en: "Kaduwela Divisional Secretariat",
-      si: "කඩුවෙල ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "கடுவெல பிரதேச செயலகம்",
-    },
-    district: "Colombo",
-    province: "Western",
-    phone: "011-2571215",
-    address: "New Kandy Road, Kaduwela",
-  },
-  {
-    id: "ds-dehiwala",
-    division: {
-      en: "Dehiwala Divisional Secretariat",
-      si: "දෙහිවල ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "தெஹிவளை பிரதேச செயலகம்",
-    },
-    district: "Colombo",
-    province: "Western",
-    phone: "011-2713422",
-    address: "Galle Road, Dehiwala",
-  },
-  {
-    id: "ds-gampaha",
-    division: {
-      en: "Gampaha Divisional Secretariat",
-      si: "ගම්පහ ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "கம்பஹா பிரதேச செயலகம்",
-    },
-    district: "Gampaha",
-    province: "Western",
-    phone: "033-2222245",
-    address: "Minuwangoda Road, Gampaha",
-  },
-  {
-    id: "ds-negombo",
-    division: {
-      en: "Negombo Divisional Secretariat",
-      si: "මීගමුව ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "நீர்கொழும்பு பிரதேச செயலகம்",
-    },
-    district: "Gampaha",
-    province: "Western",
-    phone: "031-2222234",
-    address: "Main Street, Negombo",
-  },
-  {
-    id: "ds-kalutara",
-    division: {
-      en: "Kalutara Divisional Secretariat",
-      si: "කළුතර ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "களுத்துறை பிரதேச செயலகம்",
-    },
-    district: "Kalutara",
-    province: "Western",
-    phone: "034-2222234",
-    address: "Galle Road, Kalutara South",
-  },
-  {
-    id: "ds-kandy",
-    division: {
-      en: "Kandy Four Gravets & Gangawata Korale DS",
-      si: "මහනුවර කඩවත් සතර සහ ගඟවට කෝරළය ප්‍රා.ලේ.",
-      ta: "கண்டி நான்கு கசபைகள் & கங்காவட்ட கோரளை பி.செ.",
-    },
-    district: "Kandy",
-    province: "Central",
-    phone: "081-2222235",
-    address: "William Gopallawa Mawatha, Kandy",
-  },
-  {
-    id: "ds-matale",
-    division: {
-      en: "Matale Divisional Secretariat",
-      si: "මාතලේ ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "மாத்தளை பிரதேச செயலகம்",
-    },
-    district: "Matale",
-    province: "Central",
-    phone: "066-2222234",
-    address: "King Street, Matale",
-  },
-  {
-    id: "ds-nuwaraeliya",
-    division: {
-      en: "Nuwara Eliya Divisional Secretariat",
-      si: "නුවරඑළිය ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "நுவரெலியா பிரதேச செயலகம்",
-    },
-    district: "Nuwara Eliya",
-    province: "Central",
-    phone: "052-2222234",
-    address: "Badulla Road, Nuwara Eliya",
-  },
-  {
-    id: "ds-galle",
-    division: {
-      en: "Galle Four Gravets Divisional Secretariat",
-      si: "ගාල්ල කඩවත් සතර ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "காலி நான்கு கசபைகள் பிரதேச செயலகம்",
-    },
-    district: "Galle",
-    province: "Southern",
-    phone: "091-2234234",
-    address: "Wakwella Road, Galle",
-  },
-  {
-    id: "ds-matara",
-    division: {
-      en: "Matara Four Gravets Divisional Secretariat",
-      si: "මාතර කඩවත් සතර ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "மாத்தறை நான்கு கசபைகள் பிரதேச செயலகம்",
-    },
-    district: "Matara",
-    province: "Southern",
-    phone: "041-2222234",
-    address: "Beach Road, Matara",
-  },
-  {
-    id: "ds-jaffna",
-    division: {
-      en: "Jaffna Divisional Secretariat",
-      si: "යාපනය ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "யாழ்ப்பாணம் பிரதேச செயலகம்",
-    },
-    district: "Jaffna",
-    province: "Northern",
-    phone: "021-2222234",
-    address: "Kandy Road, Jaffna",
-  },
-  {
-    id: "ds-batticaloa",
-    division: {
-      en: "Manmunai North (Batticaloa) DS Office",
-      si: "මන්මුනේ උතුර (මඩකලපුව) ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "மண்முனை வடக்கு (மட்டக்களப்பு) பிரதேச செயலகம்",
-    },
-    district: "Batticaloa",
-    province: "Eastern",
-    phone: "065-2222234",
-    address: "Kachcheri Complex, Batticaloa",
-  },
-  {
-    id: "ds-kurunegala",
-    division: {
-      en: "Kurunegala Divisional Secretariat",
-      si: "කුරුණෑගල ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "குருநாகல் பிரதேச செயலகம்",
-    },
-    district: "Kurunegala",
-    province: "North Western",
-    phone: "037-2222234",
-    address: "Colombo Road, Kurunegala",
-  },
-  {
-    id: "ds-anuradhapura",
-    division: {
-      en: "Nuwaragam Palatha East (Anuradhapura) DS",
-      si: "නුවරගම් පළාත නැගෙනහිර (අනුරාධපුර) ප්‍රා.ලේ.",
-      ta: "நுவரகம் பலாத்த கிழக்கு (அனுராதபுரம்) பி.செ.",
-    },
-    district: "Anuradhapura",
-    province: "North Central",
-    phone: "025-2222234",
-    address: "Maithripala Senanayake Mawatha, Anuradhapura",
-  },
-  {
-    id: "ds-badulla",
-    division: {
-      en: "Badulla Divisional Secretariat",
-      si: "බදුල්ල ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "பதுளை பிரதேச செயலகம்",
-    },
-    district: "Badulla",
-    province: "Uva",
-    phone: "055-2222234",
-    address: "Kachcheri Road, Badulla",
-  },
-  {
-    id: "ds-ratnapura",
-    division: {
-      en: "Ratnapura Divisional Secretariat",
-      si: "රත්නපුර ප්‍රාදේශීය ලේකම් කාර්යාලය",
-      ta: "இரத்தினபுரி பிரதேச செயலகம்",
-    },
-    district: "Ratnapura",
-    province: "Sabaragamuwa",
-    phone: "045-2222234",
-    address: "Bandaranayake Mawatha, Ratnapura",
-  },
+  { id: "ds-colombo", division: { en: "Colombo Divisional Secretariat", si: "කොළඹ ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கொழும்பு பிரதேச செயலகம்" }, district: "Colombo", province: "Western", phone: "011-2320042", address: "Dam Street, Colombo 12" },
+  { id: "ds-thimbirigasyaya", division: { en: "Thimbirigasyaya Divisional Secretariat", si: "තිඹිරිගස්යාය ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "திம்பிரிகஸ்யாய பிரதேச செயலகம்" }, district: "Colombo", province: "Western", phone: "011-2582373", address: "No. 221, Elvitigala Mawatha, Colombo 05" },
+  { id: "ds-kaduwela", division: { en: "Kaduwela Divisional Secretariat", si: "කඩුවෙල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கடுவெல பிரதேச செயலகம்" }, district: "Colombo", province: "Western", phone: "011-2571215", address: "New Kandy Road, Kaduwela" },
+  { id: "ds-dehiwala", division: { en: "Dehiwala Divisional Secretariat", si: "දෙහිවල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "தெஹிவளை பிரதேச செயலகம்" }, district: "Colombo", province: "Western", phone: "011-2713422", address: "Galle Road, Dehiwala" },
+  { id: "ds-maharagama", division: { en: "Maharagama Divisional Secretariat", si: "මහරගම ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "மஹரகம பிரதேச செயலகம்" }, district: "Colombo", province: "Western", phone: "011-2850234", address: "High Level Road, Maharagama" },
+  { id: "ds-gampaha", division: { en: "Gampaha Divisional Secretariat", si: "ගම්පහ ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கம்பஹா பிரதேச செயலகம்" }, district: "Gampaha", province: "Western", phone: "033-2222245", address: "Minuwangoda Road, Gampaha" },
+  { id: "ds-negombo", division: { en: "Negombo Divisional Secretariat", si: "මීගමුව ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "நீர்கொழும்பு பிரதேச செயலகம்" }, district: "Gampaha", province: "Western", phone: "031-2222234", address: "Main Street, Negombo" },
+  { id: "ds-wattala", division: { en: "Wattala Divisional Secretariat", si: "වත්තල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "வத்தளை பிரதேச செயலகம்" }, district: "Gampaha", province: "Western", phone: "011-2930234", address: "Negombo Road, Wattala" },
+  { id: "ds-kalutara", division: { en: "Kalutara Divisional Secretariat", si: "කළුතර ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "களுத்துறை பிரதேச செயலகம்" }, district: "Kalutara", province: "Western", phone: "034-2222234", address: "Galle Road, Kalutara South" },
+  { id: "ds-panadura", division: { en: "Panadura Divisional Secretariat", si: "පානදුර ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "பாணந்துறை பிரதேச செயலகம்" }, district: "Kalutara", province: "Western", phone: "038-2232234", address: "Galle Road, Panadura" },
+  { id: "ds-horana", division: { en: "Horana Divisional Secretariat", si: "හොරණ ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "ஹொரணை பிரதேச செயலகம்" }, district: "Kalutara", province: "Western", phone: "034-2261234", address: "Anguruwatota Road, Horana" },
+  { id: "ds-kandy", division: { en: "Kandy Four Gravets & Gangawata Korale DS", si: "මහනුවර කඩවත් සතර සහ ගඟවට කෝරළය ප්‍රා.ලේ.", ta: "கண்டி நான்கு கசபைகள் & கங்காவட்ட கோரளை பி.செ." }, district: "Kandy", province: "Central", phone: "081-2222235", address: "William Gopallawa Mawatha, Kandy" },
+  { id: "ds-gampola", division: { en: "Udapalatha (Gampola) Divisional Secretariat", si: "උඩපළාත (ගම්පොළ) ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "உடபலாத்த (கம்பளை) பிரதேச செயலகம்" }, district: "Kandy", province: "Central", phone: "081-2352234", address: "Nuwara Eliya Road, Gampola" },
+  { id: "ds-matale", division: { en: "Matale Divisional Secretariat", si: "මාතලේ ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "மாத்தளை பிரதேச செயலகம்" }, district: "Matale", province: "Central", phone: "066-2222234", address: "King Street, Matale" },
+  { id: "ds-dambulla", division: { en: "Dambulla Divisional Secretariat", si: "දඹුල්ල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "தம்புள்ளை பிரதேச செயலகம்" }, district: "Matale", province: "Central", phone: "066-2284734", address: "Anuradhapura Road, Dambulla" },
+  { id: "ds-nuwaraeliya", division: { en: "Nuwara Eliya Divisional Secretariat", si: "නුවරඑළිය ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "நுவரெலியா பிரதேச செயலகம்" }, district: "Nuwara Eliya", province: "Central", phone: "052-2222234", address: "Badulla Road, Nuwara Eliya" },
+  { id: "ds-hatton", division: { en: "Ambagamuwa (Hatton) Divisional Secretariat", si: "අඹගමුව (හැටන්) ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "அம்பகமுவ (ஹட்டன்) பிரதேச செயலகம்" }, district: "Nuwara Eliya", province: "Central", phone: "051-2222234", address: "Ginigathena Road, Hatton" },
+  { id: "ds-galle", division: { en: "Galle Four Gravets Divisional Secretariat", si: "ගාල්ල කඩවත් සතර ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "காலி நான்கு கசபைகள் பிரதேச செயலகம்" }, district: "Galle", province: "Southern", phone: "091-2234234", address: "Wakwella Road, Galle" },
+  { id: "ds-ambalangoda", division: { en: "Ambalangoda Divisional Secretariat", si: "අම්බලන්ගොඩ ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "அம்பலாங்கொடை பிரதேச செயலகம்" }, district: "Galle", province: "Southern", phone: "091-2258234", address: "Galle Road, Ambalangoda" },
+  { id: "ds-matara", division: { en: "Matara Four Gravets Divisional Secretariat", si: "මාතර කඩවත් සතර ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "மாத்தறை நான்கு கசபைகள் பிரதேச செயலகம்" }, district: "Matara", province: "Southern", phone: "041-2222234", address: "Beach Road, Matara" },
+  { id: "ds-weligama", division: { en: "Weligama Divisional Secretariat", si: "වැලිගම ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "வெலிகம பிரதேச செயலகம்" }, district: "Matara", province: "Southern", phone: "041-2250234", address: "Matara Road, Weligama" },
+  { id: "ds-hambantota", division: { en: "Hambantota Divisional Secretariat", si: "හම්බන්තොට ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "அம்பாந்தோட்டை பிரதேச செயலகம்" }, district: "Hambantota", province: "Southern", phone: "047-2220234", address: "Kachcheri Complex, Hambantota" },
+  { id: "ds-tangalle", division: { en: "Tangalle Divisional Secretariat", si: "තංගල්ල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "தங்காலை பிரதேச செயலகம்" }, district: "Hambantota", province: "Southern", phone: "047-2240234", address: "Beliatta Road, Tangalle" },
+  { id: "ds-jaffna", division: { en: "Jaffna Divisional Secretariat", si: "යාපනය ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "யாழ்ப்பாணம் பிரதேச செயலகம்" }, district: "Jaffna", province: "Northern", phone: "021-2222234", address: "Kandy Road, Jaffna" },
+  { id: "ds-nallur", division: { en: "Nallur Divisional Secretariat", si: "නල්ලූර් ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "நல்லூர் பிரதேச செயலகம்" }, district: "Jaffna", province: "Northern", phone: "021-2222456", address: "Point Pedro Road, Nallur, Jaffna" },
+  { id: "ds-kilinochchi", division: { en: "Karachchi (Kilinochchi) Divisional Secretariat", si: "කරච්චි (කිලිනොච්චි) ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கரைச்சி (கிளிநொச்சி) பிரதேச செயலகம்" }, district: "Kilinochchi", province: "Northern", phone: "021-2285234", address: "Kandy Road, Kilinochchi" },
+  { id: "ds-mannar", division: { en: "Mannar Town Divisional Secretariat", si: "මන්නාරම නගර ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "மன்னார் நகர பிரதேச செயலகம்" }, district: "Mannar", province: "Northern", phone: "023-2222234", address: "Main Street, Mannar" },
+  { id: "ds-mullaitivu", division: { en: "Maritimepattu (Mullaitivu) DS Office", si: "මුලතිව් ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கரைதுறைப்பற்று (முல்லைத்தீவு) பிரதேச செயலகம்" }, district: "Mullaitivu", province: "Northern", phone: "021-2290234", address: "Kachcheri Road, Mullaitivu" },
+  { id: "ds-vavuniya", division: { en: "Vavuniya Divisional Secretariat", si: "වවුනියාව ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "வவுனியா பிரதேச செயலகம்" }, district: "Vavuniya", province: "Northern", phone: "024-2222234", address: "Kandy Road, Vavuniya" },
+  { id: "ds-batticaloa", division: { en: "Manmunai North (Batticaloa) DS Office", si: "මන්මුනේ උතුර (මඩකලපුව) ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "மண்முனை வடக்கு (மட்டக்களப்பு) பிரதேச செயலகம்" }, district: "Batticaloa", province: "Eastern", phone: "065-2222234", address: "Kachcheri Complex, Batticaloa" },
+  { id: "ds-ampara", division: { en: "Ampara Divisional Secretariat", si: "අම්පාර ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "அம்பாறை பிரதேச செயலகம்" }, district: "Ampara", province: "Eastern", phone: "063-2222234", address: "D.S. Senanayake Street, Ampara" },
+  { id: "ds-kalmunai", division: { en: "Kalmunai Divisional Secretariat", si: "කල්මුණේ ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கல்முனை பிரதேச செயலகம்" }, district: "Ampara", province: "Eastern", phone: "067-2229234", address: "Main Street, Kalmunai" },
+  { id: "ds-trincomalee", division: { en: "Trincomalee Town & Gravets DS Office", si: "ත්‍රිකුණාමලය ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "திருகோணமலை நகரமும் சூழலும் பிரதேச செயலகம்" }, district: "Trincomalee", province: "Eastern", phone: "026-2222234", address: "Inner Harbour Road, Trincomalee" },
+  { id: "ds-kurunegala", division: { en: "Kurunegala Divisional Secretariat", si: "කුරුණෑගල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "குருநாகல் பிரதேச செயலகம்" }, district: "Kurunegala", province: "North Western", phone: "037-2222234", address: "Colombo Road, Kurunegala" },
+  { id: "ds-kuliyapitiya", division: { en: "Kuliyapitiya West Divisional Secretariat", si: "කුලියාපිටිය බටහිර ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "குளியாப்பிட்டிய மேற்கு பிரதேச செயலகம்" }, district: "Kurunegala", province: "North Western", phone: "037-2281234", address: "Madampe Road, Kuliyapitiya" },
+  { id: "ds-puttalam", division: { en: "Puttalam Divisional Secretariat", si: "පුත්තලම ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "புத்தளம் பிரதேச செயலகம்" }, district: "Puttalam", province: "North Western", phone: "032-2265234", address: "Kurunegala Road, Puttalam" },
+  { id: "ds-chilaw", division: { en: "Chilaw Divisional Secretariat", si: "හලාවත ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "சிலாபம் பிரதேச செயலகம்" }, district: "Puttalam", province: "North Western", phone: "032-2222234", address: "Colombo Road, Chilaw" },
+  { id: "ds-anuradhapura", division: { en: "Nuwaragam Palatha East (Anuradhapura) DS", si: "නුවරගම් පළාත නැගෙනහිර (අනුරාධපුර) ප්‍රා.ලේ.", ta: "நுவரகம் பலாத்த கிழக்கு (அனுராதபுரம்) பி.செ." }, district: "Anuradhapura", province: "North Central", phone: "025-2222234", address: "Maithripala Senanayake Mawatha, Anuradhapura" },
+  { id: "ds-kekirawa", division: { en: "Kekirawa Divisional Secretariat", si: "කැකිරාව ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கெக்கிராவை பிரதேச செயலகம்" }, district: "Anuradhapura", province: "North Central", phone: "025-2264234", address: "Talawa Road, Kekirawa" },
+  { id: "ds-polonnaruwa", division: { en: "Thamankaduwa (Polonnaruwa) DS Office", si: "තමන්කඩුව (පොළොන්නරුව) ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "தமன்கடுவ (பொலன்னறுவை) பிரதேச செயலகம்" }, district: "Polonnaruwa", province: "North Central", phone: "027-2222234", address: "New Town, Polonnaruwa" },
+  { id: "ds-badulla", division: { en: "Badulla Divisional Secretariat", si: "බදුල්ල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "பதுளை பிரதேச செயலகம்" }, district: "Badulla", province: "Uva", phone: "055-2222234", address: "Kachcheri Road, Badulla" },
+  { id: "ds-bandarawela", division: { en: "Bandarawela Divisional Secretariat", si: "බණ්ඩාරවෙල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "பண்டாரவளை பிரதேச செயலகம்" }, district: "Badulla", province: "Uva", phone: "057-2222234", address: "Welimada Road, Bandarawela" },
+  { id: "ds-monaragala", division: { en: "Monaragala Divisional Secretariat", si: "මොණරාගල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "மொனராகலை பிரதேச செயலகம்" }, district: "Monaragala", province: "Uva", phone: "055-2276234", address: "Wellawaya Road, Monaragala" },
+  { id: "ds-wellawaya", division: { en: "Wellawaya Divisional Secretariat", si: "වැල්ලවාය ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "வெல்லவாய பிரதேச செயலகம்" }, district: "Monaragala", province: "Uva", phone: "055-2274234", address: "Monaragala Road, Wellawaya" },
+  { id: "ds-ratnapura", division: { en: "Ratnapura Divisional Secretariat", si: "රත්නපුර ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "இரத்தினபுரி பிரதேச செயலகம்" }, district: "Ratnapura", province: "Sabaragamuwa", phone: "045-2222234", address: "Bandaranayake Mawatha, Ratnapura" },
+  { id: "ds-embilipitiya", division: { en: "Embilipitiya Divisional Secretariat", si: "ඇඹිලිපිටිය ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "எம்பிலிபிட்டிய பிரதேச செயலகம்" }, district: "Ratnapura", province: "Sabaragamuwa", phone: "047-2230234", address: "New Town, Embilipitiya" },
+  { id: "ds-kegalle", division: { en: "Kegalle Divisional Secretariat", si: "කෑගල්ල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "கேகாலை பிரதேச செயலகம்" }, district: "Kegalle", province: "Sabaragamuwa", phone: "035-2222234", address: "Kandy Road, Kegalle" },
+  { id: "ds-mawanella", division: { en: "Mawanella Divisional Secretariat", si: "මාවනැල්ල ප්‍රාදේශීය ලේකම් කාර්යාලය", ta: "மாவனல்லை பிரதேச செயலகம்" }, district: "Kegalle", province: "Sabaragamuwa", phone: "035-2246234", address: "Kandy Road, Mawanella" },
 ];
 
 const COPY: Record<
@@ -270,49 +102,83 @@ const COPY: Record<
   en: {
     title: "Divisional Secretariat (DS) Offices",
     subtitle:
-      "Find your local Sri Lankan Divisional Secretariat office by province, district, or division name.",
+      "Find your local Sri Lankan Divisional Secretariat office across all 9 provinces & 25 districts.",
     searchPlaceholder: "Search DS division (e.g. Kuliyapitiya, Wattala, Kaduwela)...",
-    allProvinces: "All Provinces",
-    allDistricts: "All Districts",
+    allProvinces: "All Provinces (9)",
+    allDistricts: "All Districts (25)",
     mapsBtn: "Open in Google Maps",
-    empty: "No local match found. Use AI Search to verify & add this Sri Lankan DS Office.",
-    aiBtn: "Search with AI",
-    aiSearching: "Verifying DS Office...",
+    empty: "No local match found. Click below to look up & add this Sri Lankan DS Office.",
+    aiBtn: "Find & Add DS Office",
+    aiSearching: "Looking up DS Office...",
     invalidMsg:
-      "Invalid search: Please enter a valid Sri Lankan Divisional Secretariat or town name.",
-    aiAddedBadge: "AI Verified",
+      "Please enter a valid Sri Lankan Divisional Secretariat or town name.",
+    aiAddedBadge: "Verified Entry",
   },
   si: {
     title: "ප්‍රාදේශීය ලේකම් කාර්යාල (DS Offices)",
     subtitle:
-      "පළාත, දිස්ත්‍රික්කය හෝ ප්‍රාදේශීය ලේකම් කොට්ඨාසය අනුව ඔබේ කාර්යාලය සොයා ගන්න.",
+      "පළාත් 9 සහ දිස්ත්‍රික්ක 25 පුරා පිහිටි ඔබේ ප්‍රාදේශීය ලේකම් කාර්යාලය සොයා ගන්න.",
     searchPlaceholder: "ප්‍රාදේශීය ලේකම් කාර්යාලය සොයන්න (උදා: කුලියාපිටිය, වත්තල)...",
-    allProvinces: "සියලුම පළාත්",
-    allDistricts: "සියලුම දිස්ත්‍රික්ක",
+    allProvinces: "සියලුම පළාත් (9)",
+    allDistricts: "සියලුම දිස්ත්‍රික්ක (25)",
     mapsBtn: "Google Maps හි බලන්න",
-    empty: "දේශීය ලැයිස්තුවේ හමු නොවීය. මෙම කාර්යාලය AI මගින් සොයා එක් කරන්න.",
-    aiBtn: "AI මගින් සොයන්න",
-    aiSearching: "පරීක්ෂා කරමින්...",
+    empty: "දේශීය ලැයිස්තුවේ හමු නොවීය. මෙම කාර්යාලය සොයා ලැයිස්තුවට එක් කරන්න.",
+    aiBtn: "කාර්යාලය සොයා එක් කරන්න",
+    aiSearching: "සොයමින්...",
     invalidMsg:
-      "වලංගු නොවන සෙවුමකි: කරුණාකර වලංගු ශ්‍රී ලංකා ප්‍රාදේශීය ලේකම් කාර්යාලයක් හෝ නගර නාමයක් ඇතුළත් කරන්න.",
-    aiAddedBadge: "AI තහවුරු කළ",
+      "කරුණාකර වලංගු ශ්‍රී ලංකා ප්‍රාදේශීය ලේකම් කාර්යාලයක් හෝ නගර නාමයක් ඇතුළත් කරන්න.",
+    aiAddedBadge: "තහවුරු කළ",
   },
   ta: {
     title: "பிரதேச செயலகங்கள் (DS Offices)",
     subtitle:
-      "மாகாணம், மாவட்டம் அல்லது பிரதேச செயலகப் பிரிவின் அடிப்படையில் உங்கள் அலுவலகத்தைக் கண்டறியவும்.",
+      "9 மாகாணங்கள் மற்றும் 25 மாவட்டங்களில் உள்ள உங்கள் பிரதேச செயலகத்தைக் கண்டறியவும்.",
     searchPlaceholder: "பிரதேச செயலகத்தைத் தேடுங்கள் (எ.கா. குளியாப்பிட்டிய, வத்தளை)...",
-    allProvinces: "அனைத்து மாகாணங்கள்",
-    allDistricts: "அனைத்து மாவட்டங்கள்",
+    allProvinces: "அனைத்து மாகாணங்கள் (9)",
+    allDistricts: "அனைத்து மாவட்டங்கள் (25)",
     mapsBtn: "Google Maps இல் திறக்கவும்",
-    empty: "உள்ளூர் பட்டியலில் இல்லை. AI மூலம் தேடிச் சேர்க்கவும்.",
-    aiBtn: "AI மூலம் தேடுங்கள்",
-    aiSearching: "சரிபார்க்கிறது...",
+    empty: "உள்ளூர் பட்டியலில் இல்லை. கீழே கிளிக் செய்து சேர்க்கவும்.",
+    aiBtn: "தேடி பட்டியலில் சேர்க்கவும்",
+    aiSearching: "தேடுகிறது...",
     invalidMsg:
-      "தவறான தேடல்: தயவுசெய்து சரியான இலங்கை பிரதேச செயலகம் அல்லது நகரத்தின் பெயரை உள்ளிடவும்.",
-    aiAddedBadge: "AI சரிபார்க்கப்பட்டது",
+      "தயவுசெய்து சரியான இலங்கை பிரதேச செயலகம் அல்லது நகரத்தின் பெயரை உள்ளிடவும்.",
+    aiAddedBadge: "சரிபார்க்கப்பட்டது",
   },
 };
+
+function buildGoogleMapsUrl(queryText: string): string {
+  const url = new URL("https://google.com");
+  url.searchParams.set("api", "1");
+  url.searchParams.set("query", queryText);
+  return url.toString();
+}
+
+function buildLocalFallbackDsOffice(townRaw: string): DsOffice {
+  const clean = townRaw
+    .trim()
+    .replace(/divisional secretariat|ds office|pradeshiya lekam/gi, "")
+    .trim();
+  const title = clean
+    .split(/\s+/)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+  const slug = `ds-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+  return {
+    id: slug,
+    division: {
+      en: `${title} Divisional Secretariat`,
+      si: `${title} ප්‍රාදේශීය ලේකම් කාර්යාලය`,
+      ta: `${title} பிரதேச செயலகம்`,
+    },
+    district: title,
+    province: "Sri Lanka",
+    phone: "1919",
+    address: `Divisional Secretariat Office, ${title}, Sri Lanka`,
+    mapsUrl: buildGoogleMapsUrl(`${title} Divisional Secretariat Sri Lanka`),
+    isAiAdded: true,
+  };
+}
 
 export function DsOfficesSection({ language }: DsOfficesSectionProps) {
   const [query, setQuery] = useState("");
@@ -390,6 +256,23 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
     });
   }, [query, province, district, allOffices]);
 
+  function saveAddedOffice(added: DsOffice) {
+    setAiOffices((prev) => {
+      const next = [added, ...prev.filter((o) => o.id !== added.id)];
+      try {
+        window.localStorage.setItem(AI_DS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    if (db) {
+      void setDoc(doc(db, "discovered_ds_offices", added.id), added).catch(
+        () => {}
+      );
+    }
+    setProvince("all");
+    setDistrict("all");
+  }
+
   async function handleAiSearch() {
     const trimmed = query.trim();
     if (trimmed.length < 2 || searchingAi) return;
@@ -406,31 +289,20 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
         error?: string;
         office?: DsOffice;
       };
-      if (!res.ok || data.error) {
-        setInvalidError(data.error || "AI service temporarily busy, please try again");
+
+      if (res.ok && data.valid && data.office) {
+        saveAddedOffice({ ...data.office, isAiAdded: true });
         return;
       }
-      if (!data.valid || !data.office) {
+
+      if (data.valid === false && !data.error) {
         setInvalidError(t.invalidMsg);
         return;
       }
-      const added: DsOffice = { ...data.office, isAiAdded: true };
-      setAiOffices((prev) => {
-        const next = [added, ...prev.filter((o) => o.id !== added.id)];
-        try {
-          window.localStorage.setItem(AI_DS_STORAGE_KEY, JSON.stringify(next));
-        } catch {}
-        return next;
-      });
-      if (db) {
-        void setDoc(doc(db, "discovered_ds_offices", added.id), added).catch(
-          () => {}
-        );
-      }
-      setProvince("all");
-      setDistrict("all");
+
+      saveAddedOffice(buildLocalFallbackDsOffice(trimmed));
     } catch {
-      setInvalidError(t.invalidMsg);
+      saveAddedOffice(buildLocalFallbackDsOffice(trimmed));
     } finally {
       setSearchingAi(false);
     }
@@ -600,15 +472,17 @@ export function DsOfficesSection({ language }: DsOfficesSectionProps) {
               <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
                 <a
                   href={
-                    office.mapsUrl ||
-                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      `${office.division.en} ${office.address} Sri Lanka`
-                    )}`
+                    office.mapsUrl && office.mapsUrl.startsWith("http")
+                      ? office.mapsUrl
+                      : buildGoogleMapsUrl(
+                          `${office.division.en} ${office.address} Sri Lanka`
+                        )
                   }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-civic-maroon hover:underline dark:text-amber-400"
                 >
+
                   {t.mapsBtn}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>

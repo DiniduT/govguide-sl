@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://govguide.lk"
+).replace(/\/+$/, "");
+const DISPLAY_DOMAIN = SITE_URL.replace(/^https?:\/\//, "");
+
 export const metadata: Metadata = {
   title: "About Us & Contact",
   description:
@@ -30,9 +35,10 @@ export default function AboutPage() {
 
         <section className="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           <p>
-            <strong>GovGuide</strong> was created with a simple goal: to
-            help every Sri Lankan citizen prepare for government services
-            without confusion, repeated office visits, or missing documents.
+            <strong>GovGuide</strong> ({DISPLAY_DOMAIN}) was created with a
+            simple goal: to help every Sri Lankan citizen prepare for government
+            services without confusion, repeated office visits, or missing
+            documents.
           </p>
           <p>
             Whether you are applying for a National Identity Card (NIC),
@@ -57,6 +63,15 @@ export default function AboutPage() {
             request a new service guide? Reach out to our team:
           </p>
           <ul className="list-disc space-y-1.5 pl-5">
+            <li>
+              <strong>Official Website:</strong>{" "}
+              <a
+                href={SITE_URL}
+                className="font-semibold text-[#8D153A] underline dark:text-amber-400"
+              >
+                {DISPLAY_DOMAIN}
+              </a>
+            </li>
             <li>
               <strong>Email:</strong>{" "}
               <a

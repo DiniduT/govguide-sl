@@ -4,19 +4,17 @@ import { useEffect, useState } from "react";
 import {
   BellRing,
   Calculator,
-  Calendar,
   CalendarDays,
   Car,
   CheckCircle2,
   FileSpreadsheet,
-  IdCard,
   LocateFixed,
   Mail,
+  PhoneCall,
   Plus,
   Search,
-  ShieldCheck,
+  Siren,
   Trash2,
-  UserCheck,
 } from "lucide-react";
 import type { Language } from "@/lib/types";
 import ALL_SL_POSTAL_CODES from "@/data/sl_postal_codes.json";
@@ -24,15 +22,6 @@ import { CitizenGlossaryCard } from "./CitizenGlossaryCard";
 
 interface CitizenToolsViewProps {
   language: Language;
-}
-
-interface NicResult {
-  valid: boolean;
-  error?: string;
-  birthDate?: string;
-  age?: number;
-  gender?: string;
-  format?: string;
 }
 
 interface TrackedDoc {
@@ -51,6 +40,149 @@ const SL_POSTAL_DIRECTORY = ALL_SL_POSTAL_CODES as Array<{
   province: string;
 }>;
 
+const SL_EMERGENCY_HOTLINES = [
+  {
+    code: "119",
+    title: {
+      en: "Police Emergency",
+      si: "පොලිස් හදිසි ඇමතුම්",
+      ta: "காவல்துறை அவசர அழைப்பு",
+    },
+    desc: {
+      en: "24/7 Sri Lanka Police Emergency",
+      si: "පැය 24 පොලිස් හදිසි සේවාව",
+      ta: "24 மணிநேர காவல்துறை சேவை",
+    },
+    urgent: true,
+  },
+  {
+    code: "1990",
+    title: {
+      en: "Suwa Seriya Ambulance",
+      si: "සුව සැරිය ගිලන් රථ සේවාව",
+      ta: "சுவ செரிய அம்புலன்ஸ்",
+    },
+    desc: {
+      en: "Free Emergency Ambulance Service",
+      si: "නොමිලේ හදිසි ගිලන් රථ සේවාව",
+      ta: "இலவச அவசர அம்புலன்ஸ் சேவை",
+    },
+    urgent: true,
+  },
+  {
+    code: "110",
+    title: {
+      en: "Fire & Rescue Service",
+      si: "ගිනි නිවීමේ සහ ගලවා ගැනීමේ සේවාව",
+      ta: "தீயணைப்பு மற்றும் மீட்புப் படை",
+    },
+    desc: {
+      en: "Fire Brigade & Emergency Rescue",
+      si: "හදිසි ගිනි නිවීමේ ඒකකය",
+      ta: "தீயணைப்பு அவசர பிரிவு",
+    },
+    urgent: true,
+  },
+  {
+    code: "1919",
+    title: {
+      en: "Government Information Center",
+      si: "රාජ්‍ය තොරතුරු කේන්ද්‍රය",
+      ta: "அரசாங்க தகவல் நிலையம்",
+    },
+    desc: {
+      en: "All Government Services & Inquiries",
+      si: "සියලුම රජයේ සේවා තොරතුරු",
+      ta: "அனைத்து அரச சேவை தகவல்கள்",
+    },
+    urgent: false,
+  },
+  {
+    code: "117",
+    title: {
+      en: "Disaster Management Center",
+      si: "ආපදා කළමනාකරණ මධ්‍යස්ථානය",
+      ta: "அனர்த்த முகாமைத்துவ நிலையம்",
+    },
+    desc: {
+      en: "Floods, Landslides & Weather Alerts",
+      si: "ගංවතුර, නායයෑම් සහ හදිසි ආපදා",
+      ta: "வெள்ளம், மண்சரிவு அவசர உதவி",
+    },
+    urgent: false,
+  },
+  {
+    code: "1938",
+    title: {
+      en: "Women & Child Helpline",
+      si: "කාන්තා සහ ළමා උපකාරක සේවාව",
+      ta: "பெண்கள் மற்றும் சிறுவர் உதவி",
+    },
+    desc: {
+      en: "24/7 Confidential Support & Protection",
+      si: "පැය 24 රහස්‍ය උපකාරක සේවාව",
+      ta: "24 மணிநேர பாதுகாப்பு சேவை",
+    },
+    urgent: false,
+  },
+  {
+    code: "1984",
+    title: {
+      en: "National Dangerous Drugs Control",
+      si: "අන්තරායකර ඖෂධ පාලක මණ්ඩලය",
+      ta: "போதைப்பொருள் தடுப்பு பிரிவு",
+    },
+    desc: {
+      en: "Drug Prevention & Rehabilitation Help",
+      si: "මත්ද්‍රව්‍ය නිවාරණ සහ පුනරුත්ථාපන සේවාව",
+      ta: "போதைப்பொருள் தடுப்பு உதவி",
+    },
+    urgent: false,
+  },
+  {
+    code: "1969",
+    title: {
+      en: "Expressway Emergency",
+      si: "අධිවේගී මාර්ග හදිසි ඇමතුම්",
+      ta: "அதிவேக நெடுஞ்சாலை அவசரம்",
+    },
+    desc: {
+      en: "Southern / Central / Katunayake Expressways",
+      si: "අධිවේගී මාර්ග හදිසි සහාය",
+      ta: "அதிவேக நெடுஞ்சாலை உதவி",
+    },
+    urgent: false,
+  },
+  {
+    code: "1912",
+    title: {
+      en: "Tourist Police & Help",
+      si: "සංචාරක පොලිස් සහ උපකාරක සේවාව",
+      ta: "சுற்றுலா காவல்துறை உதவி",
+    },
+    desc: {
+      en: "24/7 Assistance for Local & Foreign Travelers",
+      si: "දෙස් විදෙස් සංචාරකයින් සඳහා හදිසි සහාය",
+      ta: "சுற்றுலாப் பயணிகளுக்கான அவசர உதவி",
+    },
+    urgent: false,
+  },
+  {
+    code: "1987",
+    title: {
+      en: "CEB Electricity Breakdown",
+      si: "විදුලිබල මණ්ඩල හදිසි බිඳවැටීම්",
+      ta: "மின்சார சபை அவசர பிரிவு",
+    },
+    desc: {
+      en: "Ceylon Electricity Board 24/7 Call Center",
+      si: "ලංකා විදුලිබල මණ්ඩලය පැය 24 ඇමතුම්",
+      ta: "இலங்கை மின்சார சபை 24 மணிநேர சேவை",
+    },
+    urgent: false,
+  },
+];
+
 const UPCOMING_SL_HOLIDAYS = [
   { date: "2026-12-23", name: "Unduvap Full Moon Poya Day", type: "Poya & Bank Holiday" },
   { date: "2026-12-25", name: "Christmas Day", type: "Public & Bank Holiday" },
@@ -59,6 +191,7 @@ const UPCOMING_SL_HOLIDAYS = [
   { date: "2027-02-04", name: "National Independence Day", type: "Public & Bank Holiday" },
   { date: "2027-02-20", name: "Navam Full Moon Poya Day", type: "Poya & Bank Holiday" },
 ];
+
 const POYA_NAMES_LOC: Record<string, { si: string; ta: string }> = {
   duruthu: { si: "දුරුතු පුර පසළොස්වක පෝය දිනය", ta: "துருது பௌர்ணமி தினம்" },
   navam: { si: "නවම් පුර පසළොස්වක පෝය දිනය", ta: "நவம் பௌர்ணமி தினம்" },
@@ -285,7 +418,6 @@ const EXACT_TOWN_NAMES: Record<string, { si: string; ta: string }> = {
   mawanella: { si: "මාවනැල්ල", ta: "மாவனல்லை" },
   warakapola: { si: "වරකාපොළ", ta: "வரக்காபொல" },
 };
-
 function transliterateToSinhala(word: string): string {
   const consonants: Array<[string, string]> = [
     ["mb", "ඹ"],
@@ -459,96 +591,35 @@ function localizeTownName(enTown: string, lang: Language): string {
     .join(" ");
 }
 
-function decodeSriLankanNic(raw: string): NicResult {
-  const clean = raw.trim().toUpperCase().replace(/\s+/g, "");
-  if (!clean) return { valid: false };
-
-  let year = 0;
-  let dayOfYear = 0;
-  let format = "";
-
-  if (/^\d{9}[VX]$/.test(clean)) {
-    year = 1900 + parseInt(clean.slice(0, 2), 10);
-    dayOfYear = parseInt(clean.slice(2, 5), 10);
-    format = "Old Format (9 Digits + V/X)";
-  } else if (/^\d{12}$/.test(clean)) {
-    year = parseInt(clean.slice(0, 4), 10);
-    dayOfYear = parseInt(clean.slice(4, 7), 10);
-    format = "New Smart Format (12 Digits)";
-  } else {
-    return {
-      valid: false,
-      error:
-        "Invalid NIC format. Enter 9 digits + V/X (e.g., 951234567V) or 12 digits (e.g., 199512304567).",
-    };
-  }
-
-  let gender = "Male";
-  if (dayOfYear > 500) {
-    gender = "Female";
-    dayOfYear -= 500;
-  }
-
-  if (dayOfYear < 1 || dayOfYear > 366) {
-    return { valid: false, error: "Invalid birth day code inside NIC number." };
-  }
-
-  const months = [
-    { name: "January", days: 31 },
-    { name: "February", days: 29 },
-    { name: "March", days: 31 },
-    { name: "April", days: 30 },
-    { name: "May", days: 31 },
-    { name: "June", days: 30 },
-    { name: "July", days: 31 },
-    { name: "August", days: 31 },
-    { name: "September", days: 30 },
-    { name: "October", days: 31 },
-    { name: "November", days: 30 },
-    { name: "December", days: 31 },
-  ];
-
-  let rem = dayOfYear;
-  let monthIdx = 0;
-  for (let i = 0; i < months.length; i++) {
-    if (rem <= months[i].days) {
-      monthIdx = i;
-      break;
+function getEditDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (a[i - 1] === b[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1];
+      } else {
+        dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+      }
     }
-    rem -= months[i].days;
   }
-
-  const birthDate = `${year} ${months[monthIdx].name} ${String(rem).padStart(
-    2,
-    "0"
-  )}`;
-  const today = new Date();
-  let age = today.getFullYear() - year;
-  if (
-    today.getMonth() < monthIdx ||
-    (today.getMonth() === monthIdx && today.getDate() < rem)
-  ) {
-    age -= 1;
-  }
-
-  return { valid: true, birthDate, age: Math.max(0, age), gender, format };
+  return dp[m][n];
 }
 
 export function CitizenToolsView({ language }: CitizenToolsViewProps) {
-  // 1. NIC Decoder
-  const [nicInput, setNicInput] = useState("");
-  const nicResult = decodeSriLankanNic(nicInput);
-
-  // 2. Vehicle Transfer
+  // 1. Vehicle Transfer
   const [vehicleType, setVehicleType] = useState<
     "car" | "bike" | "threewheeler" | "commercial"
   >("car");
   const [daysSinceSale, setDaysSinceSale] = useState<string>("7");
 
-  // 3. Stamp Duty
+  // 2. Stamp Duty
   const [propertyValue, setPropertyValue] = useState<string>("5000000");
 
-  // 4. Postal Code Lookup + Auto Near Me Detection
+  // 3. Postal Code Lookup + Auto Near Me + Closest Match
   const [postalQuery, setPostalQuery] = useState("");
   const [nearLocation, setNearLocation] = useState<string>("");
   const [nearDistrict, setNearDistrict] = useState<string>("");
@@ -563,9 +634,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       async (pos) => {
         try {
           const { latitude, longitude } = pos.coords;
-          const u = new URL("https://example.com");
-          u.hostname = "nominatim." + "openstreetmap.org";
-          u.pathname = "/reverse";
+          const u = new URL("https://openstreetmap.org");
           u.searchParams.set("format", "json");
           u.searchParams.set("lat", String(latitude));
           u.searchParams.set("lon", String(longitude));
@@ -599,13 +668,13 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
     void detectNearMePostal(true);
   }, []);
 
-  // 5. Personal Document Expiry Tracker
+  // 4. Personal Document Expiry Tracker
   const [trackedDocs, setTrackedDocs] = useState<TrackedDoc[]>([]);
   const [docType, setDocType] = useState<TrackedDoc["type"]>("Revenue License");
   const [docLabel, setDocLabel] = useState("");
   const [docExpiry, setDocExpiry] = useState("");
 
-  // 6. Auto-Synced Holidays & Dynamic Fee Rates
+  // 5. Auto-Synced Holidays & Dynamic Fee Rates
   const [holidays, setHolidays] = useState(UPCOMING_SL_HOLIDAYS);
   const [holidaysAutoSynced, setHolidaysAutoSynced] = useState(false);
 
@@ -734,15 +803,15 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
     return { duty: firstTier + secondTier, firstTier, secondTier };
   })();
 
-    const filteredPostal = (() => {
-    const q = postalQuery.trim().toLowerCase();
+  // Postal Code Search with Typo-Tolerant Closest Match
+  const postalSearchState = (() => {
+    const q = postalQuery.trim().toLowerCase().replace(/\s+/g, " ");
     const nearT = nearLocation.trim().toLowerCase();
     const nearD = nearDistrict
       .replace(/district/gi, "")
       .trim()
       .toLowerCase();
 
-    // 1. Strict deduplication by postal code + normalized letters only
     const seen = new Set<string>();
     const unique = SL_POSTAL_DIRECTORY.filter((p) => {
       const lettersOnly = p.town.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -752,52 +821,117 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       return true;
     });
 
-    // 2. Find the 2-digit postal zone prefix of the user's detected town (e.g., "60" for Kuliyapitiya 60200)
     const detectedEntry = nearT
       ? unique.find((p) => p.town.toLowerCase().includes(nearT))
       : undefined;
     const nearZonePrefix = detectedEntry ? detectedEntry.code.slice(0, 2) : "";
-    const effectiveDistrict = (
-      detectedEntry?.district || nearD || ""
-    )
+    const effectiveDistrict = (detectedEntry?.district || nearD || "")
       .replace(/district/gi, "")
       .trim()
       .toLowerCase();
 
-    const matched = q
-      ? unique.filter(
-          (p) =>
-            p.town.toLowerCase().includes(q) ||
-            localizeTownName(p.town, "si").includes(q) ||
-            localizeTownName(p.town, "ta").includes(q) ||
-            p.district.toLowerCase().includes(q) ||
-            localizeDistrict(p.district, "si").includes(q) ||
-            localizeDistrict(p.district, "ta").includes(q) ||
-            p.code.includes(q)
-        )
-      : unique;
+    if (!q) {
+      const sorted =
+        nearT || effectiveDistrict || nearZonePrefix
+          ? [...unique].sort((a, b) => {
+              const score = (item: typeof a) => {
+                const t = item.town.toLowerCase();
+                const d = item.district.toLowerCase();
+                if (nearT && t.includes(nearT)) return 0;
+                if (nearZonePrefix && item.code.startsWith(nearZonePrefix)) return 1;
+                if (effectiveDistrict && d.includes(effectiveDistrict)) return 2;
+                return 3;
+              };
+              return score(a) - score(b);
+            })
+          : unique;
 
-    // 3. When search box is empty, sort all nearby towns & district codes to the very top!
-    if (!q && (nearT || effectiveDistrict || nearZonePrefix)) {
-      return [...matched]
-        .sort((a, b) => {
-          const score = (item: typeof a) => {
-            const t = item.town.toLowerCase();
-            const d = item.district.toLowerCase();
-            if (nearT && t.includes(nearT)) return 0; // Exact town (e.g. Kuliyapitiya)
-            if (nearZonePrefix && item.code.startsWith(nearZonePrefix)) return 1; // Same postal zone (60xxx)
-            if (effectiveDistrict && d.includes(effectiveDistrict)) return 2; // Same district (Kurunegala)
-            return 3;
-          };
-          return score(a) - score(b);
-        })
-        .slice(0, 60);
+      return { items: sorted.slice(0, 60), isClosestMatch: false, suggestedTown: "" };
     }
 
-    return matched.slice(0, 60);
-  })();
+    // 1. Direct Match across EN, SI, TA, District, and Code
+    const direct = unique.filter(
+      (p) =>
+        p.town.toLowerCase().includes(q) ||
+        localizeTownName(p.town, "si").toLowerCase().includes(q) ||
+        localizeTownName(p.town, "ta").toLowerCase().includes(q) ||
+        p.district.toLowerCase().includes(q) ||
+        localizeDistrict(p.district, "si").toLowerCase().includes(q) ||
+        localizeDistrict(p.district, "ta").toLowerCase().includes(q) ||
+        p.code.includes(q)
+    );
 
-    return (
+    if (direct.length > 0) {
+      return { items: direct.slice(0, 60), isClosestMatch: false, suggestedTown: "" };
+    }
+
+    // 2. Closest Match Fallback (Typo Edit Distance + Prefix Match)
+    const digitsOnly = q.replace(/\D/g, "");
+    const scored = unique
+      .map((p) => {
+        const townEn = p.town.toLowerCase();
+        const townSi = localizeTownName(p.town, "si").toLowerCase();
+        const townTa = localizeTownName(p.town, "ta").toLowerCase();
+        const distEn = p.district.toLowerCase();
+        let score = 0;
+
+        if (digitsOnly.length >= 2 && p.code.startsWith(digitsOnly.slice(0, 3))) {
+          score += 100;
+        } else if (digitsOnly.length >= 2 && p.code.startsWith(digitsOnly.slice(0, 2))) {
+          score += 70;
+        }
+
+        const townDist = getEditDistance(q, townEn);
+        const maxAllowedTypos = Math.max(2, Math.floor(townEn.length * 0.4));
+        if (townDist <= maxAllowedTypos) {
+          score += 90 - townDist * 15;
+        }
+
+        if (
+          q.length >= 2 &&
+          (townEn.startsWith(q.slice(0, 3)) ||
+            townSi.startsWith(q.slice(0, 3)) ||
+            townTa.startsWith(q.slice(0, 3)))
+        ) {
+          score += 50;
+        } else if (
+          q.length >= 2 &&
+          (townEn.startsWith(q.slice(0, 2)) ||
+            townSi.startsWith(q.slice(0, 2)) ||
+            townTa.startsWith(q.slice(0, 2)) ||
+            distEn.startsWith(q.slice(0, 2)))
+        ) {
+          score += 30;
+        }
+
+        if (score > 0 && effectiveDistrict && distEn.includes(effectiveDistrict)) {
+          score += 10;
+        }
+
+        return { item: p, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    if (scored.length > 0) {
+      return {
+        items: scored.slice(0, 30).map((x) => x.item),
+        isClosestMatch: true,
+        suggestedTown: localizeTownName(scored[0].item.town, language),
+      };
+    }
+
+    const nearbyFallback = effectiveDistrict
+      ? unique.filter((p) => p.district.toLowerCase().includes(effectiveDistrict))
+      : unique;
+
+    return {
+      items: nearbyFallback.slice(0, 20),
+      isClosestMatch: true,
+      suggestedTown: nearbyFallback[0] ? localizeTownName(nearbyFallback[0].town, language) : "",
+    };
+  })();
+  return (
     <div className="space-y-6 animate-fade-up">
       {/* Header Banner + Live Office Hours Status */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
@@ -816,10 +950,10 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
                 {language === "si"
-                  ? "NIC පරීක්ෂාව • ලේඛන කල් ඉකුත් වීම් • තැපැල් කේත • රජයේ නිවාඩු සහ ගාස්තු ගණක"
+                  ? "ලේඛන කල් ඉකුත් වීම් • තැපැල් කේත • හදිසි ඇමතුම් • රජයේ නිවාඩු සහ ගාස්තු ගණක"
                   : language === "ta"
-                    ? "NIC சரிபார்ப்பு • ஆவண காலாவதி • அஞ்சல் குறியீடுகள் • விடுமுறை & கட்டணக் கணிப்பான்கள்"
-                    : "NIC Decoder • Expiry Tracker • Postal Codes • Auto-Synced Holidays & Fee Calculators"}
+                    ? "ஆவண காலாவதி • அஞ்சல் குறியீடுகள் • அவசர எண்கள் • விடுமுறை & கட்டணக் கணிப்பான்கள்"
+                    : "Expiry Tracker • Postal Codes • Emergency Hotlines • Holidays & Fee Calculators"}
               </p>
             </div>
           </div>
@@ -998,18 +1132,18 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                     key={item.id}
                     className={`flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs ${
                       isExpired
-                        ? "border-rose-300 bg-rose-50"
+                        ? "border-rose-300 bg-rose-50 dark:border-rose-800/60 dark:bg-rose-950/35"
                         : isSoon
-                          ? "border-amber-300 bg-amber-50"
-                          : "border-slate-200 bg-slate-50/70"
+                          ? "border-amber-300 bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/35"
+                          : "border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/60"
                     }`}
                   >
                     <div>
-                      <p className="font-bold text-slate-900">
+                      <p className="font-bold text-slate-900 dark:text-slate-100">
                         {typeLabel} —{" "}
                         <span className="font-medium">{item.label}</span>
                       </p>
-                      <p className="text-[11px] text-slate-600">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
                         {language === "si"
                           ? "කල් ඉකුත් වන දිනය:"
                           : language === "ta"
@@ -1025,7 +1159,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                             ? "bg-rose-600 text-white"
                             : isSoon
                               ? "bg-amber-500 text-slate-950"
-                              : "bg-emerald-100 text-emerald-800"
+                              : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300"
                         }`}
                       >
                         {isExpired
@@ -1045,7 +1179,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                             trackedDocs.filter((d) => d.id !== item.id)
                           )
                         }
-                        className="rounded-lg p-1 text-slate-400 hover:bg-rose-100 hover:text-rose-700"
+                        className="rounded-lg p-1 text-slate-400 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1057,7 +1191,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           )}
         </section>
 
-        {/* TOOL 2: Sri Lanka Postal Code & District Lookup (Auto Near Me) */}
+        {/* TOOL 2: Sri Lanka Postal Code & District Lookup (Closest Match) */}
         <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
@@ -1067,42 +1201,33 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   {language === "si"
-                    ? "ශ්‍රී ලංකා තැපැල් කේත සෙවුම (Postal Code Lookup)"
+                    ? "ශ්‍රී ලංකා තැපැල් කේත සෙවුම (Postal Codes)"
                     : language === "ta"
-                      ? "இலங்கை அஞ்சல் குறியீடு தேடல்"
-                      : "Sri Lanka Postal Code & District Finder"}
+                      ? "இலங்கை அஞ்சல் குறியீடுகள் (Postal Codes)"
+                      : "Sri Lanka Postal Code & District Lookup"}
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {nearLocation
-                    ? language === "si"
-                      ? `${nearLocation} අවට තැපැල් කේත මුලින්ම පෙන්වයි`
-                      : language === "ta"
-                        ? `${nearLocation} அருகிலுள்ள அஞ்சல் குறியீடுகள் முதலில் காட்டப்படுகின்றன`
-                        : `Showing postal codes near ${nearLocation} first`
-                    : language === "si"
-                      ? "රජයේ අයදුම්පත් සඳහා අවශ්‍ය ඉලක්කම් 5 තැපැල් කේතය සොයන්න"
-                      : language === "ta"
-                        ? "அரச விண்ணப்பங்களுக்கான 5 இலக்க அஞ்சல் குறியீட்டைத் தேடுங்கள்"
-                        : "Quickly find 5-digit postal codes required for government forms"}
+                  {language === "si"
+                    ? "අකුරු වැරදුනත් ළඟම නගරයේ තැපැල් කේතය ස්වයංක්‍රීයව පෙන්වයි"
+                    : language === "ta"
+                      ? "எழுத்துப் பிழை இருந்தாலும் மிக அருகிலுள்ள நகரத்தின் குறியீட்டைக் காட்டும்"
+                      : "Typo-tolerant search — shows closest matching town if misspelled"}
                 </p>
               </div>
             </div>
-
             <button
               type="button"
               onClick={() => void detectNearMePostal(false)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-extrabold text-indigo-800 transition hover:bg-indigo-100 active:scale-95"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-extrabold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-200"
             >
               <LocateFixed className="h-3.5 w-3.5" />
               <span>
                 {detectingLoc
-                  ? language === "si"
-                    ? "සොයමින්..."
-                    : "Finding..."
+                  ? "..."
                   : language === "si"
                     ? "මා අසල"
                     : language === "ta"
-                      ? "என் அருகில்"
+                      ? "எனக்கு அருகில்"
                       : "Near Me"}
               </span>
             </button>
@@ -1116,169 +1241,114 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
               onChange={(e) => setPostalQuery(e.target.value)}
               placeholder={
                 language === "si"
-                  ? "නගරය හෝ දිස්ත්‍රික්කය සොයන්න (උදා: Kuliyapitiya, Taldena)..."
+                  ? "නගරය, දිස්ත්‍රික්කය හෝ තැපැල් කේතය (උදා: කුලියාපිටිය / 60200)..."
                   : language === "ta"
-                    ? "நகரம் அல்லது மாவட்டத்தைத் தேடுங்கள் (எ.கா. Kuliyapitiya)..."
-                    : "Search town or district (e.g. Kuliyapitiya, Taldena, Kandy)..."
+                    ? "நகரம், மாவட்டம் அல்லது குறியீடு (எ.கா. கொழும்பு)..."
+                    : "Search town, district, or postal code (e.g. Kuliyapitiya)..."
               }
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
             />
           </div>
 
-          <div className="max-h-48 overflow-y-auto rounded-2xl border border-slate-200 divide-y divide-slate-100 dark:border-slate-700 dark:divide-slate-800">
-              {filteredPostal.map((p, idx) => {
-              const cleanProv = (p.province || "")
-                .replace(/Province/gi, "")
-                .trim();
-              const isNear =
-                nearLocation &&
-                (p.town.toLowerCase().includes(nearLocation.toLowerCase()) ||
-                  p.district.toLowerCase().includes(nearLocation.toLowerCase()));
-              return (
-                <div
-                  key={`${p.code}-${idx}`}
-                  className={`flex items-center justify-between px-3.5 py-2.5 text-xs ${
-                    isNear ? "bg-indigo-50/40 dark:bg-indigo-950/30" : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                  }`}
-                >
-                  <div>
-                      <div className="flex items-center gap-1.5">
-                      <p className="font-bold text-slate-900 dark:text-slate-100">{localizeTownName(p.town, language)}</p>
-                      {isNear && (
-                        <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-800">
-                          {language === "si"
-                            ? "ඔබ අසල"
-                            : language === "ta"
-                              ? "உங்கள் அருகில்"
-                              : "Near You"}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-slate-500">
-                      {localizeDistrict(p.district, language)}
-                      {cleanProv ? ` • ${localizeProvince(cleanProv, language)}` : ""}
-                    </p>
-                  </div>
-                  <span className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1 font-mono text-xs font-extrabold text-indigo-900 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-200">
-                    {p.code}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2.5 text-xs dark:border-indigo-900/50 dark:bg-indigo-950/30">
-            <span className="text-slate-700 font-medium dark:text-slate-300">
+          {postalSearchState.isClosestMatch && postalQuery.trim() && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
               {language === "si"
-                ? "උප තැපැල් කාර්යාල කේත පරීක්ෂා කිරීමට:"
+                ? `"${postalQuery}" සඳහා සෘජු ගැලපීමක් නැත — ඊට වඩාත්ම ළඟින් ගැලපෙන ප්‍රදේශ (${postalSearchState.suggestedTown}) පහත පෙන්වයි:`
                 : language === "ta"
-                  ? "உப தபால் நிலைய குறியீடுகளை அறிய:"
-                  : "Need an official sub-post office code?"}
-            </span>
-            <a
-              href="https://slpost.gov.lk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-extrabold text-indigo-800 hover:underline"
-            >
-              <span>
-                {language === "si"
-                  ? "slpost.gov.lk නිල වෙබ් අඩවිය බලන්න →"
-                  : language === "ta"
-                    ? "slpost.gov.lk அதிகாரப்பூர்வ தளம் →"
-                    : "Check slpost.gov.lk Official Directory →"}
-              </span>
-            </a>
+                  ? `"${postalQuery}" க்கு நேரடி பொருத்தம் இல்லை — மிக அருகிலுள்ள நகரங்கள் (${postalSearchState.suggestedTown}) கீழே காட்டப்பட்டுள்ளன:`
+                  : `No exact match for "${postalQuery}" — showing closest matching towns (${postalSearchState.suggestedTown}):`}
+            </div>
+          )}
+
+          <div className="max-h-48 overflow-y-auto rounded-2xl border border-slate-200 divide-y divide-slate-100 dark:border-slate-700 dark:divide-slate-800">
+            {postalSearchState.items.map((p, idx) => (
+              <div
+                key={`${p.code}-${idx}`}
+                className="flex items-center justify-between px-3.5 py-2.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/60"
+              >
+                <div>
+                  <p className="font-bold text-slate-900 dark:text-slate-100">
+                    {localizeTownName(p.town, language)}
+                    {language !== "en" && (
+                      <span className="ml-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        ({p.town})
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {localizeDistrict(p.district, language)}
+                    {p.province
+                      ? ` • ${localizeProvince(p.province, language)}`
+                      : ""}
+                  </p>
+                </div>
+                <span className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1 font-mono text-xs font-extrabold text-indigo-900 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-200">
+                  {p.code}
+                </span>
+              </div>
+            ))}
           </div>
         </section>
 
-                {/* TOOL 3: Sri Lankan NIC Number Decoder */}
+        {/* TOOL 3: Emergency & Government Hotlines Directory */}
         <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A] dark:bg-rose-950/60 dark:text-rose-300">
-              <IdCard className="h-5 w-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300">
+              <Siren className="h-5 w-5" />
             </div>
             <div>
               <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                 {language === "si"
-                  ? "ජාතික හැඳුනුම්පත් අංක පරීක්ෂාව (NIC Decoder)"
+                  ? "හදිසි ඇමතුම් සහ රජයේ කෙටි අංක (Hotlines)"
                   : language === "ta"
-                    ? "தேசிய அடையாள அட்டை எண் சரிபார்ப்பு (NIC)"
-                    : "Sri Lankan NIC Number Decoder"}
+                    ? "அவசர மற்றும் அரசாங்க தொலைபேசி எண்கள்"
+                    : "Emergency & Government Hotlines"}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {language === "si"
-                  ? "පරණ (9 + V/X) සහ අලුත් (ඉලක්කම් 12) NIC අංක පරීක්ෂා කරන්න"
+                  ? "ඕනෑම අංකයක් මත click කර සෘජුවම ඇමතුමක් ලබා ගන්න"
                   : language === "ta"
-                    ? "பழைய (9 + V/X) மற்றும் புதிய (12 இலக்க) NIC எண்களைச் சரிபார்க்கவும்"
-                    : "Supports both 9-digit (V/X) and 12-digit smart NIC numbers"}
+                    ? "உடனடியாக அழைக்க எந்த எண்ணையும் தட்டவும்"
+                    : "Tap any number to dial immediately from your phone"}
               </p>
             </div>
           </div>
 
-          <input
-            type="text"
-            value={nicInput}
-            onChange={(e) => setNicInput(e.target.value)}
-            placeholder={
-              language === "si"
-                ? "උදා: 961234567V හෝ 199612304567"
-                : "e.g. 961234567V or 199612304567"
-            }
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold tracking-wider text-slate-900 placeholder:text-slate-400 uppercase focus:border-[#8D153A] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
-          />
-
-          {nicInput.trim() && !nicResult.valid && nicResult.error && (
-            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
-              {nicResult.error}
-            </p>
-          )}
-
-          {nicResult.valid && (
-            <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
-              <div>
-                <span className="flex items-center gap-1 text-[10px] font-bold uppercase text-emerald-800">
-                  <Calendar className="h-3 w-3" />{" "}
-                  {language === "si" ? "උපන් දිනය" : language === "ta" ? "பிறந்த திகதி" : "Birthday"}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 max-h-60 overflow-y-auto pr-1">
+            {SL_EMERGENCY_HOTLINES.map((item) => (
+              <a
+                key={item.code}
+                href={`tel:${item.code}`}
+                className={`flex items-center justify-between gap-2 rounded-2xl border p-3 transition hover:shadow-xs ${
+                  item.urgent
+                    ? "border-rose-200 bg-rose-50/60 hover:bg-rose-50 dark:border-rose-900/50 dark:bg-rose-950/25"
+                    : "border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/50"
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-extrabold text-slate-900 dark:text-slate-100">
+                    {item.title[language]}
+                  </p>
+                  <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                    {item.desc[language]}
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 font-mono text-xs font-extrabold ${
+                    item.urgent
+                      ? "bg-rose-600 text-white"
+                      : "bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950"
+                  }`}
+                >
+                  <PhoneCall className="h-3 w-3" />
+                  {item.code}
                 </span>
-                <p className="mt-1 text-xs font-extrabold text-slate-900">
-                  {nicResult.birthDate}
-                </p>
-              </div>
-              <div>
-                <span className="flex items-center gap-1 text-[10px] font-bold uppercase text-emerald-800">
-                  <ShieldCheck className="h-3 w-3" />{" "}
-                  {language === "si" ? "වයස" : language === "ta" ? "வயது" : "Age"}
-                </span>
-                <p className="mt-1 text-xs font-extrabold text-slate-900">
-                  {nicResult.age}{" "}
-                  {language === "si" ? "අවුරුදු" : language === "ta" ? "வயது" : "Years"}
-                </p>
-              </div>
-              <div>
-                <span className="flex items-center gap-1 text-[10px] font-bold uppercase text-emerald-800">
-                  <UserCheck className="h-3 w-3" />{" "}
-                  {language === "si" ? "ස්ත්‍රී/පුරුෂ" : language === "ta" ? "பாலினம்" : "Gender"}
-                </span>
-                <p className="mt-1 text-xs font-extrabold text-slate-900">
-                  {nicResult.gender === "Male"
-                    ? language === "si"
-                      ? "පුරුෂ (Male)"
-                      : language === "ta"
-                        ? "ஆண் (Male)"
-                        : "Male"
-                    : language === "si"
-                      ? "ස්ත්‍රී (Female)"
-                      : language === "ta"
-                        ? "பெண் (Female)"
-                        : "Female"}
-                </p>
-              </div>
-            </div>
-          )}
+              </a>
+            ))}
+          </div>
         </section>
 
-        {/* TOOL 4: Auto-Synced SL Poya & Public Holidays */}
+        {/* TOOL 4: SL Poya & Public Holidays */}
         <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
@@ -1288,29 +1358,33 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   {language === "si"
-                    ? "රජයේ සහ පෝය නිවාඩු දින (Public Holidays)"
+                    ? "රජයේ සහ පෝය නිවාඩු දින (SL Holidays)"
                     : language === "ta"
-                      ? "அரச மற்றும் போயா விடுமுறை நாட்கள்"
+                      ? "அரச மற்றும் பௌர்ணமி விடுமுறை நாட்கள்"
                       : "SL Government & Poya Holidays"}
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {language === "si"
-                    ? "කාර්යාලයට යාමට පෙර ඉදිරි නිවාඩු දින පරීක්ෂා කරන්න"
+                    ? "රජයේ කාර්යාලයකට යාමට පෙර ඉදිරි නිවාඩු දින පරීක්ෂා කරන්න"
                     : language === "ta"
-                      ? "அலுவலகம் செல்லும் முன் விடுமுறை நாட்களைச் சரிபார்க்கவும்"
+                      ? "அரச அலுவலகங்களுக்குச் செல்லும் முன் வரவிருக்கும் விடுமுறை நாட்களைச் சரிபார்க்கவும்"
                       : "Auto-updated public & bank holiday schedule"}
                 </p>
               </div>
             </div>
             {holidaysAutoSynced && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
-                <CheckCircle2 className="h-3 w-3" />{" "}
-                {language === "si" ? "යාවත්කාලීනයි" : "Auto-Synced"}
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <CheckCircle2 className="h-3 w-3" />
+                {language === "si"
+                  ? "යාවත්කාලීනයි"
+                  : language === "ta"
+                    ? "புதுப்பிக்கப்பட்டது"
+                    : "Auto-Synced"}
               </span>
             )}
           </div>
 
-          <div className="space-y-2 max-h-48 overflow-y-auto">
+          <div className="space-y-2 max-h-60 overflow-y-auto">
             {holidays.map((h) => (
               <div
                 key={h.date}
@@ -1332,32 +1406,38 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           </div>
         </section>
 
-        {/* TOOL 5: Auto-Updating DMT Vehicle Transfer Fee Estimator */}
+        {/* TOOL 5: Vehicle Ownership Transfer Fee Estimator */}
         <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-[#EB7400] dark:bg-amber-950/60 dark:text-amber-300">
-                <Car className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                  {language === "si"
-                    ? "වාහන පැවරීමේ ගාස්තු ගණකය (DMT Transfer)"
-                    : language === "ta"
-                      ? "வாகன உரிமை மாற்றக் கட்டணக் கணிப்பான்"
-                      : "DMT Vehicle Ownership Transfer Estimator"}
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {feeRates.effectiveYear} • {language === "si" ? "යාවත්කාලීන කළේ" : "Updated"} {feeRates.lastUpdated}
-                </p>
-              </div>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-[#EB7400] dark:bg-amber-950/60 dark:text-amber-300">
+              <Car className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                {language === "si"
+                  ? "වාහන පැවරීමේ ගාස්තු ගණකය (DMT)"
+                  : language === "ta"
+                    ? "வாகன உரிமை மாற்ற கட்டணக் கணிப்பான்"
+                    : "DMT Vehicle Ownership Transfer Estimator"}
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {language === "si"
+                  ? `${feeRates.effectiveYear} ගාස්තු • යාවත්කාලීන කළේ: ${feeRates.lastUpdated}`
+                  : language === "ta"
+                    ? `${feeRates.effectiveYear} கட்டணங்கள் • புதுப்பிக்கப்பட்டது: ${feeRates.lastUpdated}`
+                    : `${feeRates.effectiveYear} Rates • Auto-Updated: ${feeRates.lastUpdated}`}
+              </p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                {language === "si" ? "වාහන වර්ගය" : language === "ta" ? "வாகன வகை" : "Vehicle Category"}
+                {language === "si"
+                  ? "වාහන වර්ගය"
+                  : language === "ta"
+                    ? "வாகன வகை"
+                    : "Vehicle Category"}
               </label>
               <select
                 value={vehicleType}
@@ -1367,22 +1447,42 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
                 className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
                 <option value="bike">
-                  {language === "si" ? "යතුරුපැදි (Motorcycle)" : "Motorcycle / Scooter"}
+                  {language === "si"
+                    ? "යතුරුපැදි (Motorcycle)"
+                    : language === "ta"
+                      ? "மோட்டார் சைக்கிள்"
+                      : "Motorcycle / Scooter"}
                 </option>
                 <option value="threewheeler">
-                  {language === "si" ? "ත්‍රිරෝද රථ (Three-Wheeler)" : "Three-Wheeler"}
+                  {language === "si"
+                    ? "ත්‍රිරෝද රථ (Three-Wheeler)"
+                    : language === "ta"
+                      ? "முச்சக்கர வண்டி"
+                      : "Three-Wheeler"}
                 </option>
                 <option value="car">
-                  {language === "si" ? "මෝටර් රථ / වෑන් (Car/Van)" : "Motor Car / Van / SUV"}
+                  {language === "si"
+                    ? "මෝටර් රථ / වෑන් / SUV"
+                    : language === "ta"
+                      ? "கார் / வேன் / SUV"
+                      : "Motor Car / Van / SUV"}
                 </option>
                 <option value="commercial">
-                  {language === "si" ? "ලොරි / බස් (Commercial)" : "Lorry / Bus / Commercial"}
+                  {language === "si"
+                    ? "ලොරි / බස් රථ (Commercial)"
+                    : language === "ta"
+                      ? "லொறி / பேருந்து"
+                      : "Lorry / Bus / Commercial"}
                 </option>
               </select>
             </div>
             <div>
               <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                {language === "si" ? "විකුණා ගතවූ දින ගණන" : language === "ta" ? "விற்பனைக்குப் பின் நாட்கள்" : "Days Since Sale (MTA 6)"}
+                {language === "si"
+                  ? "විකිණීමෙන් පසු දින ගණන"
+                  : language === "ta"
+                    ? "விற்ற பின் கடந்த நாட்கள்"
+                    : "Days Since Sale"}
               </label>
               <input
                 type="number"
@@ -1395,60 +1495,78 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           </div>
 
           <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-1.5 text-xs dark:border-amber-800/50 dark:bg-amber-950/30">
-            <div className="flex justify-between">
-              <span className="text-slate-600 dark:text-slate-300">
-                {language === "si" ? "සාමාන්‍ය පැවරීමේ ගාස්තුව:" : "Standard Transfer Fee:"}
-              </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">
-                LKR {vehicleCalc.base.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600 dark:text-slate-300">
+            <div className="flex justify-between text-slate-700 dark:text-slate-300">
+              <span>
                 {language === "si"
-                  ? `ප්‍රමාද දඩය (දින ${vehicleCalc.graceDays}ට පසු):`
-                  : `Late Penalty (Grace: ${vehicleCalc.graceDays} days):`}
+                  ? "සාමාන්‍ය පැවරීමේ ගාස්තුව:"
+                  : language === "ta"
+                    ? "சாதாரண மாற்றக் கட்டணம்:"
+                    : "Standard Transfer Fee:"}
               </span>
-              <span className="font-bold text-rose-700 dark:text-rose-400">
-                LKR {vehicleCalc.latePenalty.toLocaleString()}
-              </span>
+              <strong>LKR {vehicleCalc.base.toLocaleString()}</strong>
             </div>
-            <div className="flex justify-between border-t border-amber-200 pt-1.5 text-sm font-extrabold text-slate-950 dark:border-amber-800/50 dark:text-amber-300">
-              <span>{language === "si" ? "ඇස්තමේන්තුගත මුළු ගාස්තුව:" : "Estimated Total:"}</span>
+            <div className="flex justify-between text-slate-700 dark:text-slate-300">
+              <span>
+                {language === "si"
+                  ? `ප්‍රමාද දඩය (දින ${vehicleCalc.graceDays}කට පසු):`
+                  : language === "ta"
+                    ? `தாமத அபராதம் (${vehicleCalc.graceDays} நாட்களுக்குப் பின்):`
+                    : `Late Penalty (after ${vehicleCalc.graceDays} days):`}
+              </span>
+              <strong
+                className={
+                  vehicleCalc.latePenalty > 0
+                    ? "text-rose-600 dark:text-rose-400"
+                    : ""
+                }
+              >
+                LKR {vehicleCalc.latePenalty.toLocaleString()}
+              </strong>
+            </div>
+            <div className="flex justify-between border-t border-amber-200 pt-1.5 text-sm font-extrabold text-slate-900 dark:border-amber-800/50 dark:text-amber-200">
+              <span>
+                {language === "si"
+                  ? "ඇස්තමේන්තුගත මුළු ගාස්තුව:"
+                  : language === "ta"
+                    ? "மதிப்பிடப்பட்ட மொத்த கட்டணம்:"
+                    : "Estimated Total:"}
+              </span>
               <span>LKR {vehicleCalc.total.toLocaleString()}</span>
             </div>
           </div>
         </section>
 
-        {/* TOOL 6: Auto-Updating Land / Property Deed Stamp Duty Calculator */}
+        {/* TOOL 6: Land & Property Stamp Duty Calculator */}
         <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#00534E] dark:bg-emerald-950/60 dark:text-emerald-300">
-                <FileSpreadsheet className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                  {language === "si"
-                    ? "ඉඩම් / ඔප්පු මුද්දර ගාස්තු ගණකය (Stamp Duty)"
-                    : language === "ta"
-                      ? "நிலம் / சொத்து முத்திரைத் தீர்வை கணிப்பான்"
-                      : "Land & Property Transfer Stamp Duty Estimator"}
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {feeRates.effectiveYear} ({Math.round(feeRates.stampDuty.firstSlabRate * 100)}% + {Math.round(feeRates.stampDuty.balanceRate * 100)}%)
-                </p>
-              </div>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#00534E] dark:bg-emerald-950/60 dark:text-emerald-300">
+              <FileSpreadsheet className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                {language === "si"
+                  ? "ඉඩම් / ඔප්පු මුද්දර ගාස්තු ගණකය"
+                  : language === "ta"
+                    ? "காணி / உறுதி முத்திரைக் கட்டணக் கணிப்பான்"
+                    : "Land & Property Transfer Stamp Duty"}
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {language === "si"
+                  ? `${feeRates.effectiveYear} නීතිය (මුල් රු.${feeRates.stampDuty.firstSlabLimit.toLocaleString()}ට ${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%, ඉතිරියට ${Math.round(feeRates.stampDuty.balanceRate * 100)}%)`
+                  : language === "ta"
+                    ? `${feeRates.effectiveYear} விகிதம் (முதல் ரூ.${feeRates.stampDuty.firstSlabLimit.toLocaleString()}க்கு ${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%, மீதிக்கு ${Math.round(feeRates.stampDuty.balanceRate * 100)}%)`
+                    : `${feeRates.effectiveYear} Rate (${Math.round(feeRates.stampDuty.firstSlabRate * 100)}% on first LKR ${feeRates.stampDuty.firstSlabLimit.toLocaleString()} + ${Math.round(feeRates.stampDuty.balanceRate * 100)}% balance)`}
+              </p>
             </div>
           </div>
 
           <div>
             <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
               {language === "si"
-                ? "ඉඩමේ / දේපළේ වටිනාකම (රුපියල්)"
+                ? "දේපළ වටිනාකම (රුපියල් - LKR)"
                 : language === "ta"
-                  ? "சொத்தின் மதிப்பு (LKR)"
-                  : "Property / Land Value (LKR)"}
+                  ? "சொத்து மதிப்பு (ரூபாய் - LKR)"
+                  : "Property / Deed Value (LKR)"}
             </label>
             <input
               type="number"
@@ -1461,37 +1579,41 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
           </div>
 
           <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-3.5 space-y-1 text-xs dark:border-teal-800/50 dark:bg-teal-950/30">
-            <div className="flex justify-between">
-              <span className="text-slate-600 dark:text-slate-300">
+            <div className="flex justify-between text-slate-700 dark:text-slate-300">
+              <span>
                 {language === "si"
-                  ? `පළමු රු. ${feeRates.stampDuty.firstSlabLimit.toLocaleString()} සඳහා (${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%):`
-                  : `First LKR ${feeRates.stampDuty.firstSlabLimit.toLocaleString()} (${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%):`}
+                  ? `මුල් රු. ${feeRates.stampDuty.firstSlabLimit.toLocaleString()} සඳහා (${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%):`
+                  : language === "ta"
+                    ? `முதல் ரூ. ${feeRates.stampDuty.firstSlabLimit.toLocaleString()}க்கு (${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%):`
+                    : `First LKR ${feeRates.stampDuty.firstSlabLimit.toLocaleString()} (${Math.round(feeRates.stampDuty.firstSlabRate * 100)}%):`}
               </span>
-              <span className="font-bold text-slate-800 dark:text-slate-100">
-                LKR {stampDutyCalc.firstTier.toLocaleString()}
-              </span>
+              <strong>LKR {stampDutyCalc.firstTier.toLocaleString()}</strong>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600 dark:text-slate-300">
+            <div className="flex justify-between text-slate-700 dark:text-slate-300">
+              <span>
                 {language === "si"
                   ? `ඉතිරි වටිනාකම සඳහා (${Math.round(feeRates.stampDuty.balanceRate * 100)}%):`
-                  : `Remaining Value (${Math.round(feeRates.stampDuty.balanceRate * 100)}%):`}
+                  : language === "ta"
+                    ? `மீதித் தொகைக்கு (${Math.round(feeRates.stampDuty.balanceRate * 100)}%):`
+                    : `Remaining Balance (${Math.round(feeRates.stampDuty.balanceRate * 100)}%):`}
               </span>
-              <span className="font-bold text-slate-800 dark:text-slate-100">
-                LKR {stampDutyCalc.secondTier.toLocaleString()}
-              </span>
+              <strong>LKR {stampDutyCalc.secondTier.toLocaleString()}</strong>
             </div>
             <div className="flex justify-between border-t border-teal-200 pt-1.5 text-sm font-extrabold text-[#00534E] dark:border-teal-800/50 dark:text-teal-300">
               <span>
-                {language === "si" ? "ගෙවිය යුතු මුළු මුද්දර ගාස්තුව:" : "Total Stamp Duty Payable:"}
+                {language === "si"
+                  ? "ගෙවිය යුතු මුළු මුද්දර ගාස්තුව:"
+                  : language === "ta"
+                    ? "செலுத்த வேண்டிய மொத்த முத்திரைக் கட்டணம்:"
+                    : "Total Stamp Duty Payable:"}
               </span>
               <span>LKR {stampDutyCalc.duty.toLocaleString()}</span>
             </div>
           </div>
         </section>
-
       </div>
 
+      {/* Citizen Glossary Card */}
       <CitizenGlossaryCard language={language} />
     </div>
   );
