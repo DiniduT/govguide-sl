@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     template: "%s | GovGuide",
   },
   description:
-    "GovGuide (GovGuide) is Sri Lanka's free trilingual AI-powered public service guide in English, Sinhala, and Tamil. Find verified .gov.lk document checklists, fees, forms, and office locations for NIC, Passport, Driving License, Birth Certificate, Police Clearance, Divisional Secretariat, Postal Codes, Holidays, and 1919 GIC support.",
+    "GovGuide is Sri Lanka's free trilingual AI-powered public service guide in English, Sinhala, and Tamil. Find verified .gov.lk document checklists, fees, forms, and office locations for NIC, Passport, Driving License, Birth Certificate, Police Clearance, Divisional Secretariat, Postal Codes, Holidays, and 1919 GIC support.",
   applicationName: "GovGuide",
   alternates: {
     canonical: SITE_URL,
@@ -76,8 +76,7 @@ export const metadata: Metadata = {
   keywords: [
     // Brand & Core Variations
     "GovGuide",
-    "GovGuide",
-    "GovGuide",
+    "GovGuide SL",
     "GovGuide Sri Lanka",
     "Sri Lanka government services",
     "Sri Lanka government forms",
@@ -210,31 +209,33 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([
-              {
-                "@context": "https://schema.org",
-                "@type": "WebSite",
-                name: "GovGuide",
-                alternateName: ["GovGuide", "GovGuide", "GovGuide Sri Lanka"],
-                url: SITE_URL,
-                inLanguage: ["en", "si", "ta"],
-              },
-              {
-                "@context": "https://schema.org",
-                "@type": "WebApplication",
-                name: "GovGuide",
-                url: SITE_URL,
-                applicationCategory: "CitizenUtilityApplication",
-                operatingSystem: "Web, Android",
-                inLanguage: ["en", "si", "ta"],
-                areaServed: {
-                  "@type": "Country",
-                  name: "Sri Lanka",
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": `${SITE_URL}/#website`,
+                  name: "GovGuide",
+                  alternateName: ["GovGuide Sri Lanka", "GovGuide SL"],
+                  url: SITE_URL,
+                  inLanguage: ["en", "si", "ta"],
                 },
-                description:
-                  "Sri Lanka Citizen Guide for government services, NIC, Passport, Driving License, Birth Certificate, Police Clearance, DS Offices, Postal Codes, Public Holidays, and official .gov.lk portals in Sinhala, Tamil, and English.",
-              },
-            ]),
+                {
+                  "@type": "WebApplication",
+                  name: "GovGuide",
+                  url: SITE_URL,
+                  applicationCategory: "CitizenUtilityApplication",
+                  operatingSystem: "Web, Android",
+                  inLanguage: ["en", "si", "ta"],
+                  areaServed: {
+                    "@type": "Country",
+                    name: "Sri Lanka",
+                  },
+                  description:
+                    "Sri Lanka Citizen Guide for government services, NIC, Passport, Driving License, Birth Certificate, Police Clearance, DS Offices, Postal Codes, Public Holidays, and official .gov.lk portals in Sinhala, Tamil, and English.",
+                },
+              ],
+            }),
           }}
         />
         <AnimatedBackground />
