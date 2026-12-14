@@ -13,6 +13,7 @@ import {
 } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import {
+  AlertCircle,
   CheckCircle2,
   ChevronDown,
   LogIn,
@@ -38,7 +39,7 @@ interface ReviewItem {
   createdAtMs: number;
 }
 
-const RATINGS_STORAGE_KEY = "govguide_citizen_ratings_v1";
+const RATINGS_STORAGE_KEY = "govguide_citizen_ratings_v2";
 
 const COPY: Record<
   Language,
@@ -53,6 +54,7 @@ const COPY: Record<
     submit: string;
     update: string;
     saved: string;
+    cloudSyncWarning: string;
     showMore: string;
     showLess: string;
     emojis: string[];
@@ -61,7 +63,7 @@ const COPY: Record<
   en: {
     title: "Citizen Ratings & Reviews",
     subtitle:
-      "Real feedback from registered Sri Lankan citizens using GovGuide.",
+      "Public feedback from Sri Lankan citizens using GovGuide (visible to all visitors).",
     emptyTitle:
       "No ratings yet — be the first registered citizen to rate GovGuide!",
     reviewsCount: "reviews",
@@ -70,7 +72,9 @@ const COPY: Record<
     placeholder: "Share your experience or suggest a service (optional)...",
     submit: "Submit Review",
     update: "Update My Review",
-    saved: "Your review has been saved and published below!",
+    saved: "Your review has been published publicly for all citizens!",
+    cloudSyncWarning:
+      "Saved locally. Please enable Firestore public read/auth write rules so other users can also view it.",
     showMore: "Show More Reviews",
     showLess: "Show Less",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
@@ -78,7 +82,7 @@ const COPY: Record<
   si: {
     title: "පුරවැසි ශ්‍රේණිගත කිරීම් සහ අදහස්",
     subtitle:
-      "GovGuide භාවිතා කරන ලියාපදිංචි ශ්‍රී ලාංකික පුරවැසියන්ගේ සැබෑ අදහස්.",
+      "GovGuide භාවිතා කරන ශ්‍රී ලාංකික පුරවැසියන්ගේ පොදු අදහස් (සියලුම පරිශීලකයින්ට දිස්වේ).",
     emptyTitle:
       "තවමත් ශ්‍රේණිගත කිරීම් නැත — GovGuide ශ්‍රේණිගත කරන පළමු පුරවැසියා වන්න!",
     reviewsCount: "අදහස්",
@@ -87,7 +91,9 @@ const COPY: Record<
     placeholder: "ඔබේ අත්දැකීම හෝ යෝජනාවක් ලියන්න (විකල්ප)...",
     submit: "අදහස යවන්න",
     update: "මගේ අදහස යාවත්කාලීන කරන්න",
-    saved: "ඔබේ අදහස සාර්ථකව සුරැකී පහතින් පළ විය!",
+    saved: "ඔබේ අදහස සියලුම පුරවැසියන්ට පෙනෙන පරිදි ප්‍රසිද්ධ විය!",
+    cloudSyncWarning:
+      "දේශීයව සුරැකිණි. අනිත් පරිශීලකයින්ටත් පෙනීමට Firebase Firestore Rules වල 'allow read: if true;' සක්‍රීය කරන්න.",
     showMore: "තවත් අදහස් බලන්න",
     showLess: "අඩුවෙන් පෙන්වන්න",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
@@ -95,7 +101,7 @@ const COPY: Record<
   ta: {
     title: "குடிமக்கள் மதிப்பீடுகள் & கருத்துக்கள்",
     subtitle:
-      "GovGuide ஐப் பயன்படுத்தும் பதிவுசெய்யப்பட்ட இலங்கை குடிமக்களின் உண்மையான கருத்துக்கள்.",
+      "GovGuide ஐப் பயன்படுத்தும் இலங்கை குடிமக்களின் பொதுக் கருத்துக்கள் (அனைவருக்கும் தெரியும்).",
     emptyTitle:
       "இன்னும் மதிப்பீடுகள் இல்லை — GovGuide ஐ மதிப்பிடும் முதல் குடிமகனாக இருங்கள்!",
     reviewsCount: "கருத்துக்கள்",
@@ -104,7 +110,9 @@ const COPY: Record<
     placeholder: "உங்கள் அனுபவம் அல்லது கருத்தைப் பகிரவும் (விருப்பத்தேர்வு)...",
     submit: "கருத்தைச் சமர்ப்பிக்கவும்",
     update: "என் கருத்தைப் புதுப்பிக்கவும்",
-    saved: "உங்கள் கருத்து வெற்றிகரமாக சேமிக்கப்பட்டு கீழே வெளியிடப்பட்டுள்ளது!",
+    saved: "உங்கள் கருத்து அனைத்து குடிமக்களுக்கும் தெரியும்படி வெளியிடப்பட்டுள்ளது!",
+    cloudSyncWarning:
+      "உள்ளூரில் சேமிக்கப்பட்டது. மற்ற பயனர்களுக்கும் தெரிய Firestore Rules இல் 'allow read: if true;' என்பதை இயக்கவும்.",
     showMore: "மேலும் கருத்துக்களைக் காண்க",
     showLess: "குறைவாகக் காட்டு",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
@@ -144,10 +152,12 @@ export function AppRatingWidget({
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedBanner, setSavedBanner] = useState(false);
+  const [syncWarning, setSyncWarning] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
   const t = COPY[language] || COPY.en;
 
+  // Works for BOTH signed-in AND signed-out visitors
   const loadReviews = useCallback(async () => {
     const localList = readLocalRatings();
     if (localList.length > 0) {
@@ -198,7 +208,35 @@ export function AppRatingWidget({
       setReviews(merged);
       writeLocalRatings(merged);
     } catch {
-      // Firestore rules or network unavailable — keep localList
+      // Fallback: try fetching without orderBy in case composite index isn't built
+      try {
+        const snap = await getDocs(collection(db, "ratings"));
+        const cloudList: ReviewItem[] = snap.docs.map((d) => {
+          const data = d.data() as {
+            uid?: string;
+            displayName?: string;
+            photoURL?: string | null;
+            rating?: number;
+            comment?: string;
+            createdAt?: Timestamp | null;
+          };
+          return {
+            uid: data.uid || d.id,
+            displayName: data.displayName || "Citizen",
+            photoURL: data.photoURL || null,
+            rating: Number(data.rating) || 5,
+            comment: data.comment || "",
+            createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now(),
+          };
+        });
+        if (cloudList.length > 0) {
+          const sorted = cloudList.sort((a, b) => b.createdAtMs - a.createdAtMs);
+          setReviews(sorted);
+          writeLocalRatings(sorted);
+        }
+      } catch {
+        // Keep localList if Firestore rules block unauthenticated read
+      }
     } finally {
       setLoading(false);
     }
@@ -232,6 +270,7 @@ export function AppRatingWidget({
 
     setSaving(true);
     setSavedBanner(false);
+    setSyncWarning(false);
 
     const newReview: ReviewItem = {
       uid: user.uid,
@@ -242,16 +281,15 @@ export function AppRatingWidget({
       createdAtMs: Date.now(),
     };
 
-    // 1. Immediately save to UI state & localStorage so it never fails silently
+    // 1. Update local state & localStorage immediately
     setReviews((prev) => {
       const withoutCurrent = prev.filter((r) => r.uid !== user.uid);
       const updated = [newReview, ...withoutCurrent];
       writeLocalRatings(updated);
       return updated;
     });
-    setSavedBanner(true);
 
-    // 2. Also sync to Firestore in background if permitted
+    // 2. Write to public Firestore collection so all other users can see it
     if (db) {
       try {
         await setDoc(doc(db, "ratings", user.uid), {
@@ -262,9 +300,13 @@ export function AppRatingWidget({
           comment: newReview.comment,
           createdAt: serverTimestamp(),
         });
+        setSavedBanner(true);
+        await loadReviews();
       } catch {
-        // Already persisted safely in localStorage
+        setSyncWarning(true);
       }
+    } else {
+      setSyncWarning(true);
     }
 
     setSaving(false);
@@ -324,6 +366,7 @@ export function AppRatingWidget({
                   onClick={() => {
                     setRating(star);
                     setSavedBanner(false);
+                    setSyncWarning(false);
                   }}
                   aria-label={`Rate ${star} stars`}
                   className="rounded-xl p-1 transition-transform hover:scale-110"
@@ -351,6 +394,7 @@ export function AppRatingWidget({
                 onChange={(e) => {
                   setComment(e.target.value);
                   setSavedBanner(false);
+                  setSyncWarning(false);
                 }}
                 placeholder={t.placeholder}
                 className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none transition focus:border-civic-maroon dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
@@ -371,11 +415,18 @@ export function AppRatingWidget({
                 {t.saved}
               </p>
             )}
+
+            {syncWarning && (
+              <p className="flex items-start gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{t.cloudSyncWarning}</span>
+              </p>
+            )}
           </form>
         )}
       </div>
 
-      {/* Real User Reviews List */}
+      {/* Public Reviews List (Visible to ALL users, even when signed out) */}
       {reviews.length > 0 && (
         <div className="space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800">
           <div className="grid gap-3 md:grid-cols-2">
