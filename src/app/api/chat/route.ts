@@ -146,12 +146,12 @@ export async function POST(req: NextRequest) {
               {
                 role: "system",
                 content:
-                  'You are a strict classifier for a Sri Lankan Government Services portal. Reply ONLY with the single word "YES" if the user query is about an official Sri Lankan government service, civil document, license, permit, tax, state pension/EPF/ETF, or state utility (CEB/water). Reply ONLY with "NO" for cooking/recipes ("make cake"), sports, entertainment, shopping, coding, gibberish, or anything else.',
+                  'You are a strict classifier for a Sri Lankan Government Services portal. Reply ONLY with the single word "YES" if the user query is about an official Sri Lankan government service, civil document, license, permit, tax, state pension/EPF/ETF, or state utility (CEB/water). Reply ONLY with "NO" for cooking/recipes, sports, entertainment, shopping, coding, gibberish, or anything else.',
               },
               { role: "user", content: cleanTopic },
             ],
             temperature: 0,
-            max_completion_tokens: 64,
+            max_completion_tokens: 32,
           });
           const verdict = (check.choices?.[0]?.message?.content || "")
             .replace(/<think>[\s\S]*?<\/think>/gi, "")
@@ -174,6 +174,7 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json({
           answer: invalidMsg[language] || invalidMsg.en,
+          translations: invalidMsg,
           status: "invalid_topic",
           grounded: false,
           matchedServiceIds: [],
@@ -195,6 +196,7 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         answer: notInDirectoryMsg[language] || notInDirectoryMsg.en,
+        translations: notInDirectoryMsg,
         status: "not_in_directory",
         suggestedQuery: cleanTopic || message,
         grounded: false,
@@ -225,21 +227,14 @@ export async function POST(req: NextRequest) {
       .map((h) => `${h.role === "user" ? "User" : "Assistant"}: ${h.text}`)
       .join("\n");
 
-    const strictLangInstruction =
-      language === "si"
-        ? `CRITICAL LANGUAGE RULE: The user's active UI language is SINHALA (සිංහල). Even if the user typed their question in English or Singlish, you MUST write 100% of your entire response (headings, table headers, table cells, steps, and notes) in natural, official Sri Lankan SINHALA (සිංහල). Only keep official form codes (e.g., MTA 30/2) or .gov.lk URLs in English.`
-        : language === "ta"
-          ? `CRITICAL LANGUAGE RULE: The user's active UI language is TAMIL (தமிழ்). Even if the user typed their question in English or Tanglish, you MUST write 100% of your entire response (headings, table headers, table cells, steps, and notes) in natural, official Sri Lankan TAMIL (தமிழ்). Only keep official form codes or .gov.lk URLs in English.`
-          : `CRITICAL LANGUAGE RULE: Write 100% of your response in clear, helpful English.`;
-
     const systemPrompt = `You are GovGuide, an expert Sri Lankan Government Services AI Analyst.
-${strictLangInstruction}
+Analyze BOTH our verified service record AND the live Google (.gov.lk) search results to answer the user's exact question thoroughly in ALL THREE official languages of Sri Lanka simultaneously: English ("en"), Sinhala ("si"), and Tamil ("ta").
 
-Analyze BOTH our verified service record AND the live Google (.gov.lk) search results to directly and thoroughly answer the user's exact question.
 RULES:
-1. Do NOT just repeat the basic summary if the user asks a specific follow-up question (such as "lost driving licence", "are there any other documents?", "is there another process?", special cases, urgent processing, or appeals).
-2. Directly analyze edge cases, conditional documents (e.g., police complaint report for lost licence/NIC, power of attorney, surveyor plan), and alternative procedures in Sri Lanka.
-3. Use clean formatting with **bold** headings, markdown tables where helpful, and bullet points (- item).`;
+1. Return ONLY a valid JSON object (no markdown fences outside JSON) with exact keys: "en", "si", "ta".
+2. Each value ("en", "si", "ta") must be a complete, well-structured Markdown guide directly answering the user's exact question (including edge cases like lost licence police complaint, special documents, fees, and steps).
+3. Use natural, official Sri Lankan government Sinhala (e.g. පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව, මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව, පොලිස් පැමිණිලි පිටපත) and Tamil. Keep form codes (e.g. MTA 30/2) and .gov.lk URLs intact.
+4. Keep formatting concise and clean using **bold** headings and bullet points (- item).`;
 
     const userPrompt = `Conversation History:
 ${historyText}
@@ -252,7 +247,12 @@ ${JSON.stringify(matchedService, null, 2)}
 Live Google Search Results (.gov.lk):
 ${searchSnippets || "No extra web snippets returned."}`;
 
-    let analyzedAnswer = "";
+    let translations: Record<Language, string> = {
+      en: matchedService.summary?.en || "",
+      si: matchedService.summary?.si || matchedService.summary?.en || "",
+      ta: matchedService.summary?.ta || matchedService.summary?.en || "",
+    };
+
     for (const model of MODELS) {
       try {
         const completion = await groq.chat.completions.create({
@@ -261,20 +261,27 @@ ${searchSnippets || "No extra web snippets returned."}`;
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt },
           ],
-          temperature: 0.25,
-          max_completion_tokens: 2048,
+          temperature: 0.2,
+          max_completion_tokens: 4096,
         });
-        const raw = completion.choices?.[0]?.message?.content || "";
-        analyzedAnswer = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-        if (analyzedAnswer) break;
-      } catch (err) {
-        console.error(`Chat model ${model} failed:`, err);
-      }
-    }
+        const raw = (completion.choices?.[0]?.message?.content || "")
+          .replace(/<think>[\s\S]*?<\/think>/gi, "")
+          .replace(/^```json\s*/i, "")
+          .replace(/```$/i, "")
+          .trim();
 
-    if (!analyzedAnswer) {
-      analyzedAnswer =
-        matchedService.summary?.[language] || matchedService.summary?.en || "";
+        const parsed = JSON.parse(raw) as Partial<Record<Language, string>>;
+        if (parsed.en && parsed.si && parsed.ta) {
+          translations = {
+            en: parsed.en.trim(),
+            si: parsed.si.trim(),
+            ta: parsed.ta.trim(),
+          };
+          break;
+        }
+      } catch (err) {
+        console.error(`Chat trilingual model ${model} failed:`, err);
+      }
     }
 
     const isFollowUpEdgeCase =
@@ -288,12 +295,22 @@ ${searchSnippets || "No extra web snippets returned."}`;
           ...matchedService.required_documents.originals.map((d) => ({
             id: d.id,
             label: d.label[language] || d.label.en,
+            labels: {
+              en: d.label.en,
+              si: d.label.si || d.label.en,
+              ta: d.label.ta || d.label.en,
+            },
             category: "original" as const,
             serviceId: matchedService!.id,
           })),
           ...matchedService.required_documents.certified_photocopies.map((d) => ({
             id: d.id,
             label: d.label[language] || d.label.en,
+            labels: {
+              en: d.label.en,
+              si: d.label.si || d.label.en,
+              ta: d.label.ta || d.label.en,
+            },
             category: "certified_copy" as const,
             serviceId: matchedService!.id,
           })),
@@ -318,7 +335,8 @@ ${searchSnippets || "No extra web snippets returned."}`;
     }
 
     return NextResponse.json({
-      answer: analyzedAnswer,
+      answer: translations[language] || translations.en,
+      translations,
       language,
       grounded: true,
       matchedServiceIds: [matchedService.id],
@@ -328,7 +346,7 @@ ${searchSnippets || "No extra web snippets returned."}`;
       processingTime: "",
       citations,
       suggestHotline1919: false,
-      mode: "ai-serper-analyzed",
+      mode: "ai-trilingual-instant",
     });
   } catch (error) {
     console.error("Chat API error:", error);

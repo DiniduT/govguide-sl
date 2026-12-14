@@ -33,6 +33,14 @@ interface ChatMessage {
   payload?: ChatResponsePayload & {
     status?: string;
     suggestedQuery?: string;
+    translations?: Partial<Record<Language, string>>;
+    checklistItems?: Array<{
+      id: string;
+      label: string;
+      labels?: Partial<Record<Language, string>>;
+      category: "original" | "certified_copy";
+      serviceId: string;
+    }>;
   };
 }
 
@@ -59,7 +67,7 @@ function parseInlineBold(str: string) {
   const parts = cleanStr.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) =>
     part.startsWith("**") && part.endsWith("**") ? (
-      <strong key={i} className="font-bold text-slate-900">
+      <strong key={i} className="font-bold text-slate-900 dark:text-white">
         {part.slice(2, -2)}
       </strong>
     ) : (
@@ -77,7 +85,9 @@ function renderFormattedText(text: string) {
     const line = lines[i].trim();
 
     if (/^-{3,}$/.test(line)) {
-      elements.push(<hr key={i} className="my-2.5 border-slate-200/80" />);
+      elements.push(
+        <hr key={i} className="my-2.5 border-slate-200/80 dark:border-slate-700" />
+      );
       i++;
       continue;
     }
@@ -87,7 +97,7 @@ function renderFormattedText(text: string) {
       elements.push(
         <h4
           key={i}
-          className="mt-3 mb-1.5 text-sm font-extrabold text-[#8D153A] border-b border-rose-100 pb-1"
+          className="mt-3 mb-1.5 text-sm font-extrabold text-[#8D153A] dark:text-amber-400 border-b border-rose-100 dark:border-slate-800 pb-1"
         >
           {parseInlineBold(headingText)}
         </h4>
@@ -122,11 +132,11 @@ function renderFormattedText(text: string) {
         elements.push(
           <div
             key={`tbl-${i}`}
-            className="my-2.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs"
+            className="my-2.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-900"
           >
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-100/90 text-slate-800">
+                <tr className="border-b border-slate-200 bg-slate-100/90 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                   {headers.map((h, idx) => (
                     <th key={idx} className="px-3 py-2.5 font-bold">
                       {parseInlineBold(h)}
@@ -134,19 +144,19 @@ function renderFormattedText(text: string) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {bodyRows.map((cells, rIdx) => (
                   <tr
                     key={rIdx}
-                    className="transition hover:bg-rose-50/30 align-top"
+                    className="transition hover:bg-rose-50/30 dark:hover:bg-slate-800/60 align-top"
                   >
                     {cells.map((cell, cIdx) => (
                       <td
                         key={cIdx}
                         className={`px-3 py-2.5 leading-relaxed ${
                           cIdx === 0
-                            ? "font-bold text-slate-900 whitespace-nowrap sm:whitespace-normal"
-                            : "text-slate-700"
+                            ? "font-bold text-slate-900 dark:text-white whitespace-nowrap sm:whitespace-normal"
+                            : "text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {parseInlineBold(cell)}
@@ -172,7 +182,7 @@ function renderFormattedText(text: string) {
       const cleaned = line.replace(/^[-•*]\s+/, "");
       elements.push(
         <div key={i} className="flex items-start gap-2 pl-1">
-          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-civic-maroon" />
+          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-civic-maroon dark:bg-amber-400" />
           <span className="leading-relaxed">{parseInlineBold(cleaned)}</span>
         </div>
       );
@@ -184,7 +194,7 @@ function renderFormattedText(text: string) {
     if (numMatch) {
       elements.push(
         <div key={i} className="flex items-start gap-2 pl-1">
-          <span className="font-bold text-[#8D153A] shrink-0">
+          <span className="font-bold text-[#8D153A] dark:text-amber-400 shrink-0">
             {numMatch[1]}
           </span>
           <span className="leading-relaxed">{parseInlineBold(numMatch[2])}</span>
@@ -222,6 +232,8 @@ export function AiAssistantView({
   const [showHistory, setShowHistory] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
+  const [translatingIds, setTranslatingIds] = useState<Record<string, boolean>>({});
+  const attemptedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     return () => {
@@ -290,7 +302,7 @@ export function AiAssistantView({
     window.speechSynthesis.speak(utterance);
   }
 
-    useEffect(() => {
+  useEffect(() => {
     try {
       window.localStorage.removeItem("govguide_sl_chat_history_v1");
       const raw = window.localStorage.getItem(CHAT_HISTORY_KEY);
@@ -328,26 +340,25 @@ export function AiAssistantView({
     });
   }, [messages, activeSessionId]);
 
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    const [translatingIds, setTranslatingIds] = useState<Record<string, boolean>>({});
-
   useEffect(() => {
     if (!isOnline || messages.length === 0) return;
 
-    const untranslated = messages.filter(
-      (m) =>
-        m.role === "model" &&
-        m.text &&
-        !m.translations?.[language] &&
-        !translatingIds[m.id]
-    );
+    const untranslated = messages.filter((m) => {
+      if (m.role !== "model" || !m.text) return false;
+      const alreadyHas =
+        Boolean(m.translations?.[language]) ||
+        Boolean(m.payload?.translations?.[language]);
+      const attemptKey = `${m.id}:${language}`;
+      return !alreadyHas && !attemptedRef.current.has(attemptKey);
+    });
 
     if (untranslated.length === 0) return;
 
     untranslated.forEach((msg) => {
+      const attemptKey = `${msg.id}:${language}`;
+      attemptedRef.current.add(attemptKey);
       setTranslatingIds((prev) => ({ ...prev, [msg.id]: true }));
+
       fetch("/api/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -383,7 +394,11 @@ export function AiAssistantView({
           });
         });
     });
-  }, [language, messages, isOnline, translatingIds]);
+  }, [language, messages, isOnline]);
+
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -415,7 +430,7 @@ export function AiAssistantView({
           language,
           history: messages.slice(-6).map((m) => ({
             role: m.role,
-            text: m.text,
+            text: m.translations?.en || m.text,
           })),
         }),
       });
@@ -426,11 +441,15 @@ export function AiAssistantView({
 
       const payload = await res.json();
       const answerText = payload.answer || payload.reply || "";
+      const preCachedTranslations = payload.translations || {
+        [language]: answerText,
+      };
+
       const modelMsg: ChatMessage = {
         id: `m-${Date.now()}`,
         role: "model",
         text: answerText,
-        translations: { [language]: answerText },
+        translations: preCachedTranslations,
         payload,
       };
       setMessages((prev) => [...prev, modelMsg]);
@@ -440,8 +459,8 @@ export function AiAssistantView({
         language === "si"
           ? "සේවාව සමඟ සම්බන්ධ වීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න හෝ 1919 අමතන්න."
           : language === "ta"
-          ? "சேவையுடன் இணைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது 1919 ஐ அழைக்கவும்."
-          : "Could not reach the assistant service. Please try again or call 1919."
+            ? "சேவையுடன் இணைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது 1919 ஐ அழைக்கவும்."
+            : "Could not reach the assistant service. Please try again or call 1919."
       );
     } finally {
       setLoading(false);
@@ -677,6 +696,10 @@ export function AiAssistantView({
           const isNotInDirectory = p?.status === "not_in_directory";
           const suggestedQ = p?.suggestedQuery || "";
           const isSpeakingThis = speakingMsgId === msg.id;
+          const resolvedText =
+            msg.translations?.[language] ||
+            p?.translations?.[language] ||
+            msg.text;
 
           return (
             <div key={msg.id} className="animate-msg-in flex items-start gap-2.5">
@@ -714,7 +737,7 @@ export function AiAssistantView({
                   {/* Voice Read-Aloud Button */}
                   <button
                     type="button"
-                    onClick={() => handleSpeakMessage(msg.id, msg.text)}
+                    onClick={() => handleSpeakMessage(msg.id, resolvedText)}
                     className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition active:scale-95 ${
                       isSpeakingThis
                         ? "border-rose-300 bg-rose-100 text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
@@ -752,7 +775,7 @@ export function AiAssistantView({
                           : "Translating..."}
                     </p>
                   ) : (
-                    renderFormattedText(msg.translations?.[language] || msg.text)
+                    renderFormattedText(resolvedText)
                   )}
                 </div>
 
@@ -828,6 +851,8 @@ export function AiAssistantView({
                       <div className="mt-2 space-y-1.5">
                         {p.checklistItems.map((item) => {
                           const checked = Boolean(checkedDocs[item.id]);
+                          const itemLabel =
+                            item.labels?.[language] || item.label;
                           return (
                             <button
                               key={item.id}
@@ -851,7 +876,7 @@ export function AiAssistantView({
                                     : ""
                                 }
                               >
-                                {item.label}
+                                {itemLabel}
                               </span>
                             </button>
                           );

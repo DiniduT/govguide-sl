@@ -89,6 +89,7 @@ export interface ServicesKnowledgeBase {
 export interface ChatChecklistItem {
   id: string;
   label: string;
+  labels?: Partial<Record<Language, string>>;
   category: "original" | "certified_copy" | "photo" | "form";
   serviceId?: string;
 }

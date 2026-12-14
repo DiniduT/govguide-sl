@@ -9,7 +9,7 @@ import {
   ExternalLink,
   Newspaper,
   RefreshCw,
-  Sparkles,
+  ShieldCheck,
   WifiOff,
   X,
 } from "lucide-react";
@@ -29,6 +29,7 @@ const COPY: Record<
     refresh: string;
     loading: string;
     aiBadge: string;
+    verifiedGov: string;
     readMoreDetail: string;
     visitSource: string;
     loadMore: string;
@@ -40,17 +41,18 @@ const COPY: Record<
   }
 > = {
   en: {
-    title: "Official Citizen Notices & Updates (Last 30 Days)",
+    title: "Official Government Notices & Updates (Last 30 Days)",
     subtitle:
-      "Exam results, Government job interviews, Gazettes, Passport/NIC, DMT, Welfare & Weather alerts.",
-    refresh: "Refresh Latest Updates",
-    loading: "Fetching last 30 days of official notices...",
-    aiBadge: "30-Day Official Feed",
-    readMoreDetail: "Read More Details",
-    visitSource: "Open Official Source",
-    loadMore: "Load More Updates",
+      "Verified updates strictly from .gov.lk, doenets.lk & official state portals — Exams, Gazettes, Passport/NIC, DMT & Welfare.",
+    refresh: "Refresh Official Feed",
+    loading: "Fetching verified .gov.lk notices from the last 30 days...",
+    aiBadge: "Verified .gov.lk Feed",
+    verifiedGov: "Official State Source",
+    readMoreDetail: "Read Full Notice",
+    visitSource: "Visit Official Portal",
+    loadMore: "Load More Official Notices",
     showingCount: "Showing",
-    keyTakeaways: "Key Instructions & Action Steps",
+    keyTakeaways: "Key Instructions, Deadlines & Action Steps",
     close: "Close",
     emptyCategory: "No recent updates in this category right now. Check All updates.",
     categories: {
@@ -64,17 +66,18 @@ const COPY: Record<
     },
   },
   si: {
-    title: "නිල පුරවැසි නිවේදන සහ යාවත්කාලීන කිරීම් (පසුගිය දින 30)",
+    title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම් (පසුගිය දින 30)",
     subtitle:
-      "විභාග ප්‍රතිඵල, රජයේ සම්මුඛ පරීක්ෂණ, ගැසට් නිවේදන, පාස්පෝට්/NIC, DMT, සුබසාධන සහ කාලගුණ නිවේදන.",
+      ".gov.lk, doenets.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් පමණක් ලබාගත් විභාග ප්‍රතිඵල, ගැසට්, පාස්පෝට්/NIC, DMT සහ සුබසාධන නිවේදන.",
     refresh: "නවතම නිවේදන යාවත්කාලීන කරන්න",
-    loading: "පසුගිය දින 30 නවතම රාජ්‍ය නිවේදන ලබා ගනිමින්...",
-    aiBadge: "දින 30 නිල පුවත්",
-    readMoreDetail: "වැඩි විස්තර කියවන්න",
-    visitSource: "නිල මූලාශ්‍රයට පිවිසෙන්න",
+    loading: "පසුගිය දින 30 තහවුරු කළ .gov.lk නිල නිවේදන ලබා ගනිමින්...",
+    aiBadge: "තහවුරු කළ .gov.lk පුවත්",
+    verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
+    readMoreDetail: "සම්පූර්ණ විස්තරය කියවන්න",
+    visitSource: "නිල වෙබ් අඩවියට පිවිසෙන්න",
     loadMore: "තවත් නිවේදන පෙන්වන්න",
     showingCount: "පෙන්වන ගණන",
-    keyTakeaways: "වැදගත් උපදෙස් සහ පියවර",
+    keyTakeaways: "වැදගත් උපදෙස්, අවසන් දින සහ පියවර",
     close: "වසන්න",
     emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
     categories: {
@@ -88,14 +91,15 @@ const COPY: Record<
     },
   },
   ta: {
-    title: "அதிகாரப்பூர்வ குடிமக்கள் அறிவிப்புகள் (கடந்த 30 நாட்கள்)",
+    title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள் (கடந்த 30 நாட்கள்)",
     subtitle:
-      "பரீட்சை முடிவுகள், அரச நேர்முகத் தேர்வுகள், வர்த்தமானி, கடவுச்சீட்டு/NIC, DMT & காலநிலை அறிவிப்புகள்.",
-    refresh: "புதிய அறிவிப்புகளைப் புதுப்பிக்கவும்",
-    loading: "கடந்த 30 நாட்களின் அரச அறிவிப்புகளைப் பெறுகிறது...",
-    aiBadge: "30-நாள் அதிகாரப்பூர்வ செய்திகள்",
-    readMoreDetail: "மேலும் விவரங்களைப் படிக்க",
-    visitSource: "அதிகாரப்பூர்வ மூலத்திற்குச் செல்ல",
+      ".gov.lk மற்றும் அதிகாரப்பூர்வ அரச தளங்களிலிருந்து பெறப்பட்ட பரீட்சை முடிவுகள், வர்த்தமானி, கடவுச்சீட்டு/NIC மற்றும் DMT அறிவிப்புகள்.",
+    refresh: "அதிகாரப்பூர்வ செய்திகளைப் புதுப்பிக்கவும்",
+    loading: "கடந்த 30 நாட்களின் .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
+    aiBadge: "சரிபார்க்கப்பட்ட .gov.lk செய்திகள்",
+    verifiedGov: "அதிகாரப்பூர்வ அரச மூலம்",
+    readMoreDetail: "முழு விவரங்களைப் படிக்க",
+    visitSource: "அதிகாரப்பூர்வ தளத்திற்குச் செல்ல",
     loadMore: "மேலும் அறிவிப்புகளைக் காட்டு",
     showingCount: "காட்டப்படுபவை",
     keyTakeaways: "முக்கிய அறிவுறுத்தல்கள் & படிகள்",
@@ -115,7 +119,6 @@ const COPY: Record<
 
 export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [items, setItems] = useState<NewsItem[]>([]);
-  const [grounded, setGrounded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -137,10 +140,8 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       if (res.ok) {
         const data = (await res.json()) as {
           items?: NewsItem[];
-          grounded?: boolean;
         };
         setItems(data.items || []);
-        setGrounded(Boolean(data.grounded));
       }
     } catch {
       // ignore
@@ -187,12 +188,10 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               <Newspaper className="h-3.5 w-3.5" />
               {t.aiBadge}
             </span>
-            {grounded && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                <Sparkles className="h-3 w-3" />
-                Live
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              <ShieldCheck className="h-3 w-3" />
+              {t.verifiedGov}
+            </span>
           </div>
           <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
             {t.title}
@@ -262,7 +261,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    <span className="rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-civic-maroon dark:bg-slate-800 dark:text-amber-300">
                       {t.categories[item.category] || item.category}
                     </span>
                     <span className="inline-flex items-center gap-1">
@@ -270,16 +269,17 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                       {item.date}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">
+                  <h3 className="mt-3 text-base font-bold leading-snug text-slate-900 dark:text-white">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
                     {item.summary}
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    <ShieldCheck className="h-3.5 w-3.5" />
                     {item.source}
                   </span>
 
@@ -287,7 +287,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                     <button
                       type="button"
                       onClick={() => setSelectedNews(item)}
-                      className="inline-flex items-center gap-1 rounded-xl bg-civic-maroon/10 px-3 py-1.5 text-xs font-bold text-civic-maroon transition hover:bg-civic-maroon hover:text-white dark:bg-amber-400/15 dark:text-amber-300 dark:hover:bg-amber-400 dark:hover:text-slate-950"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-civic-maroon px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-civic-maroonDark active:scale-95 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
                       {t.readMoreDetail}
@@ -327,84 +327,110 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </>
       )}
 
-      {/* Detailed News Modal */}
+      {/* Beautiful Editorial News Reader Modal */}
       {selectedNews && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-fade-in"
           onClick={() => setSelectedNews(null)}
         >
           <div
-            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
+            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-civic-maroon/10 px-3 py-1 font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
-                  {t.categories[selectedNews.category] || selectedNews.category}
-                </span>
-                <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                  <Calendar className="h-3.5 w-3.5" />
-                  {selectedNews.date}
-                </span>
-                <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  • {selectedNews.source}
-                </span>
+            {/* Civic Maroon Official Banner Header */}
+            <div className="relative bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-6 py-5 text-white">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="rounded-full bg-white/15 px-3 py-1 font-bold text-amber-200 backdrop-blur-xs">
+                    {t.categories[selectedNews.category] || selectedNews.category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-rose-100">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {selectedNews.date}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedNews(null)}
+                  aria-label={t.close}
+                  className="rounded-full bg-white/10 p-1.5 text-white transition hover:bg-white/25"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setSelectedNews(null)}
-                aria-label={t.close}
-                className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <h3 className="mt-3 text-lg font-extrabold leading-snug text-white sm:text-xl">
+                {selectedNews.title}
+              </h3>
+
+              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-black/20 px-2.5 py-1 text-xs font-medium text-emerald-200">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                <span>
+                  {t.verifiedGov}: <strong>{selectedNews.source}</strong>
+                </span>
+              </div>
             </div>
 
-            <h3 className="mt-4 text-lg font-extrabold leading-snug text-slate-900 dark:text-white sm:text-xl">
-              {selectedNews.title}
-            </h3>
-
-            <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              {selectedNews.details || selectedNews.summary}
-            </p>
-
-            {selectedNews.keyPoints && selectedNews.keyPoints.length > 0 && (
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/70">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-civic-maroon dark:text-amber-400">
-                  {t.keyTakeaways}
-                </h4>
-                <ul className="mt-2.5 space-y-2">
-                  {selectedNews.keyPoints.map((pt, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
+            {/* Scrollable Article Content */}
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+              {/* Full News Paragraphs */}
+              <div className="space-y-3.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
+                {(selectedNews.articleBody && selectedNews.articleBody.length > 0
+                  ? selectedNews.articleBody
+                  : [selectedNews.summary]
+                ).map((paragraph, index) => (
+                  <p key={index} className="leading-7">
+                    {paragraph}
+                  </p>
+                ))}
               </div>
-            )}
 
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={() => setSelectedNews(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-              >
-                {t.close}
-              </button>
-              <a
-                href={selectedNews.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-civic-maroon px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark"
-              >
-                {t.visitSource}
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              {/* Actionable Key Points Box */}
+              {selectedNews.keyPoints && selectedNews.keyPoints.length > 0 && (
+                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8D153A] dark:text-amber-400">
+                    {t.keyTakeaways}
+                  </h4>
+                  <ul className="mt-3 space-y-2.5">
+                    {selectedNews.keyPoints.map((pt, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200 sm:text-sm"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* Sticky Modal Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+              <span className="truncate text-xs text-slate-500 dark:text-slate-400 max-w-[260px]">
+                {selectedNews.url}
+              </span>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedNews(null)}
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  {t.close}
+                </button>
+                <a
+                  href={selectedNews.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
+                >
+                  {t.visitSource}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
