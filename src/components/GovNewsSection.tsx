@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  BookOpen,
+  ArrowRight,
   Calendar,
   CheckCircle2,
   ChevronDown,
@@ -30,13 +30,13 @@ const COPY: Record<
     loading: string;
     aiBadge: string;
     verifiedGov: string;
-    readMoreDetail: string;
-    visitSource: string;
+    readMore: string;
     visitArticleCta: string;
     loadMore: string;
     showingCount: string;
     keyTakeaways: string;
     close: string;
+    translating: string;
     emptyCategory: string;
     categories: Record<"all" | NewsCategory, string>;
   }
@@ -44,18 +44,18 @@ const COPY: Record<
   en: {
     title: "Official Government Notices & Updates",
     subtitle:
-      "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals with direct links to each notice.",
-    refresh: "Refresh Official Feed",
-    loading: "Fetching verified .gov.lk notices & deep article links...",
+      "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals. Click any card to read the full notice.",
+    refresh: "Refresh Feed",
+    loading: "Fetching verified .gov.lk notices...",
     aiBadge: "Verified .gov.lk Feed",
     verifiedGov: "Official State Source",
-    readMoreDetail: "Read Full Notice",
-    visitSource: "Open Official Notice",
-    visitArticleCta: "Read Full Official Article on Gov Portal →",
+    readMore: "Read more",
+    visitArticleCta: "Open Official Page",
     loadMore: "Show More Official Notices",
     showingCount: "Showing",
-    keyTakeaways: "Key Instructions, Deadlines & Action Steps",
+    keyTakeaways: "Key Instructions & Action Steps",
     close: "Close",
+    translating: "Translating...",
     emptyCategory: "No recent updates in this category right now. Check All updates.",
     categories: {
       all: "All Updates",
@@ -70,18 +70,18 @@ const COPY: Record<
   si: {
     title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම්",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවිවල අදාළ නිවේදන පිටුවටම සෘජුවම පිවිසිය හැකි තහවුරු කළ පුවත්.",
-    refresh: "නවතම නිවේදන යාවත්කාලීන කරන්න",
-    loading: "තහවුරු කළ .gov.lk නිල නිවේදන සහ සෘජු සබැඳි ලබා ගනිමින්...",
+      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් පමණක් ලබාගත් තහවුරු කළ පුවත්. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
+    refresh: "යාවත්කාලීන කරන්න",
+    loading: "තහවුරු කළ .gov.lk නිල නිවේදන ලබා ගනිමින්...",
     aiBadge: "තහවුරු කළ .gov.lk පුවත්",
     verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
-    readMoreDetail: "සම්පූර්ණ විස්තරය කියවන්න",
-    visitSource: "නිල නිවේදනය බලන්න",
-    visitArticleCta: "වැඩි විස්තර සඳහා නිල ලිපියට පිවිසෙන්න →",
+    readMore: "Read more",
+    visitArticleCta: "නිල පිටුවට පිවිසෙන්න",
     loadMore: "තවත් නිවේදන පෙන්වන්න (Show More)",
     showingCount: "පෙන්වන ගණන",
-    keyTakeaways: "වැදගත් උපදෙස්, අවසන් දින සහ පියවර",
+    keyTakeaways: "වැදගත් උපදෙස් සහ පියවර",
     close: "වසන්න",
+    translating: "පරිවර්තනය කරමින්...",
     emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
     categories: {
       all: "සියල්ල",
@@ -96,18 +96,18 @@ const COPY: Record<
   ta: {
     title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள்",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரச தளங்களின் நேரடி அறிவிப்பு இணைப்புகள்.",
-    refresh: "அதிகாரப்பூர்வ செய்திகளைப் புதுப்பிக்கவும்",
+      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரச தளங்களிலிருந்து பெறப்பட்ட செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
+    refresh: "புதுப்பிக்கவும்",
     loading: "சரிபார்க்கப்பட்ட .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
     aiBadge: "சரிபார்க்கப்பட்ட .gov.lk செய்திகள்",
     verifiedGov: "அதிகாரப்பூர்வ அரச மூலம்",
-    readMoreDetail: "முழு விவரங்களைப் படிக்க",
-    visitSource: "அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்க",
-    visitArticleCta: "மேலும் விவரங்களுக்கு அதிகாரப்பூர்வ கட்டுரைக்குச் செல்லவும் →",
+    readMore: "Read more",
+    visitArticleCta: "அதிகாரப்பூர்வ பக்கத்திற்குச் செல்ல",
     loadMore: "மேலும் அறிவிப்புகளைக் காட்டு (Show More)",
     showingCount: "காட்டப்படுபவை",
     keyTakeaways: "முக்கிய அறிவுறுத்தல்கள் & படிகள்",
     close: "மூடு",
+    translating: "மொழிபெயர்க்கப்படுகிறது...",
     emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
     categories: {
       all: "அனைத்தும்",
@@ -122,15 +122,20 @@ const COPY: Record<
 };
 
 export function GovNewsSection({ language }: GovNewsSectionProps) {
-  const [items, setItems] = useState<NewsItem[]>([]);
+  const [baseItems, setBaseItems] = useState<NewsItem[]>([]);
+  const [translatedCache, setTranslatedCache] = useState<
+    Record<string, { title: string; summary: string; articleBody: string[]; keyPoints: string[] }>
+  >({});
+  const attemptedRef = useRef<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
-  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+  const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
   const isOnline = useOnlineStatus();
 
   const t = COPY[language] || COPY.en;
 
+  // Fetch ONCE on mount / manual refresh — NEVER reload when switching language!
   const fetchNews = async () => {
     if (!isOnline) {
       setLoading(false);
@@ -138,14 +143,14 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     }
     setLoading(true);
     try {
-      const res = await fetch(`/api/news?lang=${language}&t=${Date.now()}`, {
+      const res = await fetch(`/api/news?t=${Date.now()}`, {
         cache: "no-store",
       });
       if (res.ok) {
         const data = (await res.json()) as {
           items?: NewsItem[];
         };
-        setItems(data.items || []);
+        setBaseItems(data.items || []);
       }
     } catch {
       // ignore
@@ -156,22 +161,92 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   useEffect(() => {
     void fetchNews();
-    const interval = setInterval(() => {
-      void fetchNews();
-    }, 15 * 60 * 1000);
-    return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, isOnline]);
+  }, [isOnline]);
 
   useEffect(() => {
     setVisibleCount(6);
-  }, [category, language]);
+  }, [category]);
+
+  // Background instant translation without reloading the page
+  useEffect(() => {
+    if (language === "en" || !isOnline || baseItems.length === 0) return;
+
+    baseItems.forEach((item) => {
+      const cacheKey = `${item.id}:${language}`;
+      if (translatedCache[cacheKey] || attemptedRef.current.has(cacheKey)) {
+        return;
+      }
+      attemptedRef.current.add(cacheKey);
+
+      const packedText = [
+        item.title,
+        item.summary,
+        ...item.articleBody,
+        ...item.keyPoints,
+      ].join("\n---SPLIT---\n");
+
+      fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: packedText,
+          targetLanguage: language,
+        }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { translatedText?: string } | null) => {
+          if (!data?.translatedText) return;
+          const parts = data.translatedText
+            .split(/\n?---SPLIT---\n?/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          if (parts.length >= 2) {
+            const bodyLen = item.articleBody.length;
+            const trTitle = parts[0] || item.title;
+            const trSummary = parts[1] || item.summary;
+            const trBody = parts.slice(2, 2 + bodyLen);
+            const trPoints = parts.slice(2 + bodyLen);
+
+            setTranslatedCache((prev) => ({
+              ...prev,
+              [cacheKey]: {
+                title: trTitle,
+                summary: trSummary,
+                articleBody: trBody.length > 0 ? trBody : item.articleBody,
+                keyPoints: trPoints.length > 0 ? trPoints : item.keyPoints,
+              },
+            }));
+          }
+        })
+        .catch(() => {});
+    });
+  }, [language, baseItems, isOnline, translatedCache]);
+
+  const resolvedItems: NewsItem[] = baseItems.map((item) => {
+    if (language === "en") return item;
+    const cached = translatedCache[`${item.id}:${language}`];
+    if (!cached) return item;
+    return {
+      ...item,
+      title: cached.title,
+      summary: cached.summary,
+      articleBody: cached.articleBody,
+      keyPoints: cached.keyPoints,
+    };
+  });
 
   const filtered =
-    category === "all" ? items : items.filter((i) => i.category === category);
+    category === "all"
+      ? resolvedItems
+      : resolvedItems.filter((i) => i.category === category);
 
   const displayedItems = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
+
+  const selectedNews =
+    resolvedItems.find((i) => i.id === selectedNewsId) || null;
 
   const categoryKeys: Array<"all" | NewsCategory> = [
     "all",
@@ -258,58 +333,58 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       ) : (
         <>
           <div className="grid gap-4 md:grid-cols-2">
-            {displayedItems.map((item) => (
-              <article
-                key={item.id}
-                className="flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-civic-maroon dark:bg-slate-800 dark:text-amber-300">
-                      {t.categories[item.category] || item.category}
+            {displayedItems.map((item) => {
+              const isSelected = selectedNewsId === item.id;
+              return (
+                <article
+                  key={item.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedNewsId(item.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedNewsId(item.id);
+                    }
+                  }}
+                  className={`group cursor-pointer flex flex-col justify-between rounded-2xl border bg-white p-5 transition-all duration-200 hover:-translate-y-1 dark:bg-[#131A2A] ${
+                    isSelected
+                      ? "border-[#8D153A] ring-2 ring-[#8D153A]/20 shadow-md dark:border-amber-400 dark:ring-amber-400/20"
+                      : "border-stone-200/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:border-[#8D153A]/40 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] dark:border-slate-800/90 dark:shadow-none dark:hover:border-amber-400/40"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-civic-maroon dark:bg-slate-800 dark:text-amber-300">
+                        {t.categories[item.category] || item.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5" />
+                        {item.date}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-base font-bold leading-snug text-slate-900 transition group-hover:text-[#8D153A] dark:text-white dark:group-hover:text-amber-300">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
+                      {item.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      {item.source}
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {item.date}
+
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#8D153A] transition-transform group-hover:translate-x-0.5 dark:text-amber-300">
+                      {t.readMore}
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
-                  <h3 className="mt-3 text-base font-bold leading-snug text-slate-900 dark:text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
-                    {item.summary}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    {item.source}
-                  </span>
-
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedNews(item)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-civic-maroon px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-civic-maroonDark active:scale-95 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
-                    >
-                      <BookOpen className="h-3.5 w-3.5" />
-                      {t.readMoreDetail}
-                    </button>
-
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 hover:underline dark:text-teal-300"
-                    >
-                      {t.visitSource}
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
 
           {/* Bottom Show More Button */}
@@ -331,18 +406,18 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </>
       )}
 
-      {/* Clean Light-Backdrop Editorial News Reader Modal */}
+      {/* Bright, Zero-Dark-Overlay Slide-Over Article Reader Panel */}
       {selectedNews && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/20 p-4 backdrop-blur-[3px] animate-fade-in"
-          onClick={() => setSelectedNews(null)}
+          className="fixed inset-0 z-50 flex justify-end bg-transparent"
+          onClick={() => setSelectedNewsId(null)}
         >
-          <div
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] dark:border-slate-700 dark:bg-[#0F172A]"
+          <aside
+            className="flex h-full w-full max-w-xl flex-col border-l border-stone-200 bg-white shadow-[-16px_0_50px_-10px_rgba(15,23,42,0.18)] animate-fade-in dark:border-slate-800 dark:bg-[#0F172A]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Civic Maroon Official Banner Header */}
-            <div className="relative bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-6 py-5 text-white">
+            {/* Top Reader Header */}
+            <div className="border-b border-stone-200/80 bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-6 py-5 text-white">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full bg-white/15 px-3 py-1 font-bold text-amber-200">
@@ -356,7 +431,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
                 <button
                   type="button"
-                  onClick={() => setSelectedNews(null)}
+                  onClick={() => setSelectedNewsId(null)}
                   aria-label={t.close}
                   className="rounded-full bg-white/15 p-1.5 text-white transition hover:bg-white/25"
                 >
@@ -377,9 +452,8 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             </div>
 
             {/* Scrollable Article Content */}
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-white dark:bg-[#0F172A]">
-              {/* Full News Paragraphs */}
-              <div className="space-y-3.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
+            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 bg-white dark:bg-[#0F172A]">
+              <div className="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
                 {(selectedNews.articleBody && selectedNews.articleBody.length > 0
                   ? selectedNews.articleBody
                   : [selectedNews.summary]
@@ -390,23 +464,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 ))}
               </div>
 
-              {/* Direct Deep Link Banner inside Article */}
-              <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/50 dark:bg-teal-950/30">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
-                  {t.verifiedGov} — Direct Page Link
-                </p>
-                <a
-                  href={selectedNews.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex items-center gap-1.5 break-all text-xs font-bold text-[#8D153A] underline hover:text-[#B91C1C] dark:text-amber-300 sm:text-sm"
-                >
-                  <span>{selectedNews.url}</span>
-                  <ExternalLink className="h-4 w-4 shrink-0" />
-                </a>
-              </div>
-
-              {/* Actionable Key Points Box */}
               {selectedNews.keyPoints && selectedNews.keyPoints.length > 0 && (
                 <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
                   <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8D153A] dark:text-amber-400">
@@ -425,13 +482,29 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                   </ul>
                 </div>
               )}
+
+              {/* Direct Official Source Card */}
+              <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/50 dark:bg-teal-950/30">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+                  {t.verifiedGov} — Direct Page Link
+                </p>
+                <a
+                  href={selectedNews.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1.5 inline-flex items-center gap-1.5 break-all text-xs font-bold text-[#8D153A] underline hover:text-[#B91C1C] dark:text-amber-300 sm:text-sm"
+                >
+                  <span>{selectedNews.url}</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" />
+                </a>
+              </div>
             </div>
 
-            {/* Sticky Modal Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-stone-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+            {/* Sticky Footer */}
+            <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-stone-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
               <button
                 type="button"
-                onClick={() => setSelectedNews(null)}
+                onClick={() => setSelectedNewsId(null)}
                 className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 {t.close}
@@ -441,13 +514,13 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 href={selectedNews.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
               >
                 {t.visitArticleCta}
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
-          </div>
+          </aside>
         </div>
       )}
     </section>

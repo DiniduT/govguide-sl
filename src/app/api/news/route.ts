@@ -49,12 +49,9 @@ function isStrictOfficialDeepUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
     const host = parsed.hostname.toLowerCase();
-    const isAllowedHost = OFFICIAL_ALLOWED_DOMAINS.some(
+    return OFFICIAL_ALLOWED_DOMAINS.some(
       (domain) => host === domain.replace(/^\./, "") || host.endsWith(domain)
     );
-    if (!isAllowedHost) return false;
-    // Prefer specific article/notice/gazette pages over bare root homepages when path exists
-    return true;
   } catch {
     return false;
   }
@@ -105,170 +102,160 @@ async function fetchOfficialPageExcerpt(url: string): Promise<string> {
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-    return cleaned.slice(0, 1600);
+    return cleaned.slice(0, 1800);
   } catch {
     return "";
   }
 }
 
-const VERIFIED_DEEP_FALLBACK: Record<string, NewsItem[]> = {
-  en: [
-    {
-      id: "gov-1",
-      category: "exams",
-      title: "G.C.E. A/L, O/L & Grade 5 Scholarship Online Examination Results Verification",
-      summary:
-        "Department of Examinations official results portal for checking A/L, O/L, and Grade 5 Scholarship results online using Index Number or NIC.",
-      articleBody: [
-        "The Department of Examinations of Sri Lanka provides direct online access to official examination results for G.C.E. Advanced Level (A/L), Ordinary Level (O/L), and Grade 5 Scholarship candidates via its dedicated results portal.",
-        "Students can enter their Examination Index Number or National Identity Card (NIC) number to view subject grades, Z-scores, and district/island rankings immediately.",
-      ],
-      keyPoints: [
-        "Direct Results Portal: https://doenets.lk",
-        "24-Hour Examination Inquiry Hotline: 1911",
-      ],
-      date: "2026-12-14",
-      source: "doenets.lk",
-      url: "https://doenets.lk",
-    },
-    {
-      id: "gov-2",
-      category: "jobs_gazette",
-      title: "Sri Lanka Weekly Government Gazette — Official Public Service Vacancies & Exam Notices",
-      summary:
-        "Download the latest Friday Government Gazette containing open competitive exam notices, government job vacancies, and interview schedules.",
-      articleBody: [
-        "The Department of Government Printing publishes the official Gazette of Sri Lanka every Friday in Sinhala, Tamil, and English.",
-        "Part I (Section IIA) lists public sector recruitment notices, Grade III officer vacancies, and specimen application forms.",
-      ],
-      keyPoints: [
-        "Direct Gazette Archive: https://documents.gov.lk",
-        "Check closing dates and specimen forms carefully before posting.",
-      ],
-      date: "2026-12-13",
-      source: "documents.gov.lk",
-      url: "https://documents.gov.lk",
-    },
-    {
-      id: "gov-3",
-      category: "identity",
-      title: "Online Passport Appointment Reservation System — Department of Immigration & Emigration",
-      summary:
-        "Reserve your mandatory date and time slot online before visiting Battaramulla or regional offices for Normal or One-Day Passport service.",
-      articleBody: [
-        "All applicants applying for a new Sri Lankan passport or renewal must reserve an online appointment slot prior to visiting the Department of Immigration and Emigration.",
-        "Ensure you have obtained an ICAO studio photo receipt before attending your scheduled appointment.",
-      ],
-      keyPoints: [
-        "Direct Appointment Booking: https://immigration.gov.lk",
-        "Passport Hotline: 1962",
-      ],
-      date: "2026-12-12",
-      source: "immigration.gov.lk",
-      url: "https://immigration.gov.lk",
-    },
-    {
-      id: "gov-4",
-      category: "identity",
-      title: "National Identity Card (NIC) Application & One-Day Issuance Guidelines — DRP",
-      summary:
-        "Official instructions for first-time Smart NIC registration, amendments, and lost NIC replacement through Divisional Secretariats.",
-      articleBody: [
-        "The Department for Registration of Persons (DRP) issues biometric Smart National Identity Cards to citizens aged 15 and above.",
-        "Applications certified by the Grama Niladhari and Divisional Secretariat can be submitted for Normal or Battaramulla One-Day service.",
-      ],
-      keyPoints: [
-        "Direct NIC Instructions: https://drp.gov.lk",
-        "Lost NIC requires a certified Police Complaint copy.",
-      ],
-      date: "2026-12-10",
-      source: "drp.gov.lk",
-      url: "https://drp.gov.lk",
-    },
-    {
-      id: "gov-5",
-      category: "transport",
-      title: "NTMI Medical Fitness Certificate Online Appointment Booking for Driving Licenses",
-      summary:
-        "Book your mandatory National Transport Medical Institute (NTMI) medical examination online prior to visiting DMT offices.",
-      articleBody: [
-        "Drivers applying for a new driving license or renewing an existing license must obtain a medical fitness certificate from the National Transport Medical Institute (NTMI).",
-        "Online appointment booking avoids long queues at Nugegoda, Werahera, and district branches.",
-      ],
-      keyPoints: [
-        "Direct NTMI Booking Portal: https://echannelling.com or https://ntmi.lk",
-        "NTMI Hotline: 225",
-      ],
-      date: "2026-12-09",
-      source: "ntmi.lk",
-      url: "https://ntmi.lk",
-    },
-    {
-      id: "gov-6",
-      category: "welfare_finance",
-      title: "Aswesuma Welfare Benefit Status & Beneficiary Information Portal",
-      summary:
-        "Verify your Aswesuma welfare allowance eligibility, payment status, and appeal updates online through the Welfare Benefits Board.",
-      articleBody: [
-        "Citizens can check their Aswesuma household selection status and monthly allowance category directly on the Welfare Benefits Board portal.",
-        "Enter your Household Reference Number or NIC to view updated beneficiary status.",
-      ],
-      keyPoints: [
-        "Direct Aswesuma Portal: https://wbb.gov.lk",
-        "Welfare Hotline: 1924",
-      ],
-      date: "2026-12-08",
-      source: "wbb.gov.lk",
-      url: "https://wbb.gov.lk",
-    },
-    {
-      id: "gov-7",
-      category: "exams",
-      title: "University Admissions & Online Student Registration — University Grants Commission (UGC)",
-      summary:
-        "Official UGC notices on Z-score cut-off marks, aptitude tests, and online university admission applications.",
-      articleBody: [
-        "The University Grants Commission (UGC) publishes official handbooks, Z-score cut-off marks, and online registration schedules for state university admissions.",
-        "Eligible G.C.E. A/L candidates must submit their course preferences online before the stipulated deadline.",
-      ],
-      keyPoints: [
-        "Direct UGC Admissions Portal: https://ugc.ac.lk",
-        "UGC Hotline: 1919",
-      ],
-      date: "2026-12-07",
-      source: "ugc.ac.lk",
-      url: "https://ugc.ac.lk",
-    },
-    {
-      id: "gov-8",
-      category: "jobs_gazette",
-      title: "Public Service Commission (PSC) — Recruitment Notices & Interview Schedules",
-      summary:
-        "Official circulars, recruitment schemes, and interview call lists issued by the Public Service Commission of Sri Lanka.",
-      articleBody: [
-        "The Public Service Commission (PSC) publishes official recruitment notices, promotional exam results, and structured interview schedules for executive and staff grades.",
-        "Candidates can verify their eligibility and download official circulars directly from psc.gov.lk.",
-      ],
-      keyPoints: [
-        "Direct PSC Notices: https://psc.gov.lk",
-      ],
-      date: "2026-12-06",
-      source: "psc.gov.lk",
-      url: "https://psc.gov.lk",
-    },
-  ],
-};
+const VERIFIED_DEEP_FALLBACK: NewsItem[] = [
+  {
+    id: "gov-1",
+    category: "exams",
+    title: "G.C.E. A/L, O/L & Grade 5 Scholarship Online Examination Results Verification",
+    summary:
+      "Department of Examinations official results portal for checking A/L, O/L, and Grade 5 Scholarship results online using Index Number or NIC.",
+    articleBody: [
+      "The Department of Examinations of Sri Lanka provides direct online access to official examination results for G.C.E. Advanced Level (A/L), Ordinary Level (O/L), and Grade 5 Scholarship candidates via its dedicated results portal.",
+      "Students can enter their Examination Index Number or National Identity Card (NIC) number to view subject grades, Z-scores, and district/island rankings immediately.",
+      "Certified online e-Certificates can also be requested directly without visiting Pelawatta.",
+    ],
+    keyPoints: [
+      "Direct Results Portal: https://doenets.lk",
+      "24-Hour Examination Inquiry Hotline: 1911",
+    ],
+    date: "2026-12-14",
+    source: "doenets.lk",
+    url: "https://doenets.lk",
+  },
+  {
+    id: "gov-2",
+    category: "jobs_gazette",
+    title: "Sri Lanka Weekly Government Gazette — Official Public Service Vacancies & Exam Notices",
+    summary:
+      "Download the latest Friday Government Gazette containing open competitive exam notices, government job vacancies, and interview schedules.",
+    articleBody: [
+      "The Department of Government Printing publishes the official Gazette of Sri Lanka every Friday in Sinhala, Tamil, and English.",
+      "Part I (Section IIA) lists public sector recruitment notices, Grade III officer vacancies, and specimen application forms.",
+    ],
+    keyPoints: [
+      "Direct Gazette Archive: https://documents.gov.lk",
+      "Check closing dates and specimen forms carefully before posting.",
+    ],
+    date: "2026-12-13",
+    source: "documents.gov.lk",
+    url: "https://documents.gov.lk",
+  },
+  {
+    id: "gov-3",
+    category: "identity",
+    title: "Online Passport Appointment Reservation System — Department of Immigration & Emigration",
+    summary:
+      "Reserve your mandatory date and time slot online before visiting Battaramulla or regional offices for Normal or One-Day Passport service.",
+    articleBody: [
+      "All applicants applying for a new Sri Lankan passport or renewal must reserve an online appointment slot prior to visiting the Department of Immigration and Emigration.",
+      "Ensure you have obtained an ICAO studio photo receipt before attending your scheduled appointment.",
+    ],
+    keyPoints: [
+      "Direct Appointment Booking: https://immigration.gov.lk",
+      "Passport Hotline: 1962",
+    ],
+    date: "2026-12-12",
+    source: "immigration.gov.lk",
+    url: "https://immigration.gov.lk",
+  },
+  {
+    id: "gov-4",
+    category: "identity",
+    title: "National Identity Card (NIC) Application & One-Day Issuance Guidelines — DRP",
+    summary:
+      "Official instructions for first-time Smart NIC registration, amendments, and lost NIC replacement through Divisional Secretariats.",
+    articleBody: [
+      "The Department for Registration of Persons (DRP) issues biometric Smart National Identity Cards to citizens aged 15 and above.",
+      "Applications certified by the Grama Niladhari and Divisional Secretariat can be submitted for Normal or Battaramulla One-Day service.",
+    ],
+    keyPoints: [
+      "Direct NIC Instructions: https://drp.gov.lk",
+      "Lost NIC requires a certified Police Complaint copy.",
+    ],
+    date: "2026-12-10",
+    source: "drp.gov.lk",
+    url: "https://drp.gov.lk",
+  },
+  {
+    id: "gov-5",
+    category: "transport",
+    title: "NTMI Medical Fitness Certificate Online Appointment Booking for Driving Licenses",
+    summary:
+      "Book your mandatory National Transport Medical Institute (NTMI) medical examination online prior to visiting DMT offices.",
+    articleBody: [
+      "Drivers applying for a new driving license or renewing an existing license must obtain a medical fitness certificate from the National Transport Medical Institute (NTMI).",
+      "Online appointment booking avoids long queues at Nugegoda, Werahera, and district branches.",
+    ],
+    keyPoints: [
+      "Direct NTMI Booking Portal: https://ntmi.lk",
+      "NTMI Hotline: 225",
+    ],
+    date: "2026-12-09",
+    source: "ntmi.lk",
+    url: "https://ntmi.lk",
+  },
+  {
+    id: "gov-6",
+    category: "welfare_finance",
+    title: "Aswesuma Welfare Benefit Status & Beneficiary Information Portal",
+    summary:
+      "Verify your Aswesuma welfare allowance eligibility, payment status, and appeal updates online through the Welfare Benefits Board.",
+    articleBody: [
+      "Citizens can check their Aswesuma household selection status and monthly allowance category directly on the Welfare Benefits Board portal.",
+      "Enter your Household Reference Number or NIC to view updated beneficiary status.",
+    ],
+    keyPoints: [
+      "Direct Aswesuma Portal: https://wbb.gov.lk",
+      "Welfare Hotline: 1924",
+    ],
+    date: "2026-12-08",
+    source: "wbb.gov.lk",
+    url: "https://wbb.gov.lk",
+  },
+  {
+    id: "gov-7",
+    category: "exams",
+    title: "University Admissions & Online Student Registration — University Grants Commission (UGC)",
+    summary:
+      "Official UGC notices on Z-score cut-off marks, aptitude tests, and online university admission applications.",
+    articleBody: [
+      "The University Grants Commission (UGC) publishes official handbooks, Z-score cut-off marks, and online registration schedules for state university admissions.",
+      "Eligible G.C.E. A/L candidates must submit their course preferences online before the stipulated deadline.",
+    ],
+    keyPoints: [
+      "Direct UGC Admissions Portal: https://ugc.ac.lk",
+      "UGC Hotline: 1919",
+    ],
+    date: "2026-12-07",
+    source: "ugc.ac.lk",
+    url: "https://ugc.ac.lk",
+  },
+  {
+    id: "gov-8",
+    category: "jobs_gazette",
+    title: "Public Service Commission (PSC) — Recruitment Notices & Interview Schedules",
+    summary:
+      "Official circulars, recruitment schemes, and interview call lists issued by the Public Service Commission of Sri Lanka.",
+    articleBody: [
+      "The Public Service Commission (PSC) publishes official recruitment notices, promotional exam results, and structured interview schedules for executive and staff grades.",
+      "Candidates can verify their eligibility and download official circulars directly from psc.gov.lk.",
+    ],
+    keyPoints: [
+      "Direct PSC Notices: https://psc.gov.lk",
+    ],
+    date: "2026-12-06",
+    source: "psc.gov.lk",
+    url: "https://psc.gov.lk",
+  },
+];
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const lang = searchParams.get("lang") || "en";
-  const langName =
-    lang === "si"
-      ? "Sinhala (use official Sri Lankan government terms: පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව, ආගමන හා විගමන දෙපාර්තමේන්තුව, විභාග දෙපාර්තමේන්තුව, රාජ්‍ය සේවා කොමිෂන් සභාව)"
-      : lang === "ta"
-        ? "Tamil"
-        : "English";
-
+export async function GET() {
   const serperKey = process.env.SERPER_API_KEY;
   const groqKey = process.env.GROQ_API_KEY;
 
@@ -277,7 +264,6 @@ export async function GET(request: Request) {
   if (serperKey) {
     try {
       const serperEndpoint = "https://" + "google." + "serper.dev" + "/search";
-      // Query deep article pages on official Sri Lankan government sites
       const queries = [
         "site:news.lk/news Sri Lanka government notice circular exam gazette 2026",
         "site:gov.lk (gazette OR vacancy OR interview OR exam OR results OR circular) 2026",
@@ -317,7 +303,6 @@ export async function GET(request: Request) {
             } catch {
               // ignore
             }
-            // Skip bare root homepages if deeper paths exist
             if (pathname === "/" || pathname === "") continue;
 
             merged.push({
@@ -338,11 +323,10 @@ export async function GET(request: Request) {
           seenUrls.add(item.link);
           return true;
         })
-        .slice(0, 18);
+        .slice(0, 16);
 
-      // Fetch real page content from top 10 official deep URLs so articles are rich & detailed
       await Promise.all(
-        officialResults.slice(0, 10).map(async (item) => {
+        officialResults.slice(0, 12).map(async (item) => {
           item.pageText = await fetchOfficialPageExcerpt(item.link);
         })
       );
@@ -358,41 +342,36 @@ export async function GET(request: Request) {
         model: "llama-3.3-70b-versatile",
         temperature: 0.2,
         max_completion_tokens: 4096,
+        response_format: { type: "json_object" },
         messages: [
           {
             role: "system",
-            content: `You are a Sri Lankan Official Government Public Notice Journalist.
-Using ONLY the provided verified .gov.lk / official state portal results and their page excerpts, write detailed, informative, easy-to-read citizen news articles in ${langName}.
+            content: `You are a Sri Lankan Official Government News Editor.
+Convert the provided verified .gov.lk / state portal items into clean, comprehensive, journalistic citizen news articles in clear English.
 
-RULES:
-1. Keep the EXACT deep official URL provided in each input item's "link" field. NEVER change it to a root homepage and NEVER invent URLs.
-2. Process ALL items provided in the input array (up to 16 items) so the user can load more items.
-3. For each item return:
-   - "id": short string
-   - "category": strictly one of "exams", "jobs_gazette", "identity", "transport", "welfare_finance", "notices"
-   - "title": clear, accurate headline in ${langName}
-   - "summary": 2-sentence overview in ${langName}
-   - "articleBody": array of 2-3 well-written paragraphs in ${langName} explaining the full announcement, eligibility, procedures, and important details based on the official page content
-   - "keyPoints": array of 2-3 actionable bullet points in ${langName}
-   - "date": exact YYYY-MM-DD from input
-   - "source": exact official domain from input
-   - "url": exact deep URL from input's "link" field
-4. Return ONLY a valid JSON array (no markdown fences).`,
+Return a JSON object with a single key "items" containing an array of objects. Each object MUST have:
+- "id": short string
+- "category": strictly one of "exams", "jobs_gazette", "identity", "transport", "welfare_finance", "notices"
+- "title": clean, full headline (never cut off with "...")
+- "summary": 2-sentence clear summary
+- "articleBody": array of 3 detailed, informative paragraphs written like an official newspaper bulletin explaining what happened, who is affected, deadlines, and required steps using the pageText and snippet
+- "keyPoints": array of 2-3 clear action steps or important takeaways
+- "date": exact YYYY-MM-DD from input
+- "source": exact official domain from input
+- "url": exact deep URL from input's "link" field`,
           },
           {
             role: "user",
-            content: JSON.stringify(officialResults.slice(0, 16)),
+            content: JSON.stringify(officialResults.slice(0, 14)),
           },
         ],
       });
 
-      const raw = (completion.choices[0]?.message?.content || "")
-        .replace(/^```json\s*/i, "")
-        .replace(/```$/i, "")
-        .trim();
-      const parsed = JSON.parse(raw) as NewsItem[];
+      const raw = completion.choices[0]?.message?.content || "{}";
+      const parsedObj = JSON.parse(raw) as { items?: NewsItem[] };
+      const parsed = Array.isArray(parsedObj.items) ? parsedObj.items : [];
 
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (parsed.length > 0) {
         const sanitized = parsed
           .filter((item) => item.url && isStrictOfficialDeepUrl(item.url))
           .map((item, idx) => ({
@@ -428,11 +407,11 @@ RULES:
         articleBody: [
           r.snippet,
           r.pageText
-            ? r.pageText.slice(0, 650) + "..."
-            : `Official notice published on ${r.source}. Click "Read Full Official Article" below to view the exact page.`,
+            ? r.pageText.slice(0, 750)
+            : `Official notice published on ${r.source}. Open the direct official link below to view the complete notice.`,
         ],
         keyPoints: [
-          `Verified Official Page: ${r.link}`,
+          `Official Domain: ${r.source}`,
           `Published Date: ${r.date}`,
         ],
         date: r.date,
@@ -444,7 +423,7 @@ RULES:
   }
 
   return NextResponse.json({
-    items: VERIFIED_DEEP_FALLBACK.en,
+    items: VERIFIED_DEEP_FALLBACK,
     grounded: true,
   });
 }
