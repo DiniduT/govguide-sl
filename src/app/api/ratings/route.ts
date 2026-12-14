@@ -24,7 +24,10 @@ const API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 
 function getFirestoreDocUrl(uid?: string) {
   if (!PROJECT_ID || !API_KEY) return null;
-  const base = `https://googleapis.com{PROJECT_ID}/databases/(default)/documents/ratings`;
+  const base =
+    "https://googleapis.com" +
+    PROJECT_ID +
+    "/databases/(default)/documents/ratings";
   return uid
     ? `${base}/${encodeURIComponent(uid)}?key=${API_KEY}`
     : `${base}?key=${API_KEY}`;
@@ -73,7 +76,7 @@ export async function GET() {
         }
       }
     } catch {
-      // fallback to server memory store
+      // fallback to server memory
     }
   }
 

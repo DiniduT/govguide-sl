@@ -16,37 +16,39 @@ interface NewsPayloadItem {
   keyPoints: string[];
 }
 
-async function fallbackTranslateText(
+async function googleFreeTranslate(
   text: string,
   targetLang: "si" | "ta"
 ): Promise<string> {
   if (!text || !text.trim()) return text;
   try {
-    const url = `https://googleapis.com{targetLang}&dt=t&q=${encodeURIComponent(
-      text
-    )}`;
-    const res = await fetch(url, { cache: "no-store" });
+    const endpoint =
+      "https://googleapis.com" +
+      targetLang +
+      "&dt=t&q=" +
+      encodeURIComponent(text);
+    const res = await fetch(endpoint, { cache: "no-store" });
     if (!res.ok) return text;
     const data = (await res.json()) as unknown[];
     if (!Array.isArray(data) || !Array.isArray(data[0])) return text;
-    const translated = (data[0] as unknown[][])
-      .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+    const joined = (data[0] as unknown[][])
+      .map((part) => (Array.isArray(part) && typeof part[0] === "string" ? part[0] : ""))
       .join("");
-    return translated.trim() || text;
+    return joined.trim() || text;
   } catch {
     return text;
   }
 }
 
-async function fallbackTranslateNewsItem(
+async function translateNewsFallback(
   item: NewsPayloadItem,
   targetLang: "si" | "ta"
 ): Promise<NewsPayloadItem> {
   const [title, summary, articleBody, keyPoints] = await Promise.all([
-    fallbackTranslateText(item.title, targetLang),
-    fallbackTranslateText(item.summary, targetLang),
-    Promise.all((item.articleBody || []).map((p) => fallbackTranslateText(p, targetLang))),
-    Promise.all((item.keyPoints || []).map((k) => fallbackTranslateText(k, targetLang))),
+    googleFreeTranslate(item.title, targetLang),
+    googleFreeTranslate(item.summary, targetLang),
+    Promise.all((item.articleBody || []).map((p) => googleFreeTranslate(p, targetLang))),
+    Promise.all((item.keyPoints || []).map((k) => googleFreeTranslate(k, targetLang))),
   ]);
 
   return {
@@ -89,20 +91,7 @@ export async function POST(request: Request) {
             messages: [
               {
                 role: "system",
-                content: `Translate every item in the "items" array into ${targetName}.
-Keep id, URLs, dates, circular numbers, and domain names unchanged.
-Return ONLY valid JSON:
-{
-  "items": [
-    {
-      "id": "...",
-      "title": "...",
-      "summary": "...",
-      "articleBody": ["...", "..."],
-      "keyPoints": ["...", "..."]
-    }
-  ]
-}`,
+                content: `Translate every item in "items" into ${targetName}. Keep id, URLs, dates, and numbers unchanged. Return ONLY JSON: {"items":[{"id":"...","title":"...","summary":"...","articleBody":["..."],"keyPoints":["..."]}]}`,
               },
               { role: "user", content: JSON.stringify({ items: body.newsItems }) },
             ],
@@ -114,108 +103,28 @@ Return ONLY valid JSON:
             return NextResponse.json({ translatedItems: parsed.items });
           }
         } catch {
-          // Fall through to guaranteed Google Translate fallback
+          // Fall through to Google Translate fallback
         }
       }
 
-      const fallbackItems = await Promise.all(
-        body.newsItems.map((item) => fallbackTranslateNewsItem(item, lang))
+      const translatedItems = await Promise.all(
+        body.newsItems.map((item) => translateNewsFallback(item, lang))
       );
-      return NextResponse.json({ translatedItems: fallbackItems });
+      return NextResponse.json({ translatedItems });
     }
 
     if (body.newsItem && lang && lang !== "en") {
-      if (groq) {
-        try {
-          const completion = await groq.chat.completions.create({
-            model: "llama-3.3-70b-versatile",
-            temperature: 0.15,
-            response_format: { type: "json_object" },
-            messages: [
-              {
-                role: "system",
-                content: `Translate the Sri Lankan government news JSON into ${targetName}.
-Return ONLY valid JSON with keys: "title", "summary", "articleBody", "keyPoints".`,
-              },
-              { role: "user", content: JSON.stringify(body.newsItem) },
-            ],
-          });
-
-          const raw = (completion.choices?.[0]?.message?.content || "{}").trim();
-          const parsed = JSON.parse(raw) as Partial<NewsPayloadItem>;
-          if (parsed.title) {
-            return NextResponse.json({
-              translatedNews: {
-                title: parsed.title,
-                summary: parsed.summary || body.newsItem.summary,
-                articleBody:
-                  Array.isArray(parsed.articleBody) && parsed.articleBody.length > 0
-                    ? parsed.articleBody
-                    : body.newsItem.articleBody,
-                keyPoints:
-                  Array.isArray(parsed.keyPoints) && parsed.keyPoints.length > 0
-                    ? parsed.keyPoints
-                    : body.newsItem.keyPoints,
-              },
-            });
-          }
-        } catch {
-          // Fall through to guaranteed Google Translate fallback
-        }
-      }
-
-      const translatedNews = await fallbackTranslateNewsItem(body.newsItem, lang);
+      const translatedNews = await translateNewsFallback(body.newsItem, lang);
       return NextResponse.json({ translatedNews });
     }
 
     if (body.text && lang) {
       if (lang === "en") return NextResponse.json({ translatedText: body.text });
-      if (groq) {
-        try {
-          const completion = await groq.chat.completions.create({
-            model: "llama-3.3-70b-versatile",
-            temperature: 0.15,
-            messages: [
-              {
-                role: "system",
-                content: `Translate the markdown text into ${targetName}. Preserve all markdown formatting and URLs.`,
-              },
-              { role: "user", content: body.text },
-            ],
-          });
-          const translatedText = (completion.choices?.[0]?.message?.content || "").trim();
-          if (translatedText) return NextResponse.json({ translatedText });
-        } catch {
-          // fallback below
-        }
-      }
-      const translatedText = await fallbackTranslateText(body.text, lang);
+      const translatedText = await googleFreeTranslate(body.text, lang);
       return NextResponse.json({ translatedText });
     }
 
-    if (groq) {
-      const completion = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
-        temperature: 0.1,
-        messages: [
-          {
-            role: "system",
-            content: `Translate the Sri Lankan government service fields into Sinhala (si) and Tamil (ta). Return ONLY valid JSON:
-{
-  "si": { "title": "...", "department": "...", "summary": "...", "fee": "..." },
-  "ta": { "title": "...", "department": "...", "summary": "...", "fee": "..." }
-}`,
-          },
-          { role: "user", content: JSON.stringify(body) },
-        ],
-      });
-
-      const raw = (completion.choices?.[0]?.message?.content || "").trim();
-      const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      return NextResponse.json(JSON.parse(cleaned));
-    }
-
-    return NextResponse.json({ error: "No translation payload" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   } catch (err) {
     return NextResponse.json(
       { error: (err as Error).message || "Translation failed" },

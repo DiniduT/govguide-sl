@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
-  Filter,
   Newspaper,
   RefreshCw,
   ShieldCheck,
@@ -31,8 +30,8 @@ interface TranslatedNewsPayload {
   keyPoints: string[];
 }
 
-const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v7";
-const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v7";
+const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v8";
+const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v8";
 
 const COPY: Record<
   Language,
@@ -51,7 +50,6 @@ const COPY: Record<
     close: string;
     translating: string;
     emptyCategory: string;
-    filterLabel: string;
     defaultBullets: string[];
     categories: Record<"all" | NewsCategory, string>;
   }
@@ -59,7 +57,7 @@ const COPY: Record<
   en: {
     title: "Official Government Notices & Updates",
     subtitle:
-      "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals. Tap any card to read the full notice.",
+      "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals. Tap any card to read full details.",
     refresh: "Refresh Feed",
     loading: "Fetching verified .gov.lk notices...",
     aiBadge: "Verified .gov.lk Feed",
@@ -71,8 +69,7 @@ const COPY: Record<
     keyTakeaways: "Key Instructions & Action Steps",
     close: "Close",
     translating: "Translating...",
-    emptyCategory: "No recent updates in this category right now. Check All updates.",
-    filterLabel: "Categories",
+    emptyCategory: "No recent updates in this category right now. Check All Updates.",
     defaultBullets: [
       "Verify circular numbers, deadlines, and official documents on the linked .gov.lk portal.",
       "For general assistance or confirmation, contact the Government Information Center on 1919.",
@@ -81,10 +78,10 @@ const COPY: Record<
       all: "All Updates",
       exams: "Exams & Results",
       jobs_gazette: "Gov Jobs & Gazette",
-      identity: "NIC, Passport & Civil",
+      identity: "NIC & Passport",
       transport: "Transport & DMT",
-      welfare_finance: "Welfare, EPF & Tax",
-      notices: "Holidays & Weather",
+      welfare_finance: "Welfare & EPF",
+      notices: "Public Notices",
     },
   },
   si: {
@@ -103,7 +100,6 @@ const COPY: Record<
     close: "වසන්න",
     translating: "සිංහලට පරිවර්තනය කරමින්...",
     emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
-    filterLabel: "ප්‍රවර්ග",
     defaultBullets: [
       "අදාළ නිල .gov.lk වෙබ් පිටුවට පිවිස චක්‍රලේඛ අංක, අවසන් දින සහ ලේඛන තහවුරු කරගන්න.",
       "වැඩිදුර තොරතුරු සඳහා රාජ්‍ය තොරතුරු කේන්ද්‍රය (1919) අමතන්න.",
@@ -112,10 +108,10 @@ const COPY: Record<
       all: "සියල්ල",
       exams: "විභාග හා ප්‍රතිඵල",
       jobs_gazette: "රජයේ රැකියා හා ගැසට්",
-      identity: "හැඳුනුම්පත් හා ගමන් බලපත්‍ර",
+      identity: "හැඳුනුම්පත් හා පාස්පෝට්",
       transport: "ප්‍රවාහන හා DMT",
-      welfare_finance: "සුබසාධන, EPF සහ බදු",
-      notices: "නිවාඩු සහ කාලගුණ නිවේදන",
+      welfare_finance: "සුබසාධන හා EPF",
+      notices: "පොදු නිවේදන",
     },
   },
   ta: {
@@ -134,7 +130,6 @@ const COPY: Record<
     close: "மூடு",
     translating: "தமிழில் மொழிபெயர்க்கப்படுகிறது...",
     emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
-    filterLabel: "பிரிவுகள்",
     defaultBullets: [
       "அதிகாரப்பூர்வ .gov.lk பக்கத்தில் சுற்றறிக்கை எண்கள் மற்றும் இறுதித் திகதிகளைச் சரிபார்க்கவும்.",
       "மேலதிக தகவல்களுக்கு அரசாங்க தகவல் நிலையத்தை (1919) தொடர்பு கொள்ளவும்.",
@@ -145,24 +140,20 @@ const COPY: Record<
       jobs_gazette: "அரச வேலைகள் & வர்த்தமானி",
       identity: "அடையாள அட்டை & கடவுச்சீட்டு",
       transport: "போக்குவரத்து & DMT",
-      welfare_finance: "நலன்புரி, EPF & வரி",
-      notices: "விடுமுறை & காலநிலை",
+      welfare_finance: "நலன்புரி & EPF",
+      notices: "பொது அறிவிப்புகள்",
     },
   },
 };
 
-function cleanScrapedText(raw: string): string {
+function sanitizeNoticeText(raw: string): string {
   if (!raw) return "";
-  let cleaned = raw
-    .replace(/HOME\s+ABOUT\s+US[\s\S]*?(?:Menu|NOTICES|SERVICES|Gazette Papers)/gi, " ")
+  const cleaned = raw
+    .replace(/HOME\s+ABOUT\s+US[\s\S]*?(?:Menu|NOTICES|SERVICES|Gazette Papers|CONTACT US)/gi, " ")
     .replace(/English\s+සිංහල\s+தமிழ்/g, " ")
     .replace(/Skip to main content|Toggle navigation|Search here\.\.\.|Read More\s*»?/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
-
-  if (cleaned.length > 520) {
-    cleaned = `${cleaned.slice(0, 517).trim()}...`;
-  }
   return cleaned;
 }
 
@@ -186,7 +177,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     setMounted(true);
   }, []);
 
-  // Lock background scroll cleanly when reader modal is open
   useEffect(() => {
     if (!selectedNewsId) return;
     const prevOverflow = document.body.style.overflow;
@@ -221,7 +211,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
           }
         }
       } catch {
-        // ignore storage parse error
+        // ignore storage error
       }
     }
 
@@ -236,24 +226,22 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         cache: "no-store",
       });
       if (res.ok) {
-        const data = (await res.json()) as {
-          items?: NewsItem[];
-        };
-        const freshItems = (data.items || []).map((item) => {
-          const cleanedSummary = cleanScrapedText(item.summary) || item.title;
-          const cleanedBody = (item.articleBody || [])
-            .map((p) => cleanScrapedText(p))
-            .filter((p) => p.length > 20);
+        const data = (await res.json()) as { items?: NewsItem[] };
+        const cleanItems = (data.items || []).map((item) => {
+          const summary = sanitizeNoticeText(item.summary) || item.title;
+          const bodyParts = (item.articleBody || [])
+            .map((p) => sanitizeNoticeText(p))
+            .filter((p) => p.length > 15 && !p.includes("Overview Vision"));
           return {
             ...item,
-            summary: cleanedSummary,
-            articleBody: cleanedBody.length > 0 ? cleanedBody : [cleanedSummary],
+            summary,
+            articleBody: bodyParts.length > 0 ? bodyParts : [summary],
           };
         });
-        setBaseItems(freshItems);
-        if (typeof window !== "undefined" && freshItems.length > 0) {
+        setBaseItems(cleanItems);
+        if (typeof window !== "undefined" && cleanItems.length > 0) {
           try {
-            localStorage.setItem(NEWS_ITEMS_STORAGE_KEY, JSON.stringify(freshItems));
+            localStorage.setItem(NEWS_ITEMS_STORAGE_KEY, JSON.stringify(cleanItems));
           } catch {
             // ignore quota errors
           }
@@ -430,13 +418,12 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     selectedNews && mounted
       ? createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6 bg-stone-900/20 backdrop-blur-[2px] transition-opacity"
+            className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6 bg-stone-900/20 backdrop-blur-[2px]"
             onClick={() => setSelectedNewsId(null)}
           >
             <div
               role="dialog"
               aria-modal="true"
-              aria-labelledby="news-reader-title"
               className="flex max-h-[86dvh] sm:max-h-[85vh] w-full sm:max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200/90 bg-white shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] dark:border-slate-700/80 dark:bg-[#131A2A]"
               onClick={(e) => e.stopPropagation()}
             >
@@ -445,7 +432,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 <span className="h-1.5 w-11 rounded-full bg-stone-300 dark:bg-slate-600" />
               </div>
 
-              {/* Clean Light/Modern Header */}
+              {/* Clean Header */}
               <div className="border-b border-stone-100 px-5 pt-3 pb-4 sm:px-7 sm:pt-6 sm:pb-5 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -473,10 +460,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                   </button>
                 </div>
 
-                <h3
-                  id="news-reader-title"
-                  className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-slate-900 dark:text-white"
-                >
+                <h3 className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-slate-900 dark:text-white">
                   {selectedNews.title}
                 </h3>
 
@@ -616,42 +600,35 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </div>
       )}
 
-      {/* Horizontal Scrollable Category Control Bar */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 no-scrollbar">
-          <span className="inline-flex shrink-0 items-center gap-1.5 pl-2 pr-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            <Filter className="h-3.5 w-3.5" />
-            {t.filterLabel}:
-          </span>
-
-          {categoryKeys.map((cat) => {
-            const active = category === cat;
-            const count = categoryCounts[cat];
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+      {/* Easy-to-Tap Multi-Row Wrap Category Pills */}
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200/80 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
+        {categoryKeys.map((cat) => {
+          const active = category === cat;
+          const count = categoryCounts[cat];
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
+                active
+                  ? "bg-gradient-to-r from-[#8D153A] to-[#B91C1C] text-white shadow-sm dark:from-amber-500 dark:to-amber-600 dark:text-slate-950"
+                  : "bg-stone-100 text-slate-700 hover:bg-stone-200/80 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              }`}
+            >
+              <span>{t.categories[cat]}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
                   active
-                    ? "bg-gradient-to-r from-[#8D153A] to-[#B91C1C] text-white shadow-sm dark:from-amber-500 dark:to-amber-600 dark:text-slate-950"
-                    : "bg-stone-100/80 text-slate-700 hover:bg-stone-200/70 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700"
+                    ? "bg-white/25 text-white dark:bg-slate-950/20 dark:text-slate-950"
+                    : "bg-white text-slate-600 dark:bg-slate-900 dark:text-slate-400"
                 }`}
               >
-                <span>{t.categories[cat]}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                    active
-                      ? "bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950"
-                      : "bg-white text-slate-600 dark:bg-slate-900 dark:text-slate-400"
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                {count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* News Grid */}
