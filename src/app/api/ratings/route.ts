@@ -12,7 +12,6 @@ export interface PublicReviewItem {
   createdAtMs: number;
 }
 
-// Server-side shared fallback store across requests on warm instances
 const globalStore = globalThis as unknown as {
   __govguidePublicRatings?: Map<string, PublicReviewItem>;
 };
@@ -26,7 +25,9 @@ const API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 function getFirestoreDocUrl(uid?: string) {
   if (!PROJECT_ID || !API_KEY) return null;
   const base = `https://googleapis.com{PROJECT_ID}/databases/(default)/documents/ratings`;
-  return uid ? `${base}/${encodeURIComponent(uid)}?key=${API_KEY}` : `${base}?key=${API_KEY}`;
+  return uid
+    ? `${base}/${encodeURIComponent(uid)}?key=${API_KEY}`
+    : `${base}?key=${API_KEY}`;
 }
 
 export async function GET() {
@@ -63,7 +64,9 @@ export async function GET() {
             photoURL: f.photoURL?.stringValue || null,
             rating: Number(f.rating?.integerValue ?? f.rating?.doubleValue ?? 5),
             comment: f.comment?.stringValue || "",
-            createdAtMs: Number(f.createdAtMs?.integerValue ?? f.createdAtMs?.doubleValue ?? Date.now()),
+            createdAtMs: Number(
+              f.createdAtMs?.integerValue ?? f.createdAtMs?.doubleValue ?? Date.now()
+            ),
           };
           merged.set(uid, item);
           globalStore.__govguidePublicRatings!.set(uid, item);
@@ -83,6 +86,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const authHeader = request.headers.get("authorization") || "";
     const body = (await request.json()) as Partial<PublicReviewItem>;
     if (!body.uid || !body.rating) {
       return NextResponse.json({ error: "Missing uid or rating" }, { status: 400 });
@@ -97,17 +101,22 @@ export async function POST(request: Request) {
       createdAtMs: Date.now(),
     };
 
-    // Always store in server memory immediately
     globalStore.__govguidePublicRatings!.set(item.uid, item);
 
-    // Also persist to Firestore REST API
     const docUrl = getFirestoreDocUrl(item.uid);
     let cloudSaved = false;
     if (docUrl) {
       try {
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
+        if (authHeader.startsWith("Bearer ")) {
+          headers.Authorization = authHeader;
+        }
+
         const res = await fetch(docUrl, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({
             fields: {
               uid: { stringValue: item.uid },

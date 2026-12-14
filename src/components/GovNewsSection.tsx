@@ -30,8 +30,8 @@ interface TranslatedNewsPayload {
   keyPoints: string[];
 }
 
-const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v4";
-const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v4";
+const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v5";
+const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v5";
 
 const COPY: Record<
   Language,
@@ -216,7 +216,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     setVisibleCount(6);
   }, [category]);
 
-  // Fast Batch + Selected Modal Translation
+  // Translate visible cards + selected drawer item
   useEffect(() => {
     if (language === "en" || !isOnline || baseItems.length === 0) {
       setIsTranslating(false);
@@ -236,7 +236,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       const priorityMap = new Map<string, NewsItem>();
       if (selectedItem) priorityMap.set(selectedItem.id, selectedItem);
       for (const item of visibleSlice) priorityMap.set(item.id, item);
-      for (const item of baseItems.slice(0, 10)) priorityMap.set(item.id, item);
 
       const pending = Array.from(priorityMap.values()).filter((item) => {
         const key = `${item.id}:${language}`;
@@ -372,7 +371,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   return (
     <section className="space-y-5 animate-fade-up">
       {/* Header Banner */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
@@ -389,7 +388,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               </span>
             )}
           </div>
-          <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+          <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
             {t.title}
           </h2>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
@@ -401,7 +400,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
           type="button"
           onClick={() => void fetchNews(true)}
           disabled={!isOnline || loading}
-          className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           {t.refresh}
@@ -421,7 +420,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </div>
       )}
 
-      {/* Clean Horizontal Scrollable Category Control Bar */}
+      {/* Horizontal Scrollable Category Control Bar */}
       <div className="rounded-2xl border border-stone-200/80 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 no-scrollbar">
           <span className="inline-flex shrink-0 items-center gap-1.5 pl-2 pr-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -485,14 +484,14 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                       setSelectedNewsId(item.id);
                     }
                   }}
-                  className={`group cursor-pointer flex flex-col justify-between rounded-2xl border bg-white p-5 transition-all duration-200 hover:-translate-y-1 dark:bg-[#131A2A] ${
+                  className={`group cursor-pointer flex flex-col justify-between rounded-2xl border bg-white p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 dark:bg-[#131A2A] ${
                     isSelected
                       ? "border-[#8D153A] ring-2 ring-[#8D153A]/20 shadow-md dark:border-amber-400 dark:ring-amber-400/20"
-                      : "border-stone-200/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:border-[#8D153A]/40 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] dark:border-slate-800/90 dark:shadow-none dark:hover:border-amber-400/40"
+                      : "border-stone-200/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:border-[#8D153A]/40 dark:border-slate-800/90 dark:shadow-none dark:hover:border-amber-400/40"
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span className="rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-civic-maroon dark:bg-slate-800 dark:text-amber-300">
                         {t.categories[item.category] || item.category}
                       </span>
@@ -504,7 +503,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                     <h3 className="mt-3 text-base font-bold leading-snug text-slate-900 transition group-hover:text-[#8D153A] dark:text-white dark:group-hover:text-amber-300">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
+                    <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
                       {item.summary}
                     </p>
                   </div>
@@ -525,7 +524,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             })}
           </div>
 
-          {/* Bottom Show More Button */}
           <div className="flex flex-col items-center justify-center gap-2.5 pt-3">
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {t.showingCount} {displayedItems.length} / {filtered.length}
@@ -544,18 +542,23 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </>
       )}
 
-      {/* Clean Right Slide-Over Drawer with Subtle Dark Backdrop */}
+      {/* Responsive Reader: Mobile Bottom Sheet + Desktop Right Slide Drawer */}
       {selectedNews && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs transition-opacity"
+          className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-slate-950/60 backdrop-blur-xs"
           onClick={() => setSelectedNewsId(null)}
         >
           <div
-            className="flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-stone-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
+            className="flex max-h-[86vh] sm:max-h-full h-auto sm:h-full w-full sm:max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-stone-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile Drag Handle */}
+            <div className="flex justify-center bg-[#8D153A] pt-2.5 sm:hidden">
+              <span className="h-1 w-10 rounded-full bg-white/30" />
+            </div>
+
             {/* Top Reader Header */}
-            <div className="border-b border-stone-200/80 bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-6 py-5 text-white">
+            <div className="border-b border-stone-200/80 bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-5 py-4 sm:px-6 sm:py-5 text-white">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full bg-white/15 px-3 py-1 font-bold text-amber-200">
@@ -582,7 +585,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 </button>
               </div>
 
-              <h3 className="mt-3 text-lg font-extrabold leading-snug text-white sm:text-xl">
+              <h3 className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-white">
                 {selectedNews.title}
               </h3>
 
@@ -595,7 +598,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             </div>
 
             {/* Scrollable Article Content */}
-            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 bg-white dark:bg-[#0F172A]">
+            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 space-y-5 bg-white dark:bg-[#0F172A]">
               <div className="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
                 {(selectedNews.articleBody && selectedNews.articleBody.length > 0
                   ? selectedNews.articleBody
@@ -644,7 +647,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             </div>
 
             {/* Sticky Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-stone-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-stone-50 px-5 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setSelectedNewsId(null)}

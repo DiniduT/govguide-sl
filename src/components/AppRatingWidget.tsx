@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import {
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   Send,
   Star,
 } from "lucide-react";
+import { db } from "@/lib/firebase";
 import type { Language } from "@/lib/types";
 
 interface AppRatingWidgetProps {
@@ -27,7 +29,7 @@ interface ReviewItem {
   createdAtMs: number;
 }
 
-const RATINGS_STORAGE_KEY = "govguide_citizen_ratings_v3";
+const RATINGS_STORAGE_KEY = "govguide_citizen_ratings_v4";
 
 const COPY: Record<
   Language,
@@ -222,11 +224,33 @@ export function AppRatingWidget({
     setSavedBanner(true);
 
     try {
+      const idToken = await user.getIdToken();
+
       await fetch("/api/ratings", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify(payload),
       });
+
+      if (db) {
+        try {
+          await setDoc(doc(db, "ratings", user.uid), {
+            uid: payload.uid,
+            displayName: payload.displayName,
+            photoURL: payload.photoURL || "",
+            rating: payload.rating,
+            comment: payload.comment,
+            createdAtMs: payload.createdAtMs,
+            createdAt: serverTimestamp(),
+          });
+        } catch {
+          // ignore if client rules are restrictive
+        }
+      }
+
       await loadReviews();
     } catch {
       // already saved locally
