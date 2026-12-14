@@ -600,35 +600,64 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </div>
       )}
 
-      {/* Easy-to-Tap Multi-Row Wrap Category Pills */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200/80 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
-        {categoryKeys.map((cat) => {
-          const active = category === cat;
-          const count = categoryCounts[cat];
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
-                active
-                  ? "bg-gradient-to-r from-[#8D153A] to-[#B91C1C] text-white shadow-sm dark:from-amber-500 dark:to-amber-600 dark:text-slate-950"
-                  : "bg-stone-100 text-slate-700 hover:bg-stone-200/80 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-              }`}
-            >
-              <span>{t.categories[cat]}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+      {/* Single-Line Category Bar with Left/Right Scroll Controls */}
+      <div className="relative flex items-center gap-1.5 rounded-2xl border border-stone-200/80 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
+        <button
+          type="button"
+          aria-label="Scroll categories left"
+          onClick={() => {
+            const el = document.getElementById("gov-news-cat-bar");
+            el?.scrollBy({ left: -220, behavior: "smooth" });
+          }}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-slate-600 transition hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+        >
+          ‹
+        </button>
+
+        <div
+          id="gov-news-cat-bar"
+          className="flex flex-1 flex-nowrap items-center gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {categoryKeys.map((cat) => {
+            const active = category === cat;
+            const count = categoryCounts[cat];
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
                   active
-                    ? "bg-white/25 text-white dark:bg-slate-950/20 dark:text-slate-950"
-                    : "bg-white text-slate-600 dark:bg-slate-900 dark:text-slate-400"
+                    ? "bg-gradient-to-r from-[#8D153A] to-[#B91C1C] text-white shadow-sm dark:from-amber-500 dark:to-amber-600 dark:text-slate-950"
+                    : "bg-stone-100 text-slate-700 hover:bg-stone-200/80 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 }`}
               >
-                {count}
-              </span>
-            </button>
-          );
-        })}
+                <span>{t.categories[cat]}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                    active
+                      ? "bg-white/25 text-white dark:bg-slate-950/20 dark:text-slate-950"
+                      : "bg-white text-slate-600 dark:bg-slate-900 dark:text-slate-400"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          aria-label="Scroll categories right"
+          onClick={() => {
+            const el = document.getElementById("gov-news-cat-bar");
+            el?.scrollBy({ left: 220, behavior: "smooth" });
+          }}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-slate-600 transition hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+        >
+          ›
+        </button>
       </div>
 
       {/* News Grid */}
