@@ -16,7 +16,6 @@ interface NewsPayloadItem {
   keyPoints: string[];
 }
 
-// Reliable free fallback translator so Sinhala/Tamil NEVER fails even if Groq hits rate limits
 async function fallbackTranslateText(
   text: string,
   targetLang: "si" | "ta"
@@ -80,7 +79,6 @@ export async function POST(request: Request) {
           ? "natural, official Sri Lankan Tamil (தமிழ்)"
           : "clear English";
 
-    // 0A. Batch News Translation Mode
     if (Array.isArray(body.newsItems) && body.newsItems.length > 0 && lang && lang !== "en") {
       if (groq) {
         try {
@@ -116,7 +114,7 @@ Return ONLY valid JSON:
             return NextResponse.json({ translatedItems: parsed.items });
           }
         } catch {
-          // Fall through to guaranteed fallback translator
+          // Fall through to guaranteed Google Translate fallback
         }
       }
 
@@ -126,7 +124,6 @@ Return ONLY valid JSON:
       return NextResponse.json({ translatedItems: fallbackItems });
     }
 
-    // 0B. Single News Item Translation Mode
     if (body.newsItem && lang && lang !== "en") {
       if (groq) {
         try {
@@ -163,7 +160,7 @@ Return ONLY valid JSON with keys: "title", "summary", "articleBody", "keyPoints"
             });
           }
         } catch {
-          // Fall through to guaranteed fallback translator
+          // Fall through to guaranteed Google Translate fallback
         }
       }
 
@@ -171,7 +168,6 @@ Return ONLY valid JSON with keys: "title", "summary", "articleBody", "keyPoints"
       return NextResponse.json({ translatedNews });
     }
 
-    // 1. Markdown Chat Message Translation Mode
     if (body.text && lang) {
       if (lang === "en") return NextResponse.json({ translatedText: body.text });
       if (groq) {
@@ -197,7 +193,6 @@ Return ONLY valid JSON with keys: "title", "summary", "articleBody", "keyPoints"
       return NextResponse.json({ translatedText });
     }
 
-    // 2. Service Metadata Translation Mode
     if (groq) {
       const completion = await groq.chat.completions.create({
         model: "llama-3.3-70b-versatile",

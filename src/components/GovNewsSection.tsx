@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowRight,
   Calendar,
@@ -30,8 +31,8 @@ interface TranslatedNewsPayload {
   keyPoints: string[];
 }
 
-const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v5";
-const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v5";
+const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v6";
+const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v6";
 
 const COPY: Record<
   Language,
@@ -51,6 +52,7 @@ const COPY: Record<
     translating: string;
     emptyCategory: string;
     filterLabel: string;
+    defaultBullets: string[];
     categories: Record<"all" | NewsCategory, string>;
   }
 > = {
@@ -71,6 +73,10 @@ const COPY: Record<
     translating: "Translating...",
     emptyCategory: "No recent updates in this category right now. Check All updates.",
     filterLabel: "Categories",
+    defaultBullets: [
+      "Verify circular numbers, deadlines, and official documents on the linked .gov.lk portal.",
+      "For general assistance or confirmation, contact the Government Information Center on 1919.",
+    ],
     categories: {
       all: "All Updates",
       exams: "Exams & Results",
@@ -98,6 +104,10 @@ const COPY: Record<
     translating: "සිංහලට පරිවර්තනය කරමින්...",
     emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
     filterLabel: "ප්‍රවර්ග",
+    defaultBullets: [
+      "අදාළ නිල .gov.lk වෙබ් පිටුවට පිවිස චක්‍රලේඛ අංක, අවසන් දින සහ ලේඛන තහවුරු කරගන්න.",
+      "වැඩිදුර තොරතුරු සඳහා රාජ්‍ය තොරතුරු කේන්ද්‍රය (1919) අමතන්න.",
+    ],
     categories: {
       all: "සියල්ල",
       exams: "විභාග හා ප්‍රතිඵල",
@@ -125,6 +135,10 @@ const COPY: Record<
     translating: "தமிழில் மொழிபெயர்க்கப்படுகிறது...",
     emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
     filterLabel: "பிரிவுகள்",
+    defaultBullets: [
+      "அதிகாரப்பூர்வ .gov.lk பக்கத்தில் சுற்றறிக்கை எண்கள் மற்றும் இறுதித் திகதிகளைச் சரிபார்க்கவும்.",
+      "மேலதிக தகவல்களுக்கு அரசாங்க தகவல் நிலையத்தை (1919) தொடர்பு கொள்ளவும்.",
+    ],
     categories: {
       all: "அனைத்தும்",
       exams: "பரீட்சை முடிவுகள்",
@@ -137,6 +151,22 @@ const COPY: Record<
   },
 };
 
+// Strips noisy scraped website header/nav menus from raw .gov.lk snippets
+function cleanScrapedText(raw: string): string {
+  if (!raw) return "";
+  let cleaned = raw
+    .replace(/HOME\s+ABOUT\s+US[\s\S]*?(?:Menu|NOTICES|SERVICES|Gazette Papers)/gi, " ")
+    .replace(/English\s+සිංහල\s+தமிழ்/g, " ")
+    .replace(/Skip to main content|Toggle navigation|Search here\.\.\.|Read More\s*»?/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (cleaned.length > 520) {
+    cleaned = `${cleaned.slice(0, 517).trim()}...`;
+  }
+  return cleaned;
+}
+
 export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [baseItems, setBaseItems] = useState<NewsItem[]>([]);
   const [translatedCache, setTranslatedCache] = useState<
@@ -148,9 +178,14 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
   const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
   const isOnline = useOnlineStatus();
 
   const t = COPY[language] || COPY.en;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const fetchNews = async (forceRefresh = false) => {
     if (!forceRefresh && typeof window !== "undefined") {
@@ -190,7 +225,17 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         const data = (await res.json()) as {
           items?: NewsItem[];
         };
-        const freshItems = data.items || [];
+        const freshItems = (data.items || []).map((item) => {
+          const cleanedSummary = cleanScrapedText(item.summary) || item.title;
+          const cleanedBody = (item.articleBody || [])
+            .map((p) => cleanScrapedText(p))
+            .filter((p) => p.length > 20);
+          return {
+            ...item,
+            summary: cleanedSummary,
+            articleBody: cleanedBody.length > 0 ? cleanedBody : [cleanedSummary],
+          };
+        });
         setBaseItems(freshItems);
         if (typeof window !== "undefined" && freshItems.length > 0) {
           try {
@@ -216,7 +261,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     setVisibleCount(6);
   }, [category]);
 
-  // Translate visible cards + selected drawer item
+  // Translate visible cards + open reader item
   useEffect(() => {
     if (language === "en" || !isOnline || baseItems.length === 0) {
       setIsTranslating(false);
@@ -368,8 +413,140 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     "notices",
   ];
 
+  const readerOverlay =
+    selectedNews && mounted
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-slate-950/65 backdrop-blur-xs"
+            onClick={() => setSelectedNewsId(null)}
+          >
+            <div
+              className="flex max-h-[88vh] sm:max-h-full h-auto sm:h-full w-full sm:max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-stone-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Mobile Drag Handle */}
+              <div className="flex justify-center bg-[#8D153A] pt-2.5 sm:hidden">
+                <span className="h-1 w-10 rounded-full bg-white/35" />
+              </div>
+
+              {/* Top Reader Header */}
+              <div className="border-b border-stone-200/80 bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-5 py-4 sm:px-6 sm:py-5 text-white">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full bg-white/15 px-3 py-1 font-bold text-amber-200">
+                      {t.categories[selectedNews.category] || selectedNews.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-rose-100">
+                      <Calendar className="h-3.5 w-3.5" />
+                      {selectedNews.date}
+                    </span>
+                    {isTranslating && language !== "en" && (
+                      <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
+                        {t.translating}
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNewsId(null)}
+                    aria-label={t.close}
+                    className="rounded-full bg-white/15 p-1.5 text-white transition hover:bg-white/25"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <h3 className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-white">
+                  {selectedNews.title}
+                </h3>
+
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-black/20 px-2.5 py-1 text-xs font-medium text-emerald-200">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                  <span>
+                    {t.verifiedGov}: <strong>{selectedNews.source}</strong>
+                  </span>
+                </div>
+              </div>
+
+              {/* Scrollable Article Content */}
+              <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 space-y-5 bg-white dark:bg-[#0F172A]">
+                <div className="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
+                  {(selectedNews.articleBody && selectedNews.articleBody.length > 0
+                    ? selectedNews.articleBody
+                    : [selectedNews.summary]
+                  ).map((paragraph, index) => (
+                    <p key={index} className="leading-7">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+
+                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8D153A] dark:text-amber-400">
+                    {t.keyTakeaways}
+                  </h4>
+                  <ul className="mt-3 space-y-2.5">
+                    {(selectedNews.keyPoints && selectedNews.keyPoints.length > 0
+                      ? selectedNews.keyPoints
+                      : t.defaultBullets
+                    ).map((pt, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200 sm:text-sm"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Direct Official Source Card */}
+                <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/50 dark:bg-teal-950/30">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+                    {t.verifiedGov} — Direct Page Link
+                  </p>
+                  <a
+                    href={selectedNews.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-1.5 break-all text-xs font-bold text-[#8D153A] underline hover:text-[#B91C1C] dark:text-amber-300 sm:text-sm"
+                  >
+                    <span>{selectedNews.url}</span>
+                    <ExternalLink className="h-4 w-4 shrink-0" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Sticky Footer */}
+              <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-stone-50 px-5 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
+                <button
+                  type="button"
+                  onClick={() => setSelectedNewsId(null)}
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  {t.close}
+                </button>
+
+                <a
+                  href={selectedNews.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
+                >
+                  {t.visitArticleCta}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
-    <section className="space-y-5 animate-fade-up">
+    <section className="space-y-5">
       {/* Header Banner */}
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
@@ -542,133 +719,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </>
       )}
 
-      {/* Responsive Reader: Mobile Bottom Sheet + Desktop Right Slide Drawer */}
-      {selectedNews && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-slate-950/60 backdrop-blur-xs"
-          onClick={() => setSelectedNewsId(null)}
-        >
-          <div
-            className="flex max-h-[86vh] sm:max-h-full h-auto sm:h-full w-full sm:max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-stone-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Mobile Drag Handle */}
-            <div className="flex justify-center bg-[#8D153A] pt-2.5 sm:hidden">
-              <span className="h-1 w-10 rounded-full bg-white/30" />
-            </div>
-
-            {/* Top Reader Header */}
-            <div className="border-b border-stone-200/80 bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-5 py-4 sm:px-6 sm:py-5 text-white">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-full bg-white/15 px-3 py-1 font-bold text-amber-200">
-                    {t.categories[selectedNews.category] || selectedNews.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-rose-100">
-                    <Calendar className="h-3.5 w-3.5" />
-                    {selectedNews.date}
-                  </span>
-                  {isTranslating && language !== "en" && (
-                    <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
-                      {t.translating}
-                    </span>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedNewsId(null)}
-                  aria-label={t.close}
-                  className="rounded-full bg-white/15 p-1.5 text-white transition hover:bg-white/25"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <h3 className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-white">
-                {selectedNews.title}
-              </h3>
-
-              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-black/20 px-2.5 py-1 text-xs font-medium text-emerald-200">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-                <span>
-                  {t.verifiedGov}: <strong>{selectedNews.source}</strong>
-                </span>
-              </div>
-            </div>
-
-            {/* Scrollable Article Content */}
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 space-y-5 bg-white dark:bg-[#0F172A]">
-              <div className="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
-                {(selectedNews.articleBody && selectedNews.articleBody.length > 0
-                  ? selectedNews.articleBody
-                  : [selectedNews.summary]
-                ).map((paragraph, index) => (
-                  <p key={index} className="leading-7">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-
-              {selectedNews.keyPoints && selectedNews.keyPoints.length > 0 && (
-                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
-                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8D153A] dark:text-amber-400">
-                    {t.keyTakeaways}
-                  </h4>
-                  <ul className="mt-3 space-y-2.5">
-                    {selectedNews.keyPoints.map((pt, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200 sm:text-sm"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Direct Official Source Card */}
-              <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/50 dark:bg-teal-950/30">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
-                  {t.verifiedGov} — Direct Page Link
-                </p>
-                <a
-                  href={selectedNews.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex items-center gap-1.5 break-all text-xs font-bold text-[#8D153A] underline hover:text-[#B91C1C] dark:text-amber-300 sm:text-sm"
-                >
-                  <span>{selectedNews.url}</span>
-                  <ExternalLink className="h-4 w-4 shrink-0" />
-                </a>
-              </div>
-            </div>
-
-            {/* Sticky Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-stone-50 px-5 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
-              <button
-                type="button"
-                onClick={() => setSelectedNewsId(null)}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-              >
-                {t.close}
-              </button>
-
-              <a
-                href={selectedNews.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
-              >
-                {t.visitArticleCta}
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {readerOverlay}
     </section>
   );
 }
