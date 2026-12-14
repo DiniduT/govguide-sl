@@ -115,8 +115,12 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   useEffect(() => {
     void fetchNews();
+    const interval = setInterval(() => {
+      void fetchNews();
+    }, 15 * 60 * 1000);
+    return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language]);
+  }, [language, isOnline]);
 
   const filtered =
     category === "all" ? items : items.filter((i) => i.category === category);
