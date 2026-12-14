@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { Language } from "@/lib/types";
-import type { NewsItem } from "@/app/api/news/route";
+import type { NewsCategory, NewsItem } from "@/app/api/news/route";
 
 interface GovNewsSectionProps {
   language: Language;
@@ -26,55 +26,65 @@ const COPY: Record<
     loading: string;
     aiBadge: string;
     readMore: string;
-    categories: Record<"all" | NewsItem["category"], string>;
+    emptyCategory: string;
+    categories: Record<"all" | NewsCategory, string>;
   }
 > = {
   en: {
-    title: "Live Sri Lankan Government News",
+    title: "Official Citizen Notices & Updates",
     subtitle:
-      "Recent Gazette updates, Passport/NIC announcements, DMT, Examinations & .gov.lk circulars.",
-    refresh: "Refresh Latest News",
-    loading: "Fetching latest .gov.lk updates...",
-    aiBadge: "AI Search Grounded",
+      "Exam results, Government job interviews, Gazettes, Passport/NIC, DMT, Welfare & Weather alerts.",
+    refresh: "Refresh Latest Updates",
+    loading: "Fetching latest official notices...",
+    aiBadge: "Official Citizen Feed",
     readMore: "Read Official Source",
+    emptyCategory: "No recent updates in this category right now. Check All updates.",
     categories: {
-      all: "All",
-      identity: "Identity & Passport",
-      transport: "Transport",
-      education: "Education",
-      notices: "Public Notices",
+      all: "All Updates",
+      exams: "Exam Results & Dates",
+      jobs_gazette: "Gov Jobs, Interviews & Gazette",
+      identity: "NIC, Passport & Civil",
+      transport: "Transport & DMT",
+      welfare_finance: "Welfare, EPF & Tax",
+      notices: "Holidays & Weather Alerts",
     },
   },
   si: {
-    title: "සජීවී ශ්‍රී ලංකා රාජ්‍ය පුවත්",
+    title: "නිල පුරවැසි නිවේදන සහ යාවත්කාලීන කිරීම්",
     subtitle:
-      "නවතම ගැසට් නිවේදන, විදේශ ගමන් බලපත්‍ර/NIC, DMT, විභාග සහ .gov.lk චක්‍රලේඛ.",
-    refresh: "නවතම පුවත් යාවත්කාලීන කරන්න",
-    loading: "නවතම රාජ්‍ය තොරතුරු ලබා ගනිමින්...",
-    aiBadge: "AI සෙවුම් පදනම්",
+      "විභාග ප්‍රතිඵල, රජයේ සම්මුඛ පරීක්ෂණ, ගැසට් නිවේදන, පාස්පෝට්/NIC, DMT, සුබසාධන සහ කාලගුණ නිවේදන.",
+    refresh: "නවතම නිවේදන යාවත්කාලීන කරන්න",
+    loading: "නවතම රාජ්‍ය නිවේදන ලබා ගනිමින්...",
+    aiBadge: "නිල පුරවැසි පුවත්",
     readMore: "නිල මූලාශ්‍රය බලන්න",
+    emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
     categories: {
       all: "සියල්ල",
+      exams: "විභාග ප්‍රතිඵල සහ කාලසටහන්",
+      jobs_gazette: "රජයේ රැකියා, සම්මුඛ පරීක්ෂණ සහ ගැසට්",
       identity: "හැඳුනුම්පත් සහ ගමන් බලපත්‍ර",
-      transport: "ප්‍රවාහන",
-      education: "අධ්‍යාපන",
-      notices: "පොදු නිවේදන",
+      transport: "ප්‍රවාහන සහ DMT",
+      welfare_finance: "සුබසාධන, EPF සහ බදු",
+      notices: "නිවාඩු සහ කාලගුණ නිවේදන",
     },
   },
   ta: {
-    title: "நேரடி இலங்கை அரச செய்திகள்",
+    title: "அதிகாரப்பூர்வ குடிமக்கள் அறிவிப்புகள்",
     subtitle:
-      "சமீபத்திய வர்த்தமானி அறிவிப்புகள், கடவுச்சீட்டு/NIC, DMT, பரீட்சைகள் & .gov.lk சுற்றறிக்கைகள்.",
-    refresh: "புதிய செய்திகளைப் புதுப்பிக்கவும்",
+      "பரீட்சை முடிவுகள், அரச நேர்முகத் தேர்வுகள், வர்த்தமானி, கடவுச்சீட்டு/NIC, DMT, நலன்புரி & காலநிலை அறிவிப்புகள்.",
+    refresh: "புதிய அறிவிப்புகளைப் புதுப்பிக்கவும்",
     loading: "சமீபத்திய அரச அறிவிப்புகளைப் பெறுகிறது...",
-    aiBadge: "AI தேடல் ஆதாரம்",
+    aiBadge: "அதிகாரப்பூர்வ அறிவிப்புகள்",
     readMore: "அதிகாரப்பூர்வ மூலத்தைப் படிக்க",
+    emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
     categories: {
       all: "அனைத்தும்",
+      exams: "பரீட்சை முடிவுகள் & திகதிகள்",
+      jobs_gazette: "அரச வேலைகள், நேர்முகத் தேர்வு & வர்த்தமானி",
       identity: "அடையாள அட்டை & கடவுச்சீட்டு",
-      transport: "போக்குவரத்து",
-      education: "கல்வி",
-      notices: "பொது அறிவிப்புகள்",
+      transport: "போக்குவரத்து & DMT",
+      welfare_finance: "நலன்புரி, EPF & வரி",
+      notices: "விடுமுறை & காலநிலை அறிவிப்புகள்",
     },
   },
 };
@@ -83,7 +93,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [items, setItems] = useState<NewsItem[]>([]);
   const [grounded, setGrounded] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState<"all" | NewsItem["category"]>("all");
+  const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const isOnline = useOnlineStatus();
 
   const t = COPY[language] || COPY.en;
@@ -124,6 +134,16 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   const filtered =
     category === "all" ? items : items.filter((i) => i.category === category);
+
+  const categoryKeys: Array<"all" | NewsCategory> = [
+    "all",
+    "exams",
+    "jobs_gazette",
+    "identity",
+    "transport",
+    "welfare_finance",
+    "notices",
+  ];
 
   return (
     <section className="space-y-6 animate-fade-up">
@@ -173,11 +193,9 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </div>
       )}
 
-      {/* Category Filters */}
+      {/* Citizen Notice Category Filters */}
       <div className="flex flex-wrap gap-2">
-        {(
-          ["all", "identity", "transport", "education", "notices"] as const
-        ).map((cat) => (
+        {categoryKeys.map((cat) => (
           <button
             key={cat}
             type="button"
@@ -196,6 +214,10 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       {loading ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
           {t.loading}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+          {t.emptyCategory}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

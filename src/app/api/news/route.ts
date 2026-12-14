@@ -4,9 +4,17 @@ import Groq from "groq-sdk";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+export type NewsCategory =
+  | "exams"
+  | "jobs_gazette"
+  | "identity"
+  | "transport"
+  | "welfare_finance"
+  | "notices";
+
 export interface NewsItem {
   id: string;
-  category: "identity" | "transport" | "education" | "notices";
+  category: NewsCategory;
   title: string;
   summary: string;
   date: string;
@@ -26,51 +34,61 @@ const FALLBACK_NEWS: Record<string, NewsItem[]> = {
   en: [
     {
       id: "n-1",
-      category: "identity",
-      title: "Online Passport Appointment System — Department of Immigration",
+      category: "exams",
+      title: "G.C.E. A/L, O/L & Grade 5 Exam Results & Online Verification — DoE",
       summary:
-        "Applicants for normal and one-day passport services can reserve time slots online through the official Immigration portal before visiting Battaramulla.",
+        "Candidates can check latest examination timetables, results, and apply for certified result sheets online via doenets.lk.",
       date: "2026-12-14",
+      source: "doenets.lk",
+      url: "https://doenets.lk",
+    },
+    {
+      id: "n-2",
+      category: "jobs_gazette",
+      title: "Weekly Sri Lanka Government Gazette & PSC Vacancy Notices",
+      summary:
+        "Download the latest Friday Government Gazette containing public service vacancies, calling applications, and interview notices via documents.gov.lk and psc.gov.lk.",
+      date: "2026-12-13",
+      source: "documents.gov.lk",
+      url: "https://documents.gov.lk",
+    },
+    {
+      id: "n-3",
+      category: "identity",
+      title: "Online Passport & NIC One-Day Service Appointment Guidelines",
+      summary:
+        "Reserve appointment slots online at immigration.gov.lk for passports, and ensure Grama Niladhari certification plus ICAO studio photos for NIC applications.",
+      date: "2026-12-12",
       source: "immigration.gov.lk",
       url: "https://immigration.gov.lk",
     },
     {
-      id: "n-2",
-      category: "identity",
-      title: "National Identity Card (NIC) One-Day Service Guidelines",
-      summary:
-        "Department for Registration of Persons reminds citizens to obtain Grama Niladhari certification and ICAO-compliant studio photos before submitting.",
-      date: "2026-12-12",
-      source: "drp.gov.lk",
-      url: "https://drp.gov.lk",
-    },
-    {
-      id: "n-3",
+      id: "n-4",
       category: "transport",
-      title: "Driving License Renewal & Medical Certificate Booking",
+      title: "Driving License Renewal, NTMI Medical & Online Revenue License",
       summary:
-        "Department of Motor Traffic (DMT) advises drivers to book NTMI medical appointments in advance for Werahera and district offices.",
+        "Book NTMI medical appointments in advance for DMT Werahera/district offices and renew annual vehicle revenue licenses online.",
       date: "2026-12-10",
       source: "dmt.gov.lk",
       url: "https://dmt.gov.lk",
     },
     {
-      id: "n-4",
-      category: "education",
-      title: "G.C.E. A/L & O/L Certificate Verification Online",
+      id: "n-5",
+      category: "welfare_finance",
+      title: "Aswesuma Welfare, EPF/ETF & Pension Digital Updates",
       summary:
-        "Department of Examinations provides online certificate verification and certified copy requests for local and foreign use.",
-      date: "2026-12-08",
-      source: "doenets.lk",
-      url: "https://doenets.lk",
+        "Beneficiaries and employees can verify Aswesuma payment status, EPF member balances, and pension life certificates through official portals.",
+      date: "2026-12-09",
+      source: "epf.lk",
+      url: "https://epf.lk",
     },
     {
-      id: "n-5",
+      id: "n-6",
       category: "notices",
-      title: "Government Information Center (1919) Extended Support",
+      title: "1919 Government Information Center & Emergency Public Notices",
       summary:
-        "Dial 1919 from any phone in Sri Lanka for verified public service office hours, required documents, and circular updates.",
-      date: "2026-12-05",
+        "Dial 1919 for official public holiday updates, office hours, disaster management alerts (dmc.gov.lk), and circular clarifications.",
+      date: "2026-12-08",
       source: "gic.gov.lk",
       url: "https://gic.gov.lk",
     },
@@ -78,51 +96,61 @@ const FALLBACK_NEWS: Record<string, NewsItem[]> = {
   si: [
     {
       id: "n-1",
-      category: "identity",
-      title: "මාර්ගගත විදේශ ගමන් බලපත්‍ර වෙන්කරවා ගැනීම — ආගමන හා විගමන දෙපාර්තමේන්තුව",
+      category: "exams",
+      title: "අ.පො.ස. උ/පෙළ, සා/පෙළ සහ ශිෂ්‍යත්ව විභාග ප්‍රතිඵල සහ කාලසටහන් — විභාග දෙපාර්තමේන්තුව",
       summary:
-        "සාමාන්‍ය සහ එක්දින විදේශ ගමන් බලපත්‍ර සේවා සඳහා බත්තරමුල්ල කාර්යාලයට පැමිණීමට පෙර නිල වෙබ් අඩවියෙන් දිනයක් වෙන් කරගත හැක.",
+        "නවතම විභාග කාලසටහන්, ප්‍රතිඵල සහ සහතික කළ ප්‍රතිඵල ලේඛන doenets.lk නිල වෙබ් අඩවිය හරහා මාර්ගගතව ලබාගත හැක.",
       date: "2026-12-14",
+      source: "doenets.lk",
+      url: "https://doenets.lk",
+    },
+    {
+      id: "n-2",
+      category: "jobs_gazette",
+      title: "සතිපතා ශ්‍රී ලංකා රජයේ ගැසට් නිවේදන සහ රාජ්‍ය සේවා පුරප්පාඩු / සම්මුඛ පරීක්ෂණ",
+      summary:
+        "රජයේ රැකියා අයදුම්පත් කැඳවීම්, සම්මුඛ පරීක්ෂණ දැනුම්දීම් සහ සතිපතා ගැසට් පත්‍ර documents.gov.lk සහ psc.gov.lk වෙතින් බාගත කළ හැක.",
+      date: "2026-12-13",
+      source: "documents.gov.lk",
+      url: "https://documents.gov.lk",
+    },
+    {
+      id: "n-3",
+      category: "identity",
+      title: "මාර්ගගත විදේශ ගමන් බලපත්‍ර සහ ජාතික හැඳුනුම්පත් (NIC) එක්දින සේවා මාර්ගෝපදේශ",
+      summary:
+        "පාස්පෝට් සඳහා immigration.gov.lk වෙතින් දිනයක් වෙන් කරගන්න. NIC සඳහා ග්‍රාම නිලධාරී සහතිකය සහ ICAO ඡායාරූප රැගෙන එන්න.",
+      date: "2026-12-12",
       source: "immigration.gov.lk",
       url: "https://immigration.gov.lk",
     },
     {
-      id: "n-2",
-      category: "identity",
-      title: "ජාතික හැඳුනුම්පත් (NIC) එක්දින සේවා මාර්ගෝපදේශ",
-      summary:
-        "අයදුම්පත් ඉදිරිපත් කිරීමට පෙර ග්‍රාම නිලධාරී සහතිකය සහ ICAO ප්‍රමිතියේ ඡායාරූප ලබා ගන්නා ලෙස පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව දන්වයි.",
-      date: "2026-12-12",
-      source: "drp.gov.lk",
-      url: "https://drp.gov.lk",
-    },
-    {
-      id: "n-3",
+      id: "n-4",
       category: "transport",
-      title: "රියදුරු බලපත්‍ර අලුත් කිරීම සහ වෛද්‍ය සහතික වෙන්කිරීම",
+      title: "රියදුරු බලපත්‍ර අලුත් කිරීම, NTMI වෛද්‍ය සහතික සහ මාර්ගගත ආදායම් බලපත්‍ර",
       summary:
-        "වේරහැර සහ දිස්ත්‍රික් කාර්යාල සඳහා NTMI වෛද්‍ය පරීක්ෂණ දිනයන් කල්තියා වෙන් කරගන්නා ලෙස මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව දන්වයි.",
+        "වේරහැර සහ දිස්ත්‍රික් DMT කාර්යාල සඳහා NTMI වෛද්‍ය පරීක්ෂණ දිනයන් කල්තියා වෙන් කරවා ගන්න.",
       date: "2026-12-10",
       source: "dmt.gov.lk",
       url: "https://dmt.gov.lk",
     },
     {
-      id: "n-4",
-      category: "education",
-      title: "අ.පො.ස. උ/පෙළ සහ සා/පෙළ සහතික මාර්ගගතව තහවුරු කිරීම",
+      id: "n-5",
+      category: "welfare_finance",
+      title: "අස්වැසුම සුබසාධන දීමනා, EPF/ETF ශේෂයන් සහ විශ්‍රාම වැටුප් නිවේදන",
       summary:
-        "දේශීය සහ විදේශීය කටයුතු සඳහා විභාග දෙපාර්තමේන්තුව මගින් මාර්ගගත සහතික පත්‍ර සත්‍යාපන සේවා සපයයි.",
-      date: "2026-12-08",
-      source: "doenets.lk",
-      url: "https://doenets.lk",
+        "අස්වැසුම ප්‍රතිලාභ තත්ත්වය, EPF සාමාජික ශේෂයන් සහ විශ්‍රාම වැටුප් ජීවිත සහතික තොරතුරු නිල ද්වාර හරහා පරීක්ෂා කළ හැක.",
+      date: "2026-12-09",
+      source: "epf.lk",
+      url: "https://epf.lk",
     },
     {
-      id: "n-5",
+      id: "n-6",
       category: "notices",
-      title: "රාජ්‍ය තොරතුරු කේන්ද්‍රය (1919) සේවා තොරතුරු",
+      title: "1919 රාජ්‍ය තොරතුරු කේන්ද්‍රය, නිවාඩු දින සහ හදිසි කාලගුණ නිවේදන",
       summary:
-        "ඕනෑම දුරකථනයකින් 1919 අමතා රජයේ කාර්යාල වේලාවන්, අවශ්‍ය ලේඛන සහ චක්‍රලේඛ තොරතුරු ලබා ගන්න.",
-      date: "2026-12-05",
+        "රජයේ නිවාඩු දින, කාර්යාල වේලාවන් සහ ආපදා කළමනාකරණ නිවේදන (dmc.gov.lk) සඳහා 1919 අමතන්න.",
+      date: "2026-12-08",
       source: "gic.gov.lk",
       url: "https://gic.gov.lk",
     },
@@ -130,51 +158,61 @@ const FALLBACK_NEWS: Record<string, NewsItem[]> = {
   ta: [
     {
       id: "n-1",
-      category: "identity",
-      title: "ஆன்லைன் கடவுச்சீட்டு முன்பதிவு — குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம்",
+      category: "exams",
+      title: "க.பொ.த உயர்தர, சாதாரண தர மற்றும் புலமைப்பரிசில் பரீட்சை முடிவுகள் & அட்டவணைகள்",
       summary:
-        "சாதாரண மற்றும் ஒரு நாள் கடவுச்சீட்டு சேவைகளுக்கு பத்தரமுல்ல அலுவலகத்திற்குச் செல்லும் முன் அதிகாரப்பூர்வ இணையதளத்தில் நேரம் ஒதுக்கலாம்.",
+        "புதிய பரீட்சை நேர அட்டவணைகள், முடிவுகள் மற்றும் சான்றிதழ் பிரதிகளை doenets.lk இணையதளம் மூலம் பெறலாம்.",
       date: "2026-12-14",
+      source: "doenets.lk",
+      url: "https://doenets.lk",
+    },
+    {
+      id: "n-2",
+      category: "jobs_gazette",
+      title: "வாராந்த இலங்கை அரச வர்த்தமானி மற்றும் அரச வேலைவாய்ப்பு / நேர்முகத் தேர்வுகள்",
+      summary:
+        "அரச சேவை வெற்றிடங்கள், விண்ணப்பக் கோரல்கள் மற்றும் நேர்முகத் தேர்வு அறிவிப்புகளை documents.gov.lk மற்றும் psc.gov.lk தளங்களில் பார்வையிடலாம்.",
+      date: "2026-12-13",
+      source: "documents.gov.lk",
+      url: "https://documents.gov.lk",
+    },
+    {
+      id: "n-3",
+      category: "identity",
+      title: "ஆன்லைன் கடவுச்சீட்டு மற்றும் தேசிய அடையாள அட்டை (NIC) ஒரு நாள் சேவை வழிகாட்டல்",
+      summary:
+        "கடவுச்சீட்டுக்கு immigration.gov.lk தளத்தில் நேரம் ஒதுக்குங்கள். NIC விண்ணப்பத்திற்கு கிராம உத்தியோகத்தர் சான்றிதழ் அவசியம்.",
+      date: "2026-12-12",
       source: "immigration.gov.lk",
       url: "https://immigration.gov.lk",
     },
     {
-      id: "n-2",
-      category: "identity",
-      title: "தேசிய அடையாள அட்டை (NIC) ஒரு நாள் சேவை வழிகாட்டுதல்கள்",
-      summary:
-        "விண்ணப்பிக்கும் முன் கிராம உத்தியோகத்தர் சான்றிதழ் மற்றும் ICAO தர புகைப்படத்தைப் பெறுமாறு ஆட்பதிவுத் திணைக்களம் அறிவுறுத்துகிறது.",
-      date: "2026-12-12",
-      source: "drp.gov.lk",
-      url: "https://drp.gov.lk",
-    },
-    {
-      id: "n-3",
+      id: "n-4",
       category: "transport",
-      title: "சாரதி அனுமதிப்பத்திரம் புதுப்பித்தல் & மருத்துவ சான்றிதழ்",
+      title: "சாரதி அனுமதிப்பத்திரம் புதுப்பித்தல், NTMI மருத்துவ சான்றிதழ் & வருமான அனுமதிப்பத்திரம்",
       summary:
-        "வேரஹெர மற்றும் மாவட்ட அலுவலகங்களுக்கு NTMI மருத்துவப் பரிசோதனை நேரத்தை முன்கூட்டியே பதிவு செய்யுமாறு மோட்டார் போக்குவரத்துத் திணைக்களம் அறிவித்துள்ளது.",
+        "வேரஹெர மற்றும் மாவட்ட DMT அலுவலகங்களுக்கு NTMI மருத்துவப் பரிசோதனை நேரத்தை முன்கூட்டியே பதிவு செய்யவும்.",
       date: "2026-12-10",
       source: "dmt.gov.lk",
       url: "https://dmt.gov.lk",
     },
     {
-      id: "n-4",
-      category: "education",
-      title: "க.பொ.த உயர்தர & சாதாரண தர சான்றிதழ் சரிபார்ப்பு",
+      id: "n-5",
+      category: "welfare_finance",
+      title: "அஸ்வெசும நலன்புரி, EPF/ETF மீதி மற்றும் ஓய்வூதிய டிஜிட்டல் அறிவிப்புகள்",
       summary:
-        "உள்நாட்டு மற்றும் வெளிநாட்டு தேவைகளுக்காக பரீட்சைத் திணைக்களம் ஆன்லைன் சான்றிதழ் சரிபார்ப்பு சேவையை வழங்குகிறது.",
-      date: "2026-12-08",
-      source: "doenets.lk",
-      url: "https://doenets.lk",
+        "அஸ்வெசும கொடுப்பனவு நிலை, EPF உறுப்பினர் மீதி மற்றும் ஓய்வூதிய விவரங்களை அதிகாரப்பூர்வ தளங்களில் சரிபார்க்கலாம்.",
+      date: "2026-12-09",
+      source: "epf.lk",
+      url: "https://epf.lk",
     },
     {
-      id: "n-5",
+      id: "n-6",
       category: "notices",
-      title: "அரச தகவல் மையம் (1919) சேவை விவரங்கள்",
+      title: "1919 அரச தகவல் மையம், விடுமுறை நாட்கள் மற்றும் அவசர காலநிலை அறிவிப்புகள்",
       summary:
-        "எந்த தொலைபேசியிலிருந்தும் 1919 ஐ அழைத்து அரச அலுவலக நேரங்கள் மற்றும் தேவையான ஆவணங்கள் பற்றிய விவரங்களைப் பெறலாம்.",
-      date: "2026-12-05",
+        "அரச விடுமுறை நாட்கள், அலுவலக நேரங்கள் மற்றும் அனர்த்த முகாமைத்துவ அறிவிப்புகளுக்கு (dmc.gov.lk) 1919 ஐ அழைக்கவும்.",
+      date: "2026-12-08",
       source: "gic.gov.lk",
       url: "https://gic.gov.lk",
     },
@@ -202,7 +240,7 @@ function formatDateIso(rawDate: string): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-async function fetchFreeOfficialRss(): Promise<RawArticle[]> {
+async function fetchCitizenOfficialRss(): Promise<RawArticle[]> {
   const articles: RawArticle[] = [];
   const feeds = [
     {
@@ -210,8 +248,8 @@ async function fetchFreeOfficialRss(): Promise<RawArticle[]> {
       defaultSource: "gov.lk",
     },
     {
-      url: "https://news.lk",
-      defaultSource: "news.lk",
+      url: "https://google.com",
+      defaultSource: "Official Notice",
     },
   ];
 
@@ -226,7 +264,7 @@ async function fetchFreeOfficialRss(): Promise<RawArticle[]> {
         if (!res.ok) return;
         const xml = await res.text();
         const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-        for (const block of items.slice(0, 6)) {
+        for (const block of items.slice(0, 8)) {
           const titleRaw = block.match(/<title>([\s\S]*?)<\/title>/)?.[1] || "";
           const linkRaw = block.match(/<link>([\s\S]*?)<\/link>/)?.[1] || "";
           const descRaw =
@@ -243,19 +281,18 @@ async function fetchFreeOfficialRss(): Promise<RawArticle[]> {
             articles.push({
               title,
               link,
-              snippet: snippet.slice(0, 260),
+              snippet: snippet.slice(0, 280),
               date: formatDateIso(pubRaw),
               source,
             });
           }
         }
       } catch {
-        // ignore single feed error
+        // ignore single feed timeout
       }
     })
   );
 
-  // Deduplicate & sort newest first
   const seen = new Set<string>();
   return articles
     .filter((a) => {
@@ -265,7 +302,7 @@ async function fetchFreeOfficialRss(): Promise<RawArticle[]> {
       return true;
     })
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 8);
+    .slice(0, 12);
 }
 
 export async function GET(request: Request) {
@@ -273,7 +310,7 @@ export async function GET(request: Request) {
   const lang = searchParams.get("lang") || "en";
   const langName =
     lang === "si"
-      ? "Sinhala (use official Sri Lankan government terms like පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව, ආගමන හා විගමන දෙපාර්තමේන්තුව, රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව)"
+      ? "Sinhala (use official Sri Lankan government terms: පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව, ආගමන හා විගමන දෙපාර්තමේන්තුව, විභාග දෙපාර්තමේන්තුව, රාජ්‍ය සේවා කොමිෂන් සභාව)"
       : lang === "ta"
         ? "Tamil"
         : "English";
@@ -283,7 +320,6 @@ export async function GET(request: Request) {
 
   let rawArticles: RawArticle[] = [];
 
-  // 1. Try Serper if available
   if (serperKey) {
     try {
       const serperRes = await fetch("https://serper.dev", {
@@ -293,10 +329,10 @@ export async function GET(request: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          q: "Sri Lanka government gazette OR circular OR passport OR NIC OR DMT announcement site:gov.lk OR site:news.lk",
+          q: "(site:gov.lk OR site:doenets.lk OR site:psc.gov.lk OR site:documents.gov.lk OR site:news.lk) (exam results OR interview OR gazette OR calling applications OR passport OR NIC OR DMT OR Aswesuma OR holiday)",
           gl: "lk",
-          tbs: "qdr:m",
-          num: 8,
+          tbs: "qdr:w",
+          num: 12,
         }),
         cache: "no-store",
       });
@@ -327,16 +363,14 @@ export async function GET(request: Request) {
           }));
       }
     } catch {
-      // fall through to free RSS
+      // fall through to RSS
     }
   }
 
-  // 2. Always fall back to Free Official Google News + news.lk RSS when Serper has no results or no key
   if (rawArticles.length === 0) {
-    rawArticles = await fetchFreeOfficialRss();
+    rawArticles = await fetchCitizenOfficialRss();
   }
 
-  // 3. Translate & structure with Groq AI if available
   if (rawArticles.length > 0 && groqKey) {
     try {
       const groq = new Groq({ apiKey: groqKey });
@@ -346,14 +380,24 @@ export async function GET(request: Request) {
         messages: [
           {
             role: "system",
-            content: `You are a Sri Lankan public service news editor. Convert the provided latest news items into a JSON array of up to 6 verified Sri Lankan government news items in ${langName}.
+            content: `You are a Sri Lankan Citizen Public Service Notice Editor.
+Filter the provided search results and KEEP ONLY actionable, citizen-facing official updates across these 6 categories:
+1. "exams": Exam results, cut-off marks, university admissions (UGC), A/L, O/L, Grade 5 Scholarship, Efficiency Bar (EB) & government competitive exam schedules.
+2. "jobs_gazette": Government job vacancies, Gazette notifications, calling applications, and interview schedules (PSC, Ministries, Teaching, Nursing, Development Officers).
+3. "identity": NIC (DRP), Passport (Immigration), Birth/Marriage/Death certificates, Police Clearance.
+4. "transport": Driving License (DMT), NTMI medical, Vehicle Revenue License, Railway/SLTB special timetables, traffic notices.
+5. "welfare_finance": Aswesuma, Samurdhi, EPF/ETF, Pensions, Inland Revenue (TIN/Tax), scholarships/student loans.
+6. "notices": Special public holidays, Met Dept / DMC weather alerts, CEB/Water Board scheduled interruptions, official circulars.
+
+STRICTLY EXCLUDE general party politics, speeches, foreign diplomatic visits, and ribbon-cutting news.
+Convert up to 8 relevant items into a JSON array in ${langName}.
 Return ONLY a valid JSON array (no markdown fences) where each object has:
 - "id": short string
-- "category": one of "identity", "transport", "education", "notices"
-- "title": concise headline in ${langName}
-- "summary": 1-2 sentence summary in ${langName}
+- "category": strictly one of "exams", "jobs_gazette", "identity", "transport", "welfare_finance", "notices"
+- "title": clear, actionable headline in ${langName}
+- "summary": 1-2 sentence practical summary in ${langName} (include deadlines, portals, or instructions if available)
 - "date": exact YYYY-MM-DD from the input
-- "source": domain or publisher name from the input
+- "source": domain or official department name
 - "url": exact URL from the input`,
           },
           {
@@ -374,14 +418,13 @@ Return ONLY a valid JSON array (no markdown fences) where each object has:
         });
       }
     } catch {
-      // Fall back to direct RSS items if Groq fails
+      // fall through
     }
   }
 
-  // 4. If RSS succeeded even without Groq, return live English RSS items directly
   if (rawArticles.length > 0) {
     return NextResponse.json({
-      items: rawArticles.slice(0, 6).map((a, idx) => ({
+      items: rawArticles.slice(0, 8).map((a, idx) => ({
         id: `live-rss-${idx}`,
         category: "notices" as const,
         title: a.title,
