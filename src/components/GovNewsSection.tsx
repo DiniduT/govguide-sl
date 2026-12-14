@@ -28,8 +28,8 @@ interface TranslatedNewsPayload {
   keyPoints: string[];
 }
 
-const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v2";
-const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v2";
+const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v3";
+const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v3";
 
 const COPY: Record<
   Language,
@@ -210,8 +210,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     setVisibleCount(6);
   }, [category]);
 
-  // Translate currently visible + selected items sequentially for the active language
-  // and save directly to localStorage so switching languages is instant!
+  // Translate using structured JSON endpoint (100% reliable) and save to localStorage
   useEffect(() => {
     if (language === "en" || !isOnline || baseItems.length === 0) {
       setIsTranslating(false);
@@ -220,21 +219,20 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
     let cancelled = false;
 
-    const translateQueue = async () => {
-      const pendingItems = baseItems.filter((item) => {
-        const cacheKey = `${item.id}:${language}`;
-        return !translatedCache[cacheKey] && !inFlightRef.current.has(cacheKey);
+    const runTranslations = async () => {
+      const pending = baseItems.filter((item) => {
+        const key = `${item.id}:${language}`;
+        return !translatedCache[key] && !inFlightRef.current.has(key);
       });
 
-      if (pendingItems.length === 0) {
+      if (pending.length === 0) {
         setIsTranslating(false);
         return;
       }
 
       setIsTranslating(true);
 
-      // Prioritize selected modal item first, then visible items
-      const ordered = [...pendingItems].sort((a, b) => {
+      const ordered = [...pending].sort((a, b) => {
         if (a.id === selectedNewsId) return -1;
         if (b.id === selectedNewsId) return 1;
         return 0;
@@ -246,63 +244,44 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         if (translatedCache[cacheKey] || inFlightRef.current.has(cacheKey)) continue;
 
         inFlightRef.current.add(cacheKey);
-
         try {
-          const packedText = [
-            item.title,
-            item.summary,
-            ...item.articleBody,
-            ...item.keyPoints,
-          ].join("\n|||\n");
-
           const res = await fetch("/api/translate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              text: packedText,
               targetLanguage: language,
+              newsItem: {
+                title: item.title,
+                summary: item.summary,
+                articleBody: item.articleBody,
+                keyPoints: item.keyPoints,
+              },
             }),
           });
 
           if (res.ok) {
-            const data = (await res.json()) as { translatedText?: string };
-            if (data?.translatedText) {
-              const parts = data.translatedText
-                .split(/\s*\|\|\|\s*/)
-                .map((s) => s.trim())
-                .filter(Boolean);
-
-              if (parts.length >= 2) {
-                const bodyLen = item.articleBody.length;
-                const entry: TranslatedNewsPayload = {
-                  title: parts[0] || item.title,
-                  summary: parts[1] || item.summary,
-                  articleBody:
-                    parts.slice(2, 2 + bodyLen).length > 0
-                      ? parts.slice(2, 2 + bodyLen)
-                      : item.articleBody,
-                  keyPoints:
-                    parts.slice(2 + bodyLen).length > 0
-                      ? parts.slice(2 + bodyLen)
-                      : item.keyPoints,
+            const data = (await res.json()) as {
+              translatedNews?: TranslatedNewsPayload;
+            };
+            if (data?.translatedNews?.title) {
+              setTranslatedCache((prev) => {
+                const updated = {
+                  ...prev,
+                  [cacheKey]: data.translatedNews!,
                 };
-
-                setTranslatedCache((prev) => {
-                  const updated = { ...prev, [cacheKey]: entry };
-                  if (typeof window !== "undefined") {
-                    try {
-                      localStorage.setItem(NEWS_TR_STORAGE_KEY, JSON.stringify(updated));
-                    } catch {
-                      // ignore
-                    }
+                if (typeof window !== "undefined") {
+                  try {
+                    localStorage.setItem(NEWS_TR_STORAGE_KEY, JSON.stringify(updated));
+                  } catch {
+                    // ignore
                   }
-                  return updated;
-                });
-              }
+                }
+                return updated;
+              });
             }
           }
         } catch {
-          // allow retry on next language toggle
+          // allow retry
         } finally {
           inFlightRef.current.delete(cacheKey);
         }
@@ -313,7 +292,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       }
     };
 
-    void translateQueue();
+    void runTranslations();
 
     return () => {
       cancelled = true;

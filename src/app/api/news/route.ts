@@ -49,12 +49,33 @@ function isStrictOfficialDeepUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
     const host = parsed.hostname.toLowerCase();
+    const full = rawUrl.toLowerCase();
+    if (/(\/page\/|\?page=|\/tag\/|\/category\/|\/author\/|\/archive)/.test(full)) {
+      return false;
+    }
     return OFFICIAL_ALLOWED_DOMAINS.some(
       (domain) => host === domain.replace(/^\./, "") || host.endsWith(domain)
     );
   } catch {
     return false;
   }
+}
+
+function isJunkOrGenericTitle(title: string): boolean {
+  const clean = title.trim();
+  if (clean.length < 15) return true;
+  if (/^(news\s*-\s*page\s*#?\d+|page\s*\d+|home|index|archive|untitled|news\s*\|\s*news\.lk)/i.test(clean)) {
+    return true;
+  }
+  return false;
+}
+
+function cleanHeadline(raw: string): string {
+  return raw
+    .replace(/\s*\|\s*(news\.lk|government of sri lanka|official portal).*$/i, "")
+    .replace(/\s*-\s*news\.lk$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function inferCategory(text: string): NewsCategory {
@@ -294,6 +315,9 @@ export async function GET() {
         const organic = Array.isArray(data?.organic) ? data.organic : [];
         for (const o of organic) {
           if (o.title && o.link && isStrictOfficialDeepUrl(o.link)) {
+            const titleCleaned = cleanHeadline(String(o.title));
+            if (isJunkOrGenericTitle(titleCleaned)) continue;
+
             let host = "gov.lk";
             let pathname = "/";
             try {
@@ -306,9 +330,9 @@ export async function GET() {
             if (pathname === "/" || pathname === "") continue;
 
             merged.push({
-              title: o.title,
+              title: titleCleaned,
               link: o.link,
-              snippet: o.snippet || o.title,
+              snippet: o.snippet || titleCleaned,
               date: formatDateIso(o.date || ""),
               source: host,
             });
@@ -323,10 +347,10 @@ export async function GET() {
           seenUrls.add(item.link);
           return true;
         })
-        .slice(0, 16);
+        .slice(0, 14);
 
       await Promise.all(
-        officialResults.slice(0, 12).map(async (item) => {
+        officialResults.slice(0, 10).map(async (item) => {
           item.pageText = await fetchOfficialPageExcerpt(item.link);
         })
       );
@@ -348,11 +372,12 @@ export async function GET() {
             role: "system",
             content: `You are a Sri Lankan Official Government News Editor.
 Convert the provided verified .gov.lk / state portal items into clean, comprehensive, journalistic citizen news articles in clear English.
+Skip any item that looks like a pagination archive, directory index, or meaningless fragment.
 
 Return a JSON object with a single key "items" containing an array of objects. Each object MUST have:
 - "id": short string
 - "category": strictly one of "exams", "jobs_gazette", "identity", "transport", "welfare_finance", "notices"
-- "title": clean, full headline (never cut off with "...")
+- "title": complete, grammatical, full headline (NEVER truncated with "..." or "Page #")
 - "summary": 2-sentence clear summary
 - "articleBody": array of 3 detailed, informative paragraphs written like an official newspaper bulletin explaining what happened, who is affected, deadlines, and required steps using the pageText and snippet
 - "keyPoints": array of 2-3 clear action steps or important takeaways
@@ -362,7 +387,7 @@ Return a JSON object with a single key "items" containing an array of objects. E
           },
           {
             role: "user",
-            content: JSON.stringify(officialResults.slice(0, 14)),
+            content: JSON.stringify(officialResults.slice(0, 12)),
           },
         ],
       });
@@ -373,10 +398,17 @@ Return a JSON object with a single key "items" containing an array of objects. E
 
       if (parsed.length > 0) {
         const sanitized = parsed
-          .filter((item) => item.url && isStrictOfficialDeepUrl(item.url))
+          .filter(
+            (item) =>
+              item.url &&
+              isStrictOfficialDeepUrl(item.url) &&
+              item.title &&
+              !isJunkOrGenericTitle(item.title)
+          )
           .map((item, idx) => ({
             ...item,
             id: item.id || `gov-live-${idx}`,
+            title: cleanHeadline(item.title).replace(/\.\.\.+$/, ""),
             category: item.category || inferCategory(`${item.title} ${item.summary}`),
             articleBody:
               Array.isArray(item.articleBody) && item.articleBody.length > 0
@@ -402,7 +434,7 @@ Return a JSON object with a single key "items" containing an array of objects. E
       items: officialResults.map((r, idx) => ({
         id: `gov-direct-${idx}`,
         category: inferCategory(`${r.title} ${r.snippet}`),
-        title: r.title,
+        title: cleanHeadline(r.title).replace(/\.\.\.+$/, ""),
         summary: r.snippet,
         articleBody: [
           r.snippet,
