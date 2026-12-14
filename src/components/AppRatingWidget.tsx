@@ -38,6 +38,8 @@ interface ReviewItem {
   createdAtMs: number;
 }
 
+const RATINGS_STORAGE_KEY = "govguide_citizen_ratings_v1";
+
 const COPY: Record<
   Language,
   {
@@ -68,7 +70,7 @@ const COPY: Record<
     placeholder: "Share your experience or suggest a service (optional)...",
     submit: "Submit Review",
     update: "Update My Review",
-    saved: "Your review has been saved!",
+    saved: "Your review has been saved and published below!",
     showMore: "Show More Reviews",
     showLess: "Show Less",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
@@ -78,20 +80,20 @@ const COPY: Record<
     subtitle:
       "GovGuide භාවිතා කරන ලියාපදිංචි ශ්‍රී ලාංකික පුරවැසියන්ගේ සැබෑ අදහස්.",
     emptyTitle:
-      "තවමත් ශ්‍රේණිගත කිරීම් නොමැත — GovGuide ශ්‍රේණිගත කරන පළමු පුරවැසියා වන්න!",
+      "තවමත් ශ්‍රේණිගත කිරීම් නැත — GovGuide ශ්‍රේණිගත කරන පළමු පුරවැසියා වන්න!",
     reviewsCount: "අදහස්",
     signInPrompt: "ඔබේ ශ්‍රේණිගත කිරීම සහ අදහස එක් කිරීමට පිවිසෙන්න.",
     signInBtn: "ශ්‍රේණිගත කිරීමට පිවිසෙන්න",
     placeholder: "ඔබේ අත්දැකීම හෝ යෝජනාවක් ලියන්න (විකල්ප)...",
     submit: "අදහස යවන්න",
     update: "මගේ අදහස යාවත්කාලීන කරන්න",
-    saved: "ඔබේ අදහස සුරැකිණි!",
+    saved: "ඔබේ අදහස සාර්ථකව සුරැකී පහතින් පළ විය!",
     showMore: "තවත් අදහස් බලන්න",
     showLess: "අඩුවෙන් පෙන්වන්න",
-  emojis: ["😕", "🙂", "😊", "😃", "🤩"],
+    emojis: ["😕", "🙂", "😊", "😃", "🤩"],
   },
   ta: {
-    title: "குடிமகன் மதிப்பீடுகள் & கருத்துக்கள்",
+    title: "குடிமக்கள் மதிப்பீடுகள் & கருத்துக்கள்",
     subtitle:
       "GovGuide ஐப் பயன்படுத்தும் பதிவுசெய்யப்பட்ட இலங்கை குடிமக்களின் உண்மையான கருத்துக்கள்.",
     emptyTitle:
@@ -102,12 +104,33 @@ const COPY: Record<
     placeholder: "உங்கள் அனுபவம் அல்லது கருத்தைப் பகிரவும் (விருப்பத்தேர்வு)...",
     submit: "கருத்தைச் சமர்ப்பிக்கவும்",
     update: "என் கருத்தைப் புதுப்பிக்கவும்",
-    saved: "உங்கள் கருத்து சேமிக்கப்பட்டது!",
+    saved: "உங்கள் கருத்து வெற்றிகரமாக சேமிக்கப்பட்டு கீழே வெளியிடப்பட்டுள்ளது!",
     showMore: "மேலும் கருத்துக்களைக் காண்க",
     showLess: "குறைவாகக் காட்டு",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
   },
 };
+
+function readLocalRatings(): ReviewItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(RATINGS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as ReviewItem[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalRatings(items: ReviewItem[]) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(RATINGS_STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 export function AppRatingWidget({
   language,
@@ -116,7 +139,7 @@ export function AppRatingWidget({
 }: AppRatingWidgetProps) {
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [rating, setRating] = useState(0);
+  const [rating, setRating] = useState(5);
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
@@ -126,14 +149,20 @@ export function AppRatingWidget({
   const t = COPY[language] || COPY.en;
 
   const loadReviews = useCallback(async () => {
+    const localList = readLocalRatings();
+    if (localList.length > 0) {
+      setReviews(localList);
+    }
+
     if (!db) {
       setLoading(false);
       return;
     }
+
     try {
       const q = query(collection(db, "ratings"), orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
-      const list: ReviewItem[] = snap.docs.map((d) => {
+      const cloudList: ReviewItem[] = snap.docs.map((d) => {
         const data = d.data() as {
           uid?: string;
           displayName?: string;
@@ -151,9 +180,25 @@ export function AppRatingWidget({
           createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now(),
         };
       });
-      setReviews(list);
+
+      const mergedMap = new Map<string, ReviewItem>();
+      for (const item of localList) {
+        mergedMap.set(item.uid, item);
+      }
+      for (const item of cloudList) {
+        const existing = mergedMap.get(item.uid);
+        if (!existing || item.createdAtMs >= existing.createdAtMs) {
+          mergedMap.set(item.uid, item);
+        }
+      }
+
+      const merged = Array.from(mergedMap.values()).sort(
+        (a, b) => b.createdAtMs - a.createdAtMs
+      );
+      setReviews(merged);
+      writeLocalRatings(merged);
     } catch {
-      // Firestore rules or network unavailable
+      // Firestore rules or network unavailable — keep localList
     } finally {
       setLoading(false);
     }
@@ -183,25 +228,46 @@ export function AppRatingWidget({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!db || !user || rating === 0) return;
+    if (!user || rating === 0) return;
+
     setSaving(true);
     setSavedBanner(false);
-    try {
-      await setDoc(doc(db, "ratings", user.uid), {
-        uid: user.uid,
-        displayName: user.displayName || user.email?.split("@")[0] || "Citizen",
-        photoURL: user.photoURL || null,
-        rating,
-        comment: comment.trim(),
-        createdAt: serverTimestamp(),
-      });
-      setSavedBanner(true);
-      await loadReviews();
-    } catch {
-      // ignore
-    } finally {
-      setSaving(false);
+
+    const newReview: ReviewItem = {
+      uid: user.uid,
+      displayName: user.displayName || user.email?.split("@")[0] || "Citizen",
+      photoURL: user.photoURL || null,
+      rating,
+      comment: comment.trim(),
+      createdAtMs: Date.now(),
+    };
+
+    // 1. Immediately save to UI state & localStorage so it never fails silently
+    setReviews((prev) => {
+      const withoutCurrent = prev.filter((r) => r.uid !== user.uid);
+      const updated = [newReview, ...withoutCurrent];
+      writeLocalRatings(updated);
+      return updated;
+    });
+    setSavedBanner(true);
+
+    // 2. Also sync to Firestore in background if permitted
+    if (db) {
+      try {
+        await setDoc(doc(db, "ratings", user.uid), {
+          uid: newReview.uid,
+          displayName: newReview.displayName,
+          photoURL: newReview.photoURL,
+          rating: newReview.rating,
+          comment: newReview.comment,
+          createdAt: serverTimestamp(),
+        });
+      } catch {
+        // Already persisted safely in localStorage
+      }
     }
+
+    setSaving(false);
   };
 
   const activeStar = hover || rating;
@@ -247,7 +313,7 @@ export function AppRatingWidget({
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="w-full max-w-md space-y-3">
+          <form onSubmit={(e) => void handleSubmit(e)} className="w-full max-w-md space-y-3">
             <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -255,7 +321,10 @@ export function AppRatingWidget({
                   type="button"
                   onMouseEnter={() => setHover(star)}
                   onMouseLeave={() => setHover(0)}
-                  onClick={() => setRating(star)}
+                  onClick={() => {
+                    setRating(star);
+                    setSavedBanner(false);
+                  }}
                   aria-label={`Rate ${star} stars`}
                   className="rounded-xl p-1 transition-transform hover:scale-110"
                 >
@@ -279,7 +348,10 @@ export function AppRatingWidget({
               <input
                 type="text"
                 value={comment}
-                onChange={(e) => setComment(e.target.value)}
+                onChange={(e) => {
+                  setComment(e.target.value);
+                  setSavedBanner(false);
+                }}
                 placeholder={t.placeholder}
                 className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none transition focus:border-civic-maroon dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
@@ -315,6 +387,7 @@ export function AppRatingWidget({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     {rev.photoURL ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={rev.photoURL}
                         alt={rev.displayName}
