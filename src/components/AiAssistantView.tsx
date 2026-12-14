@@ -29,6 +29,7 @@ interface ChatMessage {
   id: string;
   role: "user" | "model";
   text: string;
+  translations?: Partial<Record<Language, string>>;
   payload?: ChatResponsePayload & {
     status?: string;
     suggestedQuery?: string;
@@ -330,6 +331,59 @@ export function AiAssistantView({
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [translatingIds, setTranslatingIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!isOnline || messages.length === 0) return;
+
+    const untranslated = messages.filter(
+      (m) =>
+        m.role === "model" &&
+        m.text &&
+        !m.translations?.[language] &&
+        !translatingIds[m.id]
+    );
+
+    if (untranslated.length === 0) return;
+
+    untranslated.forEach((msg) => {
+      setTranslatingIds((prev) => ({ ...prev, [msg.id]: true }));
+      fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: msg.text,
+          targetLanguage: language,
+        }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { translatedText?: string } | null) => {
+          if (data?.translatedText) {
+            setMessages((prev) =>
+              prev.map((item) =>
+                item.id === msg.id
+                  ? {
+                      ...item,
+                      translations: {
+                        ...(item.translations || {}),
+                        [language]: data.translatedText!,
+                      },
+                    }
+                  : item
+              )
+            );
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          setTranslatingIds((prev) => {
+            const copy = { ...prev };
+            delete copy[msg.id];
+            return copy;
+          });
+        });
+    });
+  }, [language, messages, isOnline, translatingIds]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -376,6 +430,7 @@ export function AiAssistantView({
         id: `m-${Date.now()}`,
         role: "model",
         text: answerText,
+        translations: { [language]: answerText },
         payload,
       };
       setMessages((prev) => [...prev, modelMsg]);
@@ -688,7 +743,17 @@ export function AiAssistantView({
 
                 {/* Answer Text */}
                 <div className="space-y-1 text-sm leading-relaxed text-slate-800 dark:text-slate-100">
-                  {renderFormattedText(msg.text)}
+                  {translatingIds[msg.id] ? (
+                    <p className="text-xs italic text-slate-500 dark:text-slate-400">
+                      {language === "si"
+                        ? "සිංහලට පරිවර්තනය කරමින්..."
+                        : language === "ta"
+                          ? "தமிழில் மொழிபெயர்க்கப்படுகிறது..."
+                          : "Translating..."}
+                    </p>
+                  ) : (
+                    renderFormattedText(msg.translations?.[language] || msg.text)
+                  )}
                 </div>
 
                 {/* Search on Homepage Action Button */}

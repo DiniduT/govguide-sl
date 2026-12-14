@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 const MODELS = [
+  "llama-3.3-70b-versatile",
   "openai/gpt-oss-120b",
   "qwen/qwen3-32b",
-  "openai/gpt-oss-20b",
 ];
 
 interface ChatRequestBody {
@@ -30,7 +30,7 @@ const GENERIC_WORDS = new Set([
   "card", "id", "form", "forms", "documents", "document", "steps", "fees", "fee",
   "online", "portal", "guide", "process", "procedure", "department", "ministry",
   "explain", "details", "about", "please", "tell", "me", "there", "any", "other",
-  "another", "no", "more", "else", "alternative", "special", "cases",
+  "another", "no", "more", "else", "alternative", "special", "cases", "lost", "replace",
 ]);
 
 function getDomainKeywords(text: string): string[] {
@@ -101,11 +101,9 @@ export async function POST(req: NextRequest) {
     const pending = loadPendingServices();
     const allServices = [...kb.services, ...pending];
 
-    // 1. Check direct domain match on current message
     let matchedService =
       allServices.find((svc) => hasTrueSubjectMatch(message, svc)) || null;
 
-    // 2. Check conversation history for follow-up questions
     if (!matchedService && history.length > 0) {
       for (let i = history.length - 1; i >= 0; i--) {
         const prevMatch =
@@ -119,7 +117,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. If NOT in our directory, strictly verify if it's a genuine Sri Lankan government service
     if (!matchedService) {
       const cleanTopic = message
         .replace(
@@ -144,7 +141,7 @@ export async function POST(req: NextRequest) {
       if (!isGibberish) {
         try {
           const check = await groq.chat.completions.create({
-            model: "openai/gpt-oss-120b",
+            model: "llama-3.3-70b-versatile",
             messages: [
               {
                 role: "system",
@@ -154,7 +151,7 @@ export async function POST(req: NextRequest) {
               { role: "user", content: cleanTopic },
             ],
             temperature: 0,
-            max_completion_tokens: 512,
+            max_completion_tokens: 64,
           });
           const verdict = (check.choices?.[0]?.message?.content || "")
             .replace(/<think>[\s\S]*?<\/think>/gi, "")
@@ -212,7 +209,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 4. Live Google Search (Serper) + Groq AI Analysis for the exact question & edge cases
     const liveSearchResults = await searchGoogleSerperForChat(
       `${matchedService.title.en} ${message}`
     );
@@ -229,19 +225,21 @@ export async function POST(req: NextRequest) {
       .map((h) => `${h.role === "user" ? "User" : "Assistant"}: ${h.text}`)
       .join("\n");
 
-    const langLabel =
+    const strictLangInstruction =
       language === "si"
-        ? "Sinhala (සිංහල)"
+        ? `CRITICAL LANGUAGE RULE: The user's active UI language is SINHALA (සිංහල). Even if the user typed their question in English or Singlish, you MUST write 100% of your entire response (headings, table headers, table cells, steps, and notes) in natural, official Sri Lankan SINHALA (සිංහල). Only keep official form codes (e.g., MTA 30/2) or .gov.lk URLs in English.`
         : language === "ta"
-          ? "Tamil (தமிழ்)"
-          : "English";
+          ? `CRITICAL LANGUAGE RULE: The user's active UI language is TAMIL (தமிழ்). Even if the user typed their question in English or Tanglish, you MUST write 100% of your entire response (headings, table headers, table cells, steps, and notes) in natural, official Sri Lankan TAMIL (தமிழ்). Only keep official form codes or .gov.lk URLs in English.`
+          : `CRITICAL LANGUAGE RULE: Write 100% of your response in clear, helpful English.`;
 
     const systemPrompt = `You are GovGuide, an expert Sri Lankan Government Services AI Analyst.
-Analyze BOTH our verified service record AND the live Google (.gov.lk) search results to directly and thoroughly answer the user's exact question in ${langLabel}.
+${strictLangInstruction}
+
+Analyze BOTH our verified service record AND the live Google (.gov.lk) search results to directly and thoroughly answer the user's exact question.
 RULES:
-1. Do NOT just repeat the basic summary if the user asks a specific follow-up question (such as "are there any other documents?", "is there another process?", special cases, private vs state land, exemptions, furniture transport, urgent processing, or appeals).
-2. Directly analyze edge cases, conditional documents (e.g., power of attorney, death certificate/inheritance deed if owner is deceased, surveyor plan, police report, exemption rules for processed furniture or non-restricted timber species), and alternative procedures in Sri Lanka.
-3. Use clean formatting with **bold** headings and bullet points (- item).`;
+1. Do NOT just repeat the basic summary if the user asks a specific follow-up question (such as "lost driving licence", "are there any other documents?", "is there another process?", special cases, urgent processing, or appeals).
+2. Directly analyze edge cases, conditional documents (e.g., police complaint report for lost licence/NIC, power of attorney, surveyor plan), and alternative procedures in Sri Lanka.
+3. Use clean formatting with **bold** headings, markdown tables where helpful, and bullet points (- item).`;
 
     const userPrompt = `Conversation History:
 ${historyText}
@@ -321,6 +319,7 @@ ${searchSnippets || "No extra web snippets returned."}`;
 
     return NextResponse.json({
       answer: analyzedAnswer,
+      language,
       grounded: true,
       matchedServiceIds: [matchedService.id],
       checklistItems,
