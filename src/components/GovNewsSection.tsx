@@ -28,8 +28,8 @@ interface TranslatedNewsPayload {
   keyPoints: string[];
 }
 
-const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v1";
-const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v1";
+const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v2";
+const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v2";
 
 const COPY: Record<
   Language,
@@ -46,6 +46,7 @@ const COPY: Record<
     showingCount: string;
     keyTakeaways: string;
     close: string;
+    translating: string;
     emptyCategory: string;
     categories: Record<"all" | NewsCategory, string>;
   }
@@ -64,6 +65,7 @@ const COPY: Record<
     showingCount: "Showing",
     keyTakeaways: "Key Instructions & Action Steps",
     close: "Close",
+    translating: "Translating...",
     emptyCategory: "No recent updates in this category right now. Check All updates.",
     categories: {
       all: "All Updates",
@@ -89,6 +91,7 @@ const COPY: Record<
     showingCount: "පෙන්වන ගණන",
     keyTakeaways: "වැදගත් උපදෙස් සහ පියවර",
     close: "වසන්න",
+    translating: "සිංහලට පරිවර්තනය කරමින්...",
     emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
     categories: {
       all: "සියල්ල",
@@ -114,6 +117,7 @@ const COPY: Record<
     showingCount: "காட்டப்படுபவை",
     keyTakeaways: "முக்கிய அறிவுறுத்தல்கள் & படிகள்",
     close: "மூடு",
+    translating: "தமிழில் மொழிபெயர்க்கப்படுகிறது...",
     emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
     categories: {
       all: "அனைத்தும்",
@@ -132,8 +136,9 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [translatedCache, setTranslatedCache] = useState<
     Record<string, TranslatedNewsPayload>
   >({});
-  const attemptedRef = useRef<Set<string>>(new Set());
+  const inFlightRef = useRef<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [isTranslating, setIsTranslating] = useState(false);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
   const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
@@ -142,7 +147,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const t = COPY[language] || COPY.en;
 
   const fetchNews = async (forceRefresh = false) => {
-    // 1. Load instantly from localStorage if available and not forcing refresh
     if (!forceRefresh && typeof window !== "undefined") {
       try {
         const savedItemsRaw = localStorage.getItem(NEWS_ITEMS_STORAGE_KEY);
@@ -206,79 +210,115 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     setVisibleCount(6);
   }, [category]);
 
-  // Pre-translate into Sinhala & Tamil in background and persist in localStorage
-  // so switching language is 100% instant with zero reload!
+  // Translate currently visible + selected items sequentially for the active language
+  // and save directly to localStorage so switching languages is instant!
   useEffect(() => {
-    if (!isOnline || baseItems.length === 0) return;
+    if (language === "en" || !isOnline || baseItems.length === 0) {
+      setIsTranslating(false);
+      return;
+    }
 
-    const targetLangs: Language[] =
-      language === "en" ? ["si", "ta"] : [language, language === "si" ? "ta" : "si"];
+    let cancelled = false;
 
-    targetLangs.forEach((targetLang) => {
-      baseItems.forEach((item) => {
-        const cacheKey = `${item.id}:${targetLang}`;
-        if (translatedCache[cacheKey] || attemptedRef.current.has(cacheKey)) {
-          return;
-        }
-        attemptedRef.current.add(cacheKey);
-
-        const packedText = [
-          item.title,
-          item.summary,
-          ...item.articleBody,
-          ...item.keyPoints,
-        ].join("\n---SPLIT---\n");
-
-        fetch("/api/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: packedText,
-            targetLanguage: targetLang,
-          }),
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((data: { translatedText?: string } | null) => {
-            if (!data?.translatedText) return;
-            const parts = data.translatedText
-              .split(/\n?---SPLIT---\n?/)
-              .map((s) => s.trim())
-              .filter(Boolean);
-
-            if (parts.length >= 2) {
-              const bodyLen = item.articleBody.length;
-              const trTitle = parts[0] || item.title;
-              const trSummary = parts[1] || item.summary;
-              const trBody = parts.slice(2, 2 + bodyLen);
-              const trPoints = parts.slice(2 + bodyLen);
-
-              const entry: TranslatedNewsPayload = {
-                title: trTitle,
-                summary: trSummary,
-                articleBody: trBody.length > 0 ? trBody : item.articleBody,
-                keyPoints: trPoints.length > 0 ? trPoints : item.keyPoints,
-              };
-
-              setTranslatedCache((prev) => {
-                const updated = {
-                  ...prev,
-                  [cacheKey]: entry,
-                };
-                if (typeof window !== "undefined") {
-                  try {
-                    localStorage.setItem(NEWS_TR_STORAGE_KEY, JSON.stringify(updated));
-                  } catch {
-                    // ignore quota errors
-                  }
-                }
-                return updated;
-              });
-            }
-          })
-          .catch(() => {});
+    const translateQueue = async () => {
+      const pendingItems = baseItems.filter((item) => {
+        const cacheKey = `${item.id}:${language}`;
+        return !translatedCache[cacheKey] && !inFlightRef.current.has(cacheKey);
       });
-    });
-  }, [language, baseItems, isOnline, translatedCache]);
+
+      if (pendingItems.length === 0) {
+        setIsTranslating(false);
+        return;
+      }
+
+      setIsTranslating(true);
+
+      // Prioritize selected modal item first, then visible items
+      const ordered = [...pendingItems].sort((a, b) => {
+        if (a.id === selectedNewsId) return -1;
+        if (b.id === selectedNewsId) return 1;
+        return 0;
+      });
+
+      for (const item of ordered) {
+        if (cancelled) break;
+        const cacheKey = `${item.id}:${language}`;
+        if (translatedCache[cacheKey] || inFlightRef.current.has(cacheKey)) continue;
+
+        inFlightRef.current.add(cacheKey);
+
+        try {
+          const packedText = [
+            item.title,
+            item.summary,
+            ...item.articleBody,
+            ...item.keyPoints,
+          ].join("\n|||\n");
+
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: packedText,
+              targetLanguage: language,
+            }),
+          });
+
+          if (res.ok) {
+            const data = (await res.json()) as { translatedText?: string };
+            if (data?.translatedText) {
+              const parts = data.translatedText
+                .split(/\s*\|\|\|\s*/)
+                .map((s) => s.trim())
+                .filter(Boolean);
+
+              if (parts.length >= 2) {
+                const bodyLen = item.articleBody.length;
+                const entry: TranslatedNewsPayload = {
+                  title: parts[0] || item.title,
+                  summary: parts[1] || item.summary,
+                  articleBody:
+                    parts.slice(2, 2 + bodyLen).length > 0
+                      ? parts.slice(2, 2 + bodyLen)
+                      : item.articleBody,
+                  keyPoints:
+                    parts.slice(2 + bodyLen).length > 0
+                      ? parts.slice(2 + bodyLen)
+                      : item.keyPoints,
+                };
+
+                setTranslatedCache((prev) => {
+                  const updated = { ...prev, [cacheKey]: entry };
+                  if (typeof window !== "undefined") {
+                    try {
+                      localStorage.setItem(NEWS_TR_STORAGE_KEY, JSON.stringify(updated));
+                    } catch {
+                      // ignore
+                    }
+                  }
+                  return updated;
+                });
+              }
+            }
+          }
+        } catch {
+          // allow retry on next language toggle
+        } finally {
+          inFlightRef.current.delete(cacheKey);
+        }
+      }
+
+      if (!cancelled) {
+        setIsTranslating(false);
+      }
+    };
+
+    void translateQueue();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [language, baseItems, isOnline, selectedNewsId, translatedCache]);
 
   const resolvedItems: NewsItem[] = baseItems.map((item) => {
     if (language === "en") return item;
@@ -318,7 +358,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     <section className="space-y-6 animate-fade-up">
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
               <Newspaper className="h-3.5 w-3.5" />
               {t.aiBadge}
@@ -327,6 +367,11 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               <ShieldCheck className="h-3 w-3" />
               {t.verifiedGov}
             </span>
+            {isTranslating && language !== "en" && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                {t.translating}
+              </span>
+            )}
           </div>
           <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
             {t.title}
@@ -462,14 +507,14 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </>
       )}
 
-      {/* Bright, Zero-Dark-Overlay Slide-Over Article Reader Panel */}
+      {/* Center Modal with Pure White Glass Blur (NO Dark Overlay!) */}
       {selectedNews && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-transparent"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-white/35 p-4 backdrop-blur-md animate-fade-in dark:bg-slate-900/35"
           onClick={() => setSelectedNewsId(null)}
         >
-          <aside
-            className="flex h-full w-full max-w-xl flex-col border-l border-stone-200 bg-white shadow-[-16px_0_50px_-10px_rgba(15,23,42,0.18)] animate-fade-in dark:border-slate-800 dark:bg-[#0F172A]"
+          <div
+            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-[0_25px_70px_-15px_rgba(141,21,58,0.22)] dark:border-slate-700 dark:bg-[#0F172A]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Reader Header */}
@@ -576,7 +621,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
-          </aside>
+          </div>
         </div>
       )}
     </section>
