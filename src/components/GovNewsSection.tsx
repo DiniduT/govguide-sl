@@ -31,8 +31,8 @@ interface TranslatedNewsPayload {
   keyPoints: string[];
 }
 
-const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v6";
-const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v6";
+const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v7";
+const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v7";
 
 const COPY: Record<
   Language,
@@ -59,7 +59,7 @@ const COPY: Record<
   en: {
     title: "Official Government Notices & Updates",
     subtitle:
-      "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals. Click any card to read the full notice.",
+      "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals. Tap any card to read the full notice.",
     refresh: "Refresh Feed",
     loading: "Fetching verified .gov.lk notices...",
     aiBadge: "Verified .gov.lk Feed",
@@ -151,7 +151,6 @@ const COPY: Record<
   },
 };
 
-// Strips noisy scraped website header/nav menus from raw .gov.lk snippets
 function cleanScrapedText(raw: string): string {
   if (!raw) return "";
   let cleaned = raw
@@ -186,6 +185,21 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Lock background scroll cleanly when reader modal is open
+  useEffect(() => {
+    if (!selectedNewsId) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedNewsId(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selectedNewsId]);
 
   const fetchNews = async (forceRefresh = false) => {
     if (!forceRefresh && typeof window !== "undefined") {
@@ -261,7 +275,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     setVisibleCount(6);
   }, [category]);
 
-  // Translate visible cards + open reader item
   useEffect(() => {
     if (language === "en" || !isOnline || baseItems.length === 0) {
       setIsTranslating(false);
@@ -417,31 +430,34 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     selectedNews && mounted
       ? createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-slate-950/65 backdrop-blur-xs"
+            className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6 bg-stone-900/20 backdrop-blur-[2px] transition-opacity"
             onClick={() => setSelectedNewsId(null)}
           >
             <div
-              className="flex max-h-[88vh] sm:max-h-full h-auto sm:h-full w-full sm:max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-stone-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="news-reader-title"
+              className="flex max-h-[86dvh] sm:max-h-[85vh] w-full sm:max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200/90 bg-white shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] dark:border-slate-700/80 dark:bg-[#131A2A]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Mobile Drag Handle */}
-              <div className="flex justify-center bg-[#8D153A] pt-2.5 sm:hidden">
-                <span className="h-1 w-10 rounded-full bg-white/35" />
+              <div className="flex justify-center pt-3 pb-1 sm:hidden">
+                <span className="h-1.5 w-11 rounded-full bg-stone-300 dark:bg-slate-600" />
               </div>
 
-              {/* Top Reader Header */}
-              <div className="border-b border-stone-200/80 bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-5 py-4 sm:px-6 sm:py-5 text-white">
+              {/* Clean Light/Modern Header */}
+              <div className="border-b border-stone-100 px-5 pt-3 pb-4 sm:px-7 sm:pt-6 sm:pb-5 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full bg-white/15 px-3 py-1 font-bold text-amber-200">
+                    <span className="rounded-full bg-rose-50 px-3 py-1 font-bold text-[#8D153A] dark:bg-amber-400/15 dark:text-amber-300">
                       {t.categories[selectedNews.category] || selectedNews.category}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-rose-100">
+                    <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
                       <Calendar className="h-3.5 w-3.5" />
                       {selectedNews.date}
                     </span>
                     {isTranslating && language !== "en" && (
-                      <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                         {t.translating}
                       </span>
                     )}
@@ -451,18 +467,21 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                     type="button"
                     onClick={() => setSelectedNewsId(null)}
                     aria-label={t.close}
-                    className="rounded-full bg-white/15 p-1.5 text-white transition hover:bg-white/25"
+                    className="rounded-full bg-stone-100 p-2 text-slate-600 transition hover:bg-stone-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                   >
-                    <X className="h-5 w-5" />
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <h3 className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-white">
+                <h3
+                  id="news-reader-title"
+                  className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-slate-900 dark:text-white"
+                >
                   {selectedNews.title}
                 </h3>
 
-                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-black/20 px-2.5 py-1 text-xs font-medium text-emerald-200">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>
                     {t.verifiedGov}: <strong>{selectedNews.source}</strong>
                   </span>
@@ -470,8 +489,8 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               </div>
 
               {/* Scrollable Article Content */}
-              <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 space-y-5 bg-white dark:bg-[#0F172A]">
-                <div className="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
+              <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-7 sm:py-5 space-y-5">
+                <div className="space-y-3.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
                   {(selectedNews.articleBody && selectedNews.articleBody.length > 0
                     ? selectedNews.articleBody
                     : [selectedNews.summary]
@@ -482,11 +501,11 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                   ))}
                 </div>
 
-                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
+                <div className="rounded-2xl border border-amber-200/70 bg-amber-50/50 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
                   <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8D153A] dark:text-amber-400">
                     {t.keyTakeaways}
                   </h4>
-                  <ul className="mt-3 space-y-2.5">
+                  <ul className="mt-2.5 space-y-2">
                     {(selectedNews.keyPoints && selectedNews.keyPoints.length > 0
                       ? selectedNews.keyPoints
                       : t.defaultBullets
@@ -503,28 +522,28 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 </div>
 
                 {/* Direct Official Source Card */}
-                <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/50 dark:bg-teal-950/30">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
-                    {t.verifiedGov} — Direct Page Link
+                <div className="rounded-2xl border border-stone-200/80 bg-stone-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {t.verifiedGov} — Direct Link
                   </p>
                   <a
                     href={selectedNews.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1.5 break-all text-xs font-bold text-[#8D153A] underline hover:text-[#B91C1C] dark:text-amber-300 sm:text-sm"
+                    className="mt-1 inline-flex items-center gap-1.5 break-all text-xs font-bold text-[#8D153A] underline hover:text-[#B91C1C] dark:text-amber-300 sm:text-sm"
                   >
                     <span>{selectedNews.url}</span>
-                    <ExternalLink className="h-4 w-4 shrink-0" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                   </a>
                 </div>
               </div>
 
-              {/* Sticky Footer */}
-              <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-stone-50 px-5 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
+              {/* Clean Footer */}
+              <div className="flex items-center justify-between gap-3 border-t border-stone-100 bg-stone-50/70 px-5 py-3.5 sm:px-7 sm:py-4 dark:border-slate-800 dark:bg-slate-900/80">
                 <button
                   type="button"
                   onClick={() => setSelectedNewsId(null)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   {t.close}
                 </button>
@@ -533,7 +552,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                   href={selectedNews.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95 active:scale-95"
                 >
                   {t.visitArticleCta}
                   <ExternalLink className="h-3.5 w-3.5" />
