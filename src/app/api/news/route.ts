@@ -78,6 +78,15 @@ function cleanHeadline(raw: string): string {
     .trim();
 }
 
+function stripNavigationNoise(text: string): string {
+  return text
+    .replace(/HOME\s+ABOUT\s+US[\s\S]*?(?:Menu|NOTICES|SERVICES|Gazette Papers|CONTACT US)/gi, " ")
+    .replace(/English\s+සිංහල\s+தமிழ்/g, " ")
+    .replace(/Skip to main content|Toggle navigation|Search here\.\.\.|Read More\s*»?/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function inferCategory(text: string): NewsCategory {
   const lower = text.toLowerCase();
   if (/(exam|result|doenets|scholarship|a\/l|o\/l|ugc|university|cut-off|admission)/.test(lower)) {
@@ -110,7 +119,7 @@ async function fetchOfficialPageExcerpt(url: string): Promise<string> {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0 GovGuideSL/1.0" },
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(3500),
       cache: "no-store",
     });
     if (!res.ok) return "";
@@ -120,10 +129,11 @@ async function fetchOfficialPageExcerpt(url: string): Promise<string> {
     const cleaned = html
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
       .replace(/<style[\s\S]*?<\/style>/gi, " ")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    return cleaned.slice(0, 1800);
+      .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
+      .replace(/<header[\s\S]*?<\/header>/gi, " ")
+      .replace(/<footer[\s\S]*?<\/footer>/gi, " ")
+      .replace(/<[^>]+>/g, " ");
+    return stripNavigationNoise(cleaned).slice(0, 1400);
   } catch {
     return "";
   }
@@ -329,10 +339,11 @@ export async function GET() {
             }
             if (pathname === "/" || pathname === "") continue;
 
+            const cleanSnippet = stripNavigationNoise(String(o.snippet || titleCleaned));
             merged.push({
               title: titleCleaned,
               link: o.link,
-              snippet: o.snippet || titleCleaned,
+              snippet: cleanSnippet || titleCleaned,
               date: formatDateIso(o.date || ""),
               source: host,
             });
@@ -347,10 +358,10 @@ export async function GET() {
           seenUrls.add(item.link);
           return true;
         })
-        .slice(0, 14);
+        .slice(0, 12);
 
       await Promise.all(
-        officialResults.slice(0, 10).map(async (item) => {
+        officialResults.slice(0, 8).map(async (item) => {
           item.pageText = await fetchOfficialPageExcerpt(item.link);
         })
       );
@@ -372,22 +383,22 @@ export async function GET() {
             role: "system",
             content: `You are a Sri Lankan Official Government News Editor.
 Convert the provided verified .gov.lk / state portal items into clean, comprehensive, journalistic citizen news articles in clear English.
-Skip any item that looks like a pagination archive, directory index, or meaningless fragment.
+NEVER include website navigation menu text (such as "HOME ABOUT US Overview Vision...").
 
 Return a JSON object with a single key "items" containing an array of objects. Each object MUST have:
 - "id": short string
 - "category": strictly one of "exams", "jobs_gazette", "identity", "transport", "welfare_finance", "notices"
-- "title": complete, grammatical, full headline (NEVER truncated with "..." or "Page #")
+- "title": complete, grammatical, full headline
 - "summary": 2-sentence clear summary
-- "articleBody": array of 3 detailed, informative paragraphs written like an official newspaper bulletin explaining what happened, who is affected, deadlines, and required steps using the pageText and snippet
-- "keyPoints": array of 2-3 clear action steps or important takeaways
+- "articleBody": array of 3 clean, informative paragraphs written like an official newspaper bulletin explaining what happened, who is affected, deadlines, and required steps
+- "keyPoints": array of 3 clear action steps or important takeaways for Sri Lankan citizens
 - "date": exact YYYY-MM-DD from input
 - "source": exact official domain from input
 - "url": exact deep URL from input's "link" field`,
           },
           {
             role: "user",
-            content: JSON.stringify(officialResults.slice(0, 12)),
+            content: JSON.stringify(officialResults.slice(0, 10)),
           },
         ],
       });
@@ -409,12 +420,15 @@ Return a JSON object with a single key "items" containing an array of objects. E
             ...item,
             id: item.id || `gov-live-${idx}`,
             title: cleanHeadline(item.title).replace(/\.\.\.+$/, ""),
+            summary: stripNavigationNoise(item.summary),
             category: item.category || inferCategory(`${item.title} ${item.summary}`),
             articleBody:
               Array.isArray(item.articleBody) && item.articleBody.length > 0
-                ? item.articleBody
-                : [item.summary],
-            keyPoints: Array.isArray(item.keyPoints) ? item.keyPoints : [],
+                ? item.articleBody.map(stripNavigationNoise).filter(Boolean)
+                : [stripNavigationNoise(item.summary)],
+            keyPoints: Array.isArray(item.keyPoints)
+              ? item.keyPoints.map(stripNavigationNoise).filter(Boolean)
+              : [],
           }));
 
         if (sanitized.length > 0) {
@@ -431,25 +445,29 @@ Return a JSON object with a single key "items" containing an array of objects. E
 
   if (officialResults.length > 0) {
     return NextResponse.json({
-      items: officialResults.map((r, idx) => ({
-        id: `gov-direct-${idx}`,
-        category: inferCategory(`${r.title} ${r.snippet}`),
-        title: cleanHeadline(r.title).replace(/\.\.\.+$/, ""),
-        summary: r.snippet,
-        articleBody: [
-          r.snippet,
-          r.pageText
-            ? r.pageText.slice(0, 750)
-            : `Official notice published on ${r.source}. Open the direct official link below to view the complete notice.`,
-        ],
-        keyPoints: [
-          `Official Domain: ${r.source}`,
-          `Published Date: ${r.date}`,
-        ],
-        date: r.date,
-        source: r.source,
-        url: r.link,
-      })),
+      items: officialResults.map((r, idx) => {
+        const cleanBody = r.pageText ? stripNavigationNoise(r.pageText).slice(0, 480) : "";
+        return {
+          id: `gov-direct-${idx}`,
+          category: inferCategory(`${r.title} ${r.snippet}`),
+          title: cleanHeadline(r.title).replace(/\.\.\.+$/, ""),
+          summary: r.snippet,
+          articleBody: [
+            r.snippet,
+            cleanBody && cleanBody.length > 40 && !cleanBody.includes("Overview Vision")
+              ? cleanBody
+              : `This official government notice was published by ${r.source} on ${r.date}. Citizens are advised to review the complete circular or official instructions directly on the state portal linked below.`,
+          ],
+          keyPoints: [
+            `Verify official documents, deadlines, and circulars directly on ${r.source}.`,
+            `Published Date: ${r.date}`,
+            `For general inquiries, call the Government Information Center (GIC) on 1919.`,
+          ],
+          date: r.date,
+          source: r.source,
+          url: r.link,
+        };
+      }),
       grounded: true,
     });
   }
