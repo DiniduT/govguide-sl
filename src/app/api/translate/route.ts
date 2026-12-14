@@ -6,6 +6,14 @@ export const dynamic = "force-dynamic";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
+interface NewsPayloadItem {
+  id?: string;
+  title: string;
+  summary: string;
+  articleBody: string[];
+  keyPoints: string[];
+}
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
@@ -15,21 +23,59 @@ export async function POST(request: Request) {
       department?: string;
       summary?: string;
       fee?: string;
-      newsItem?: {
-        title: string;
-        summary: string;
-        articleBody: string[];
-        keyPoints: string[];
-      };
+      newsItem?: NewsPayloadItem;
+      newsItems?: NewsPayloadItem[];
     };
 
-    // 0. Structured News Article Translation Mode (100% JSON-safe)
-    if (body.newsItem && body.targetLanguage && body.targetLanguage !== "en") {
-      const targetName =
-        body.targetLanguage === "si"
-          ? "natural, official Sri Lankan Sinhala (සිංහල)"
-          : "natural, official Sri Lankan Tamil (தமிழ்)";
+    const targetName =
+      body.targetLanguage === "si"
+        ? "natural, official Sri Lankan Sinhala (සිංහල)"
+        : body.targetLanguage === "ta"
+          ? "natural, official Sri Lankan Tamil (தமிழ்)"
+          : "clear English";
 
+    // 0A. Batch News Translation Mode (Translates 6 visible news cards in ONE fast request)
+    if (
+      Array.isArray(body.newsItems) &&
+      body.newsItems.length > 0 &&
+      body.targetLanguage &&
+      body.targetLanguage !== "en"
+    ) {
+      const completion = await groq.chat.completions.create({
+        model: "llama-3.3-70b-versatile",
+        temperature: 0.15,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content: `You are a professional Sri Lankan government translator. Translate every item in the "items" array into ${targetName}.
+Keep id, URLs, dates, circular numbers, and domain names unchanged.
+Return ONLY valid JSON with this exact structure:
+{
+  "items": [
+    {
+      "id": "...",
+      "title": "...",
+      "summary": "...",
+      "articleBody": ["...", "..."],
+      "keyPoints": ["...", "..."]
+    }
+  ]
+}`,
+          },
+          { role: "user", content: JSON.stringify({ items: body.newsItems }) },
+        ],
+      });
+
+      const raw = (completion.choices?.[0]?.message?.content || "{}").trim();
+      const parsed = JSON.parse(raw) as { items?: NewsPayloadItem[] };
+      const translatedList = Array.isArray(parsed.items) ? parsed.items : [];
+
+      return NextResponse.json({ translatedItems: translatedList });
+    }
+
+    // 0B. Single Structured News Article Translation Mode
+    if (body.newsItem && body.targetLanguage && body.targetLanguage !== "en") {
       const completion = await groq.chat.completions.create({
         model: "llama-3.3-70b-versatile",
         temperature: 0.15,
@@ -52,12 +98,7 @@ Return ONLY valid JSON with these exact keys:
       });
 
       const raw = (completion.choices?.[0]?.message?.content || "{}").trim();
-      const parsed = JSON.parse(raw) as {
-        title?: string;
-        summary?: string;
-        articleBody?: string[];
-        keyPoints?: string[];
-      };
+      const parsed = JSON.parse(raw) as Partial<NewsPayloadItem>;
 
       return NextResponse.json({
         translatedNews: {
@@ -77,13 +118,6 @@ Return ONLY valid JSON with these exact keys:
 
     // 1. Markdown Chat Message Translation Mode
     if (body.text && body.targetLanguage) {
-      const targetName =
-        body.targetLanguage === "si"
-          ? "natural, official Sri Lankan Sinhala (සිංහල)"
-          : body.targetLanguage === "ta"
-            ? "natural, official Sri Lankan Tamil (தமிழ்)"
-            : "clear English";
-
       const completion = await groq.chat.completions.create({
         model: "llama-3.3-70b-versatile",
         temperature: 0.15,
