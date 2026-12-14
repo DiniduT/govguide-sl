@@ -21,6 +21,16 @@ interface GovNewsSectionProps {
   language: Language;
 }
 
+interface TranslatedNewsPayload {
+  title: string;
+  summary: string;
+  articleBody: string[];
+  keyPoints: string[];
+}
+
+const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v1";
+const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v1";
+
 const COPY: Record<
   Language,
   {
@@ -36,7 +46,6 @@ const COPY: Record<
     showingCount: string;
     keyTakeaways: string;
     close: string;
-    translating: string;
     emptyCategory: string;
     categories: Record<"all" | NewsCategory, string>;
   }
@@ -55,7 +64,6 @@ const COPY: Record<
     showingCount: "Showing",
     keyTakeaways: "Key Instructions & Action Steps",
     close: "Close",
-    translating: "Translating...",
     emptyCategory: "No recent updates in this category right now. Check All updates.",
     categories: {
       all: "All Updates",
@@ -81,7 +89,6 @@ const COPY: Record<
     showingCount: "පෙන්වන ගණන",
     keyTakeaways: "වැදගත් උපදෙස් සහ පියවර",
     close: "වසන්න",
-    translating: "පරිවර්තනය කරමින්...",
     emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
     categories: {
       all: "සියල්ල",
@@ -107,7 +114,6 @@ const COPY: Record<
     showingCount: "காட்டப்படுபவை",
     keyTakeaways: "முக்கிய அறிவுறுத்தல்கள் & படிகள்",
     close: "மூடு",
-    translating: "மொழிபெயர்க்கப்படுகிறது...",
     emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
     categories: {
       all: "அனைத்தும்",
@@ -124,7 +130,7 @@ const COPY: Record<
 export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [baseItems, setBaseItems] = useState<NewsItem[]>([]);
   const [translatedCache, setTranslatedCache] = useState<
-    Record<string, { title: string; summary: string; articleBody: string[]; keyPoints: string[] }>
+    Record<string, TranslatedNewsPayload>
   >({});
   const attemptedRef = useRef<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -135,12 +141,36 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   const t = COPY[language] || COPY.en;
 
-  // Fetch ONCE on mount / manual refresh — NEVER reload when switching language!
-  const fetchNews = async () => {
+  const fetchNews = async (forceRefresh = false) => {
+    // 1. Load instantly from localStorage if available and not forcing refresh
+    if (!forceRefresh && typeof window !== "undefined") {
+      try {
+        const savedItemsRaw = localStorage.getItem(NEWS_ITEMS_STORAGE_KEY);
+        const savedTrRaw = localStorage.getItem(NEWS_TR_STORAGE_KEY);
+        if (savedTrRaw) {
+          const parsedTr = JSON.parse(savedTrRaw) as Record<string, TranslatedNewsPayload>;
+          if (parsedTr && typeof parsedTr === "object") {
+            setTranslatedCache(parsedTr);
+          }
+        }
+        if (savedItemsRaw) {
+          const parsedItems = JSON.parse(savedItemsRaw) as NewsItem[];
+          if (Array.isArray(parsedItems) && parsedItems.length > 0) {
+            setBaseItems(parsedItems);
+            setLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // ignore storage parse error
+      }
+    }
+
     if (!isOnline) {
       setLoading(false);
       return;
     }
+
     setLoading(true);
     try {
       const res = await fetch(`/api/news?t=${Date.now()}`, {
@@ -150,7 +180,15 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         const data = (await res.json()) as {
           items?: NewsItem[];
         };
-        setBaseItems(data.items || []);
+        const freshItems = data.items || [];
+        setBaseItems(freshItems);
+        if (typeof window !== "undefined" && freshItems.length > 0) {
+          try {
+            localStorage.setItem(NEWS_ITEMS_STORAGE_KEY, JSON.stringify(freshItems));
+          } catch {
+            // ignore quota errors
+          }
+        }
       }
     } catch {
       // ignore
@@ -160,67 +198,85 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   };
 
   useEffect(() => {
-    void fetchNews();
+    void fetchNews(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOnline]);
+  }, []);
 
   useEffect(() => {
     setVisibleCount(6);
   }, [category]);
 
-  // Background instant translation without reloading the page
+  // Pre-translate into Sinhala & Tamil in background and persist in localStorage
+  // so switching language is 100% instant with zero reload!
   useEffect(() => {
-    if (language === "en" || !isOnline || baseItems.length === 0) return;
+    if (!isOnline || baseItems.length === 0) return;
 
-    baseItems.forEach((item) => {
-      const cacheKey = `${item.id}:${language}`;
-      if (translatedCache[cacheKey] || attemptedRef.current.has(cacheKey)) {
-        return;
-      }
-      attemptedRef.current.add(cacheKey);
+    const targetLangs: Language[] =
+      language === "en" ? ["si", "ta"] : [language, language === "si" ? "ta" : "si"];
 
-      const packedText = [
-        item.title,
-        item.summary,
-        ...item.articleBody,
-        ...item.keyPoints,
-      ].join("\n---SPLIT---\n");
+    targetLangs.forEach((targetLang) => {
+      baseItems.forEach((item) => {
+        const cacheKey = `${item.id}:${targetLang}`;
+        if (translatedCache[cacheKey] || attemptedRef.current.has(cacheKey)) {
+          return;
+        }
+        attemptedRef.current.add(cacheKey);
 
-      fetch("/api/translate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: packedText,
-          targetLanguage: language,
-        }),
-      })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data: { translatedText?: string } | null) => {
-          if (!data?.translatedText) return;
-          const parts = data.translatedText
-            .split(/\n?---SPLIT---\n?/)
-            .map((s) => s.trim())
-            .filter(Boolean);
+        const packedText = [
+          item.title,
+          item.summary,
+          ...item.articleBody,
+          ...item.keyPoints,
+        ].join("\n---SPLIT---\n");
 
-          if (parts.length >= 2) {
-            const bodyLen = item.articleBody.length;
-            const trTitle = parts[0] || item.title;
-            const trSummary = parts[1] || item.summary;
-            const trBody = parts.slice(2, 2 + bodyLen);
-            const trPoints = parts.slice(2 + bodyLen);
+        fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: packedText,
+            targetLanguage: targetLang,
+          }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data: { translatedText?: string } | null) => {
+            if (!data?.translatedText) return;
+            const parts = data.translatedText
+              .split(/\n?---SPLIT---\n?/)
+              .map((s) => s.trim())
+              .filter(Boolean);
 
-            setTranslatedCache((prev) => ({
-              ...prev,
-              [cacheKey]: {
+            if (parts.length >= 2) {
+              const bodyLen = item.articleBody.length;
+              const trTitle = parts[0] || item.title;
+              const trSummary = parts[1] || item.summary;
+              const trBody = parts.slice(2, 2 + bodyLen);
+              const trPoints = parts.slice(2 + bodyLen);
+
+              const entry: TranslatedNewsPayload = {
                 title: trTitle,
                 summary: trSummary,
                 articleBody: trBody.length > 0 ? trBody : item.articleBody,
                 keyPoints: trPoints.length > 0 ? trPoints : item.keyPoints,
-              },
-            }));
-          }
-        })
-        .catch(() => {});
+              };
+
+              setTranslatedCache((prev) => {
+                const updated = {
+                  ...prev,
+                  [cacheKey]: entry,
+                };
+                if (typeof window !== "undefined") {
+                  try {
+                    localStorage.setItem(NEWS_TR_STORAGE_KEY, JSON.stringify(updated));
+                  } catch {
+                    // ignore quota errors
+                  }
+                }
+                return updated;
+              });
+            }
+          })
+          .catch(() => {});
+      });
     });
   }, [language, baseItems, isOnline, translatedCache]);
 
@@ -282,7 +338,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
         <button
           type="button"
-          onClick={() => void fetchNews()}
+          onClick={() => void fetchNews(true)}
           disabled={!isOnline || loading}
           className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -296,10 +352,10 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>
             {language === "si"
-              ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — සජීවී පුවත් ලබාගැනීමට අන්තර්ජාලයට සම්බන්ධ වන්න."
+              ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — කලින් සුරැකි පුවත් පෙන්වයි."
               : language === "ta"
-                ? "இணைய இணைப்பு இல்லை — நேரடி செய்திகளைப் பெற இணையத்துடன் இணைக்கவும்."
-                : "No Internet Connection — Connect to the internet to fetch live government news."}
+                ? "இணைய இணைப்பு இல்லை — சேமிக்கப்பட்ட செய்திகள் காட்டப்படுகின்றன."
+                : "Offline Mode — Showing previously saved official government notices."}
           </span>
         </div>
       )}
