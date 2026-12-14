@@ -32,6 +32,7 @@ const COPY: Record<
     verifiedGov: string;
     readMoreDetail: string;
     visitSource: string;
+    visitArticleCta: string;
     loadMore: string;
     showingCount: string;
     keyTakeaways: string;
@@ -41,16 +42,17 @@ const COPY: Record<
   }
 > = {
   en: {
-    title: "Official Government Notices & Updates (Last 30 Days)",
+    title: "Official Government Notices & Updates",
     subtitle:
-      "Verified updates strictly from .gov.lk, doenets.lk & official state portals — Exams, Gazettes, Passport/NIC, DMT & Welfare.",
+      "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals with direct links to each notice.",
     refresh: "Refresh Official Feed",
-    loading: "Fetching verified .gov.lk notices from the last 30 days...",
+    loading: "Fetching verified .gov.lk notices & deep article links...",
     aiBadge: "Verified .gov.lk Feed",
     verifiedGov: "Official State Source",
     readMoreDetail: "Read Full Notice",
-    visitSource: "Visit Official Portal",
-    loadMore: "Load More Official Notices",
+    visitSource: "Open Official Notice",
+    visitArticleCta: "Read Full Official Article on Gov Portal →",
+    loadMore: "Show More Official Notices",
     showingCount: "Showing",
     keyTakeaways: "Key Instructions, Deadlines & Action Steps",
     close: "Close",
@@ -66,16 +68,17 @@ const COPY: Record<
     },
   },
   si: {
-    title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම් (පසුගිය දින 30)",
+    title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම්",
     subtitle:
-      ".gov.lk, doenets.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් පමණක් ලබාගත් විභාග ප්‍රතිඵල, ගැසට්, පාස්පෝට්/NIC, DMT සහ සුබසාධන නිවේදන.",
+      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවිවල අදාළ නිවේදන පිටුවටම සෘජුවම පිවිසිය හැකි තහවුරු කළ පුවත්.",
     refresh: "නවතම නිවේදන යාවත්කාලීන කරන්න",
-    loading: "පසුගිය දින 30 තහවුරු කළ .gov.lk නිල නිවේදන ලබා ගනිමින්...",
+    loading: "තහවුරු කළ .gov.lk නිල නිවේදන සහ සෘජු සබැඳි ලබා ගනිමින්...",
     aiBadge: "තහවුරු කළ .gov.lk පුවත්",
     verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
     readMoreDetail: "සම්පූර්ණ විස්තරය කියවන්න",
-    visitSource: "නිල වෙබ් අඩවියට පිවිසෙන්න",
-    loadMore: "තවත් නිවේදන පෙන්වන්න",
+    visitSource: "නිල නිවේදනය බලන්න",
+    visitArticleCta: "වැඩි විස්තර සඳහා නිල ලිපියට පිවිසෙන්න →",
+    loadMore: "තවත් නිවේදන පෙන්වන්න (Show More)",
     showingCount: "පෙන්වන ගණන",
     keyTakeaways: "වැදගත් උපදෙස්, අවසන් දින සහ පියවර",
     close: "වසන්න",
@@ -91,16 +94,17 @@ const COPY: Record<
     },
   },
   ta: {
-    title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள் (கடந்த 30 நாட்கள்)",
+    title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள்",
     subtitle:
-      ".gov.lk மற்றும் அதிகாரப்பூர்வ அரச தளங்களிலிருந்து பெறப்பட்ட பரீட்சை முடிவுகள், வர்த்தமானி, கடவுச்சீட்டு/NIC மற்றும் DMT அறிவிப்புகள்.",
+      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரச தளங்களின் நேரடி அறிவிப்பு இணைப்புகள்.",
     refresh: "அதிகாரப்பூர்வ செய்திகளைப் புதுப்பிக்கவும்",
-    loading: "கடந்த 30 நாட்களின் .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
+    loading: "சரிபார்க்கப்பட்ட .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
     aiBadge: "சரிபார்க்கப்பட்ட .gov.lk செய்திகள்",
     verifiedGov: "அதிகாரப்பூர்வ அரச மூலம்",
     readMoreDetail: "முழு விவரங்களைப் படிக்க",
-    visitSource: "அதிகாரப்பூர்வ தளத்திற்குச் செல்ல",
-    loadMore: "மேலும் அறிவிப்புகளைக் காட்டு",
+    visitSource: "அதிகாரப்பூர்வ அறிவிப்பைப் பார்க்க",
+    visitArticleCta: "மேலும் விவரங்களுக்கு அதிகாரப்பூர்வ கட்டுரைக்குச் செல்லவும் →",
+    loadMore: "மேலும் அறிவிப்புகளைக் காட்டு (Show More)",
     showingCount: "காட்டப்படுபவை",
     keyTakeaways: "முக்கிய அறிவுறுத்தல்கள் & படிகள்",
     close: "மூடு",
@@ -308,8 +312,8 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             ))}
           </div>
 
-          {/* Bottom Load More Button */}
-          <div className="flex flex-col items-center justify-center gap-2 pt-2">
+          {/* Bottom Show More Button */}
+          <div className="flex flex-col items-center justify-center gap-2.5 pt-3">
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {t.showingCount} {displayedItems.length} / {filtered.length}
             </p>
@@ -317,7 +321,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 6)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-civic-maroon/30 bg-white px-6 py-2.5 text-xs font-bold text-civic-maroon shadow-xs transition hover:bg-civic-maroon hover:text-white active:scale-95 dark:border-amber-400/40 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-amber-400 dark:hover:text-slate-950"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95 active:scale-95 dark:from-amber-500 dark:to-amber-600 dark:text-slate-950"
               >
                 <ChevronDown className="h-4 w-4" />
                 {t.loadMore} ({filtered.length - displayedItems.length}+)
@@ -327,21 +331,21 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </>
       )}
 
-      {/* Beautiful Editorial News Reader Modal */}
+      {/* Clean Light-Backdrop Editorial News Reader Modal */}
       {selectedNews && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/20 p-4 backdrop-blur-[3px] animate-fade-in"
           onClick={() => setSelectedNews(null)}
         >
           <div
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
+            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] dark:border-slate-700 dark:bg-[#0F172A]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Civic Maroon Official Banner Header */}
             <div className="relative bg-gradient-to-r from-[#8D153A] via-[#7A1131] to-[#5E0D25] px-6 py-5 text-white">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-full bg-white/15 px-3 py-1 font-bold text-amber-200 backdrop-blur-xs">
+                  <span className="rounded-full bg-white/15 px-3 py-1 font-bold text-amber-200">
                     {t.categories[selectedNews.category] || selectedNews.category}
                   </span>
                   <span className="inline-flex items-center gap-1 text-rose-100">
@@ -354,7 +358,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                   type="button"
                   onClick={() => setSelectedNews(null)}
                   aria-label={t.close}
-                  className="rounded-full bg-white/10 p-1.5 text-white transition hover:bg-white/25"
+                  className="rounded-full bg-white/15 p-1.5 text-white transition hover:bg-white/25"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -373,7 +377,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             </div>
 
             {/* Scrollable Article Content */}
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-white dark:bg-[#0F172A]">
               {/* Full News Paragraphs */}
               <div className="space-y-3.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
                 {(selectedNews.articleBody && selectedNews.articleBody.length > 0
@@ -384,6 +388,22 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                     {paragraph}
                   </p>
                 ))}
+              </div>
+
+              {/* Direct Deep Link Banner inside Article */}
+              <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/50 dark:bg-teal-950/30">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+                  {t.verifiedGov} — Direct Page Link
+                </p>
+                <a
+                  href={selectedNews.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1.5 inline-flex items-center gap-1.5 break-all text-xs font-bold text-[#8D153A] underline hover:text-[#B91C1C] dark:text-amber-300 sm:text-sm"
+                >
+                  <span>{selectedNews.url}</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" />
+                </a>
               </div>
 
               {/* Actionable Key Points Box */}
@@ -408,29 +428,24 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             </div>
 
             {/* Sticky Modal Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
-              <span className="truncate text-xs text-slate-500 dark:text-slate-400 max-w-[260px]">
-                {selectedNews.url}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-stone-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+              <button
+                type="button"
+                onClick={() => setSelectedNews(null)}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                {t.close}
+              </button>
 
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedNews(null)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                >
-                  {t.close}
-                </button>
-                <a
-                  href={selectedNews.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
-                >
-                  {t.visitSource}
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
+              <a
+                href={selectedNews.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
+              >
+                {t.visitArticleCta}
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
         </div>
