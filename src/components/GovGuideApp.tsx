@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { normalizeServiceTranslations } from "@/lib/trilingualNormalizer";
+import { normalizeServiceTranslations, translateCategoryLabel } from "@/lib/trilingualNormalizer";
 import {
   ArrowUpDown,
   BookOpenCheck,
@@ -724,11 +724,15 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
     }
 
     for (const [newCatId, count] of counts.entries()) {
-      const formattedLabel = newCatId
+      const rawFormatted = newCatId
         .split("-")
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(" & ");
-      dynamicList.push({ id: newCatId, label: formattedLabel, count });
+      dynamicList.push({
+        id: newCatId,
+        label: translateCategoryLabel(rawFormatted, language),
+        count,
+      });
     }
 
     return dynamicList;

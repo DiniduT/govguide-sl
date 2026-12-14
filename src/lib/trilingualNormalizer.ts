@@ -54,7 +54,67 @@ const OFFICIAL_DEPARTMENTS: Record<string, { si: string; ta: string }> = {
   },
 };
 
-// 2. Common Broken AI Sinhala/Tamil Phrase Replacements across ALL text fields
+// 2. Dynamic AI Category Translations (Sinhala & Tamil)
+const DYNAMIC_CATEGORY_MAP: Record<string, { si: string; ta: string }> = {
+  "consumer & protection": {
+    si: "පාරිභෝගික ආරක්ෂාව",
+    ta: "நுகர்வோர் பாதுகாப்பு",
+  },
+  transport: {
+    si: "ප්‍රවාහන සේවා",
+    ta: "போக்குவரத்து",
+  },
+  "transport & rail": {
+    si: "ප්‍රවාහන සහ දුම්රිය සේවා",
+    ta: "போக்குவரத்து மற்றும் புகையிரதம்",
+  },
+  "finance & loan": {
+    si: "මූල්‍ය සහ ණය සේවා",
+    ta: "நிதி மற்றும் கடன்",
+  },
+  "finance & banking": {
+    si: "මූල්‍ය සහ බැංකු සේවා",
+    ta: "நிதி மற்றும் வங்கி",
+  },
+  agriculture: {
+    si: "කෘෂිකර්ම සේවා",
+    ta: "விவசாயம்",
+  },
+  "housing & construction": {
+    si: "නිවාස සහ ඉදිකිරීම්",
+    ta: "வீடமைப்பு மற்றும் கட்டுமானம்",
+  },
+  "immigration & citizenship": {
+    si: "ආගමන සහ පුරවැසිභාවය",
+    ta: "குடிவரவு மற்றும் குடியுரிமை",
+  },
+  "identity & civil": {
+    si: "හැඳුනුම්පත් සහ සිවිල්",
+    ta: "அடையாளம் மற்றும் சிவில்",
+  },
+  "business & tax": {
+    si: "ව්‍යාපාර සහ බදු",
+    ta: "வணிகம் மற்றும் வரி",
+  },
+  "land & utilities": {
+    si: "ඉඩම් සහ පහසුකම්",
+    ta: "காணி மற்றும் வசதிகள்",
+  },
+  "welfare & education": {
+    si: "සුබසාධන සහ අධ්‍යාපන",
+    ta: "நலன்புரி மற்றும் கல்வி",
+  },
+  "health & environment": {
+    si: "සෞඛ්‍ය සහ පරිසර",
+    ta: "சுகாதாரம் மற்றும் சுற்றுச்சூழல்",
+  },
+  "employment & legal": {
+    si: "රැකියා සහ නීති",
+    ta: "வேலைவாய்ப்பு மற்றும் சட்டம்",
+  },
+};
+
+// 3. Common Broken AI Sinhala Phrase Replacements across ALL text fields
 const SINHALA_PHRASE_FIXES: Array<[RegExp, string]> = [
   [/ව්‍යක්ති\s*රෙජිස්ට්‍රිකරණ\s*දෙපාර්තමේන්තුව/g, "පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව"],
   [/ලේඛිත\s*ලේකම්\s*දෙපාර්තමේන්තුව/g, "රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව"],
@@ -66,6 +126,23 @@ const SINHALA_PHRASE_FIXES: Array<[RegExp, string]> = [
   [/පොලිස්\s*නිෂ්කාශන\s*සහතිකය/g, "පොලිස් නිෂ්කාශන වාර්තාව"],
 ];
 
+export function translateCategoryLabel(
+  category: string,
+  lang: Lang,
+  knownMap?: Record<string, string>
+): string {
+  const clean = (category || "").trim();
+  if (!clean) return clean;
+  if (knownMap && knownMap[clean]) return knownMap[clean];
+  if (lang === "en") return clean;
+
+  const key = clean.toLowerCase();
+  if (DYNAMIC_CATEGORY_MAP[key]) {
+    return DYNAMIC_CATEGORY_MAP[key][lang];
+  }
+  return clean;
+}
+
 export function normalizeLocalizedText(text: LocalizedText | undefined): LocalizedText {
   if (!text) return { en: "", si: "", ta: "" };
   const en = (text.en || "").trim();
@@ -74,16 +151,13 @@ export function normalizeLocalizedText(text: LocalizedText | undefined): Localiz
   let si = (text.si || "").trim();
   let ta = (text.ta || "").trim();
 
-  // Exact department match
   if (OFFICIAL_DEPARTMENTS[enLower]) {
     si = OFFICIAL_DEPARTMENTS[enLower].si;
     ta = OFFICIAL_DEPARTMENTS[enLower].ta;
   } else {
-    // Fix wrong script cross-contamination
     if (/[\u0B80-\u0BFF]/.test(si)) si = en;
     if (/[\u0D80-\u0DFF]/.test(ta)) ta = en;
 
-    // Fix literal AI Sinhala phrasing across titles, summaries, documents, and steps
     for (const [pattern, replacement] of SINHALA_PHRASE_FIXES) {
       si = si.replace(pattern, replacement);
     }
@@ -96,7 +170,6 @@ export function normalizeLocalizedText(text: LocalizedText | undefined): Localiz
   };
 }
 
-// 3. Deep-normalize an entire Government Service object (Title, Dept, Summary, Documents, Steps, Fees, Notes)
 export function normalizeServiceTranslations<T extends Record<string, any>>(service: T): T {
   const clone: Record<string, any> = { ...service };
 
