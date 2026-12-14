@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { normalizeServiceTranslations } from "@/lib/trilingualNormalizer";
 import {
   ArrowUpDown,
   BookOpenCheck,
@@ -166,8 +167,8 @@ function getCategoryTheme(category: string) {
 }
 
 export function GovGuideApp({ initialData }: GovGuideAppProps) {
-  const [services, setServices] = useState<ServiceRecord[]>(
-    initialData.services
+  const [services, setServices] = useState<ServiceRecord[]>(() =>
+  initialData.services.map(normalizeServiceTranslations)
   );
   const [pendingServices, setPendingServices] = useState<
     Array<ServiceRecord & { raw_user_query?: string }>
@@ -306,7 +307,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         window.localStorage.setItem(
           offlineKey,
           JSON.stringify({
-            services: initialData.services,
+            services: initialData.services.map(normalizeServiceTranslations),
             seededAt: new Date().toISOString(),
           })
         );
@@ -314,7 +315,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         window.localStorage.setItem(
           offlineKey,
           JSON.stringify({
-            services: initialData.services,
+            services: initialData.services.map(normalizeServiceTranslations),
             syncedAt: new Date().toISOString(),
           })
         );
@@ -560,7 +561,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
             services?: Array<ServiceRecord & { raw_user_query?: string }>;
           } | null
         ) => {
-          if (d?.services) setPendingServices(d.services);
+          if (d?.services) setPendingServices(d.services.map(normalizeServiceTranslations));
         }
       )
       .catch(() => {});
@@ -2672,11 +2673,14 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
           onToggleDoc={handleToggleDoc}
           onResetServiceDocs={handleResetServiceDocs}
           onServiceUpdated={(updated) => {
-            setServices((prev) =>
-              prev.map((s) => (s.id === updated.id ? updated : s))
-            );
-            setSelectedService(updated);
-          }}
+              const normalizedUpdated = normalizeServiceTranslations(updated);
+              setServices((prev) =>
+                prev.map((s) =>
+                  s.id === normalizedUpdated.id ? normalizedUpdated : s
+                )
+              );
+              setSelectedService(normalizedUpdated);
+            }}
           onClose={() => setSelectedService(null)}
           onAskAi={handleAskAiFromService}
         />

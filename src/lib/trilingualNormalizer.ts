@@ -1,0 +1,152 @@
+export type Lang = "en" | "si" | "ta";
+
+export interface LocalizedText {
+  en: string;
+  si: string;
+  ta: string;
+}
+
+// 1. Official Sri Lankan Government Departments & Ministries Glossary
+const OFFICIAL_DEPARTMENTS: Record<string, { si: string; ta: string }> = {
+  "department for registration of persons": {
+    si: "පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව",
+    ta: "ஆட்பதிவுத் திணைக்களம்",
+  },
+  "department of immigration and emigration": {
+    si: "ආගමන හා විගමන දෙපාර්තමේන්තුව",
+    ta: "குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம்",
+  },
+  "department of motor traffic": {
+    si: "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව",
+    ta: "மோட்டார் போக்குவரத்துத் திணைக்களம்",
+  },
+  "registrar general's department": {
+    si: "රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව",
+    ta: "பதிவாளர் நாயகம் திணைக்களம்",
+  },
+  "department of registrar of companies": {
+    si: "සමාගම් රෙජිස්ට්‍රාර් දෙපාර්තමේන්තුව",
+    ta: "கம்பனிகள் பதிவாளர் திணைக்களம்",
+  },
+  "inland revenue department": {
+    si: "දේශීය ආදායම් දෙපාර්තමේන්තුව",
+    ta: "உள்நாட்டு இறைவரித் திணைக்களம்",
+  },
+  "department of pensions": {
+    si: "විශ්‍රාම වැටුප් දෙපාර්තමේන්තුව",
+    ta: "ஓய்வூதியத் திணைக்களம்",
+  },
+  "department of labour": {
+    si: "කම්කරු දෙපාර්තමේන්තුව",
+    ta: "தொழில் திணைக்களம்",
+  },
+  "department of examinations": {
+    si: "විභාග දෙපාර්තමේන්තුව",
+    ta: "பரீட்சைத் திணைக்களம்",
+  },
+  "sri lanka police": {
+    si: "ශ්‍රී ලංකා පොලිසිය",
+    ta: "இலங்கை பொலிஸ்",
+  },
+  "divisional secretariat": {
+    si: "ප්‍රාදේශීය ලේකම් කාර්යාලය",
+    ta: "பிரதேச செயலகம்",
+  },
+};
+
+// 2. Common Broken AI Sinhala/Tamil Phrase Replacements across ALL text fields
+const SINHALA_PHRASE_FIXES: Array<[RegExp, string]> = [
+  [/ව්‍යක්ති\s*රෙජිස්ට්‍රිකරණ\s*දෙපාර්තමේන්තුව/g, "පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව"],
+  [/ලේඛිත\s*ලේකම්\s*දෙපාර්තමේන්තුව/g, "රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව"],
+  [/ආගමන\s*සහ\s*පිටවීමේ\s*දෙපාර්තමේන්තුව/g, "ආගමන හා විගමන දෙපාර්තමේන්තුව"],
+  [/මෝටර්\s*වාහන\s*දෙපාර්තමේන්තුව/g, "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව"],
+  [/ග්‍රාම\s*නිලධාරි/g, "ග්‍රාම නිලධාරී"],
+  [/ප්‍රාදේශිය\s*ලේකම්/g, "ප්‍රාදේශීය ලේකම්"],
+  [/ජාතික\s*හැදුනුම්පත/g, "ජාතික හැඳුනුම්පත"],
+  [/පොලිස්\s*නිෂ්කාශන\s*සහතිකය/g, "පොලිස් නිෂ්කාශන වාර්තාව"],
+];
+
+export function normalizeLocalizedText(text: LocalizedText | undefined): LocalizedText {
+  if (!text) return { en: "", si: "", ta: "" };
+  const en = (text.en || "").trim();
+  const enLower = en.toLowerCase();
+
+  let si = (text.si || "").trim();
+  let ta = (text.ta || "").trim();
+
+  // Exact department match
+  if (OFFICIAL_DEPARTMENTS[enLower]) {
+    si = OFFICIAL_DEPARTMENTS[enLower].si;
+    ta = OFFICIAL_DEPARTMENTS[enLower].ta;
+  } else {
+    // Fix wrong script cross-contamination
+    if (/[\u0B80-\u0BFF]/.test(si)) si = en;
+    if (/[\u0D80-\u0DFF]/.test(ta)) ta = en;
+
+    // Fix literal AI Sinhala phrasing across titles, summaries, documents, and steps
+    for (const [pattern, replacement] of SINHALA_PHRASE_FIXES) {
+      si = si.replace(pattern, replacement);
+    }
+  }
+
+  return {
+    en,
+    si: si || en,
+    ta: ta || en,
+  };
+}
+
+// 3. Deep-normalize an entire Government Service object (Title, Dept, Summary, Documents, Steps, Fees, Notes)
+export function normalizeServiceTranslations<T extends Record<string, any>>(service: T): T {
+  const clone: Record<string, any> = { ...service };
+
+  const localizedFields = [
+    "title",
+    "department",
+    "summary",
+    "description",
+    "fees",
+    "fee",
+    "processingTime",
+    "timeline",
+    "officeHours",
+    "notes",
+  ];
+
+  for (const field of localizedFields) {
+    if (clone[field] && typeof clone[field] === "object" && "en" in clone[field]) {
+      clone[field] = normalizeLocalizedText(clone[field]);
+    }
+  }
+
+  if (Array.isArray(clone.documents)) {
+    clone.documents = clone.documents.map((doc: any) => {
+      if (doc && typeof doc === "object" && "en" in doc) {
+        return normalizeLocalizedText(doc);
+      }
+      return {
+        ...doc,
+        name: doc?.name ? normalizeLocalizedText(doc.name) : doc?.name,
+        title: doc?.title ? normalizeLocalizedText(doc.title) : doc?.title,
+        note: doc?.note ? normalizeLocalizedText(doc.note) : doc?.note,
+        description: doc?.description ? normalizeLocalizedText(doc.description) : doc?.description,
+      };
+    });
+  }
+
+  if (Array.isArray(clone.steps)) {
+    clone.steps = clone.steps.map((step: any) => {
+      if (step && typeof step === "object" && "en" in step) {
+        return normalizeLocalizedText(step);
+      }
+      return {
+        ...step,
+        title: step?.title ? normalizeLocalizedText(step.title) : step?.title,
+        description: step?.description ? normalizeLocalizedText(step.description) : step?.description,
+        details: step?.details ? normalizeLocalizedText(step.details) : step?.details,
+      };
+    });
+  }
+
+  return clone as T;
+}
