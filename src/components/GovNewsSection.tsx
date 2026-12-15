@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import {
   ArrowRight,
   Calendar,
-  CheckCircle2,
   ChevronDown,
   ExternalLink,
   Newspaper,
@@ -15,18 +14,20 @@ import {
 } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { Language } from "@/lib/types";
-import type { MultiLangNewsItem, NewsCategory } from "@/app/api/news/route";
+import type { DirectNewsItem, NewsCategory } from "@/app/api/news/route";
 
 interface GovNewsSectionProps {
   language: Language;
 }
 
-interface StoredNewsBundle {
+interface StoredDirectNews {
   savedAt: number;
-  items: MultiLangNewsItem[];
+  en: DirectNewsItem[];
+  si: DirectNewsItem[];
+  ta: DirectNewsItem[];
 }
 
-const NEWS_BUNDLE_STORAGE_KEY = "govguide_trilingual_news_30d_v3";
+const DIRECT_NEWS_STORAGE_KEY = "govguide_direct_newslk_v2";
 const AUTO_REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 const COPY: Record<
@@ -41,96 +42,96 @@ const COPY: Record<
     visitArticleCta: string;
     loadMore: string;
     showingCount: string;
-    keyTakeaways: string;
     close: string;
     emptyCategory: string;
+    emptyFeed: string;
+    visitPortalDirect: string;
     categories: Record<"all" | NewsCategory, string>;
   }
 > = {
   en: {
-    title: "Official Government Notices & Updates (Last 30 Days)",
+    title: "Official Sri Lanka Government News (news.lk)",
     subtitle:
-      "Auto-updated every 12 hours from .gov.lk, doenets.lk, news.lk & official state portals in English, Sinhala & Tamil. Tap any card to read full details.",
-    loading: "Fetching latest 30-day .gov.lk notices in all 3 languages...",
-    aiBadge: "30-Day Verified .gov.lk Feed",
-    verifiedGov: "Official State Source",
-    readMore: "Read full notice",
-    visitArticleCta: "Open Official Page",
-    loadMore: "Show More Official Notices",
+      "Direct live feed from the Department of Government Information (news.lk). Auto-updated every 12 hours. Tap any news card to read the full report.",
+    loading: "Loading latest official news directly from news.lk...",
+    aiBadge: "Direct Official Feed — news.lk",
+    verifiedGov: "Dept. of Government Information",
+    readMore: "Read full news",
+    visitArticleCta: "Open on news.lk",
+    loadMore: "Show More News",
     showingCount: "Showing",
-    keyTakeaways: "Key Instructions & Action Steps",
     close: "Close",
-    emptyCategory: "No updates in this category right now. Check All Updates.",
+    emptyCategory: "No news in this category right now. Check All News.",
+    emptyFeed: "Could not load live feed right now. Open news.lk directly below:",
+    visitPortalDirect: "Visit Official news.lk Portal",
     categories: {
-      all: "All Updates",
-      exams: "Exams & Results",
-      jobs_gazette: "Gov Jobs & Gazette",
+      all: "All News",
+      exams: "Exams & Education",
+      jobs_gazette: "Jobs & Gazette",
       identity: "NIC & Passport",
-      transport: "Transport & DMT",
-      welfare_finance: "Welfare & EPF",
-      notices: "Public Notices",
+      transport: "Transport",
+      welfare_finance: "Welfare & Economy",
+      notices: "State Notices",
     },
   },
   si: {
-    title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම් (පසුගිය දින 30)",
+    title: "නිල රජයේ පුවත් (රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව - sinhala.news.lk)",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වන නවතම නිවේදන. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
-    loading: "පසුගිය දින 30 තුළ නිකුත් වූ නිල නිවේදන ලබා ගනිමින්...",
-    aiBadge: "දින 30 නිල .gov.lk පුවත්",
-    verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
+      "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුවේ නිල වෙබ් අඩවියෙන් (sinhala.news.lk) පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වන නවතම පුවත්. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
+    loading: "sinhala.news.lk වෙතින් නවතම නිල පුවත් ලබා ගනිමින්...",
+    aiBadge: "සජීවී නිල පුවත් — sinhala.news.lk",
+    verifiedGov: "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව",
     readMore: "සම්පූර්ණයෙන් කියවන්න",
-    visitArticleCta: "නිල පිටුවට පිවිසෙන්න",
-    loadMore: "තවත් නිවේදන පෙන්වන්න",
+    visitArticleCta: "sinhala.news.lk හි බලන්න",
+    loadMore: "තවත් පුවත් පෙන්වන්න",
     showingCount: "පෙන්වන ගණන",
-    keyTakeaways: "වැදගත් උපදෙස් සහ පියවර",
     close: "වසන්න",
-    emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
+    emptyCategory: "මෙම අංශය සඳහා පුවත් දැනට නොමැත. 'සියල්ල' බලන්න.",
+    emptyFeed: "දැනට පුවත් ලබාගැනීමට නොහැකි විය. පහත බොත්තමෙන් කෙලින්ම sinhala.news.lk වෙත පිවිසෙන්න:",
+    visitPortalDirect: "sinhala.news.lk නිල වෙබ් අඩවියට පිවිසෙන්න",
     categories: {
       all: "සියල්ල",
-      exams: "විභාග හා ප්‍රතිඵල",
-      jobs_gazette: "රජයේ රැකියා හා ගැසට්",
+      exams: "විභාග හා අධ්‍යාපන",
+      jobs_gazette: "රැකියා හා ගැසට්",
       identity: "හැඳුනුම්පත් හා පාස්පෝට්",
-      transport: "ප්‍රවාහන හා DMT",
-      welfare_finance: "සුබසාධන හා EPF",
-      notices: "පොදු නිවේදන",
+      transport: "ප්‍රවාහන",
+      welfare_finance: "සුබසාධන හා ආර්ථික",
+      notices: "රාජ්‍ය නිවේදන",
     },
   },
   ta: {
-    title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள் (கடந்த 30 நாட்கள்)",
+    title: "அதிகாரப்பூர்வ அரசாங்க செய்திகள் (அரசாங்க தகவல் திணைக்களம் - tamil.news.lk)",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரசு தளங்களிலிருந்து 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படும் செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
-    loading: "கடந்த 30 நாட்களின் .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
-    aiBadge: "30-நாள் .gov.lk செய்திகள்",
-    verifiedGov: "அதிகாரப்பூர்வ அரசு மூலம்",
+      "அரசாங்க தகவல் திணைக்களத்தின் உத்தியோகபூர்வ இணையதளத்திலிருந்து (tamil.news.lk) 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படும் செய்திகள்.",
+    loading: "tamil.news.lk இலிருந்து சமீபத்திய செய்திகளைப் பெறுகிறது...",
+    aiBadge: "நேரடி செய்திகள் — tamil.news.lk",
+    verifiedGov: "அரசாங்க தகவல் திணைக்களம்",
     readMore: "முழுமையாகப் படிக்க",
-    visitArticleCta: "அதிகாரப்பூர்வ பக்கத்திற்குச் செல்ல",
-    loadMore: "மேலும் அறிவிப்புகளைக் காட்டு",
+    visitArticleCta: "tamil.news.lk இல் திறக்க",
+    loadMore: "மேலும் செய்திகளைக் காட்டு",
     showingCount: "காட்டப்படுபவை",
-    keyTakeaways: "முக்கிய அறிவுறுத்தல்கள் & படிகள்",
     close: "மூடு",
-    emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
+    emptyCategory: "இந்தப் பிரிவில் தற்போது செய்திகள் இல்லை.",
+    emptyFeed: "தற்போது செய்திகளைப் பெற முடியவில்லை. கீழே உள்ள இணைப்பின் மூலம் நேரடியாகப் பார்க்கவும்:",
+    visitPortalDirect: "tamil.news.lk இணையதளத்திற்குச் செல்ல",
     categories: {
       all: "அனைத்தும்",
-      exams: "பரீட்சை முடிவுகள்",
-      jobs_gazette: "அரச வேலைகள் & வர்த்தமானி",
+      exams: "பரீட்சை & கல்வி",
+      jobs_gazette: "வேலைவாய்ப்பு & வர்த்தமானி",
       identity: "அடையாள அட்டை & கடவுச்சீட்டு",
-      transport: "போக்குவரத்து & DMT",
-      welfare_finance: "நலன்புரி & EPF",
-      notices: "பொது அறிவிப்புகள்",
+      transport: "போக்குவரத்து",
+      welfare_finance: "நலன்புரி & பொருளாதாரம்",
+      notices: "அரச அறிவிப்புகள்",
     },
   },
 };
 
-function sortLatestFirst(items: MultiLangNewsItem[]): MultiLangNewsItem[] {
-  return [...items].sort((a, b) => {
-    const ta = Date.parse(a.date) || 0;
-    const tb = Date.parse(b.date) || 0;
-    return tb - ta;
-  });
-}
-
 export function GovNewsSection({ language }: GovNewsSectionProps) {
-  const [bundleItems, setBundleItems] = useState<MultiLangNewsItem[]>([]);
+  const [feeds, setFeeds] = useState<{
+    en: DirectNewsItem[];
+    si: DirectNewsItem[];
+    ta: DirectNewsItem[];
+  }>({ en: [], si: [], ta: [] });
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -158,7 +159,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     };
   }, [selectedNewsId]);
 
-  const fetchFromServerAndStore = async (silentBackground = false) => {
+  const fetchDirectFeeds = async (silentBackground = false) => {
     if (!isOnline) {
       setLoading(false);
       return;
@@ -173,24 +174,35 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         cache: "no-store",
       });
       if (res.ok) {
-        const data = (await res.json()) as { items?: MultiLangNewsItem[] };
-        const validItems = Array.isArray(data.items)
-          ? sortLatestFirst(data.items)
-          : [];
-        if (validItems.length > 0) {
-          setBundleItems(validItems);
+        const data = (await res.json()) as {
+          en?: DirectNewsItem[];
+          si?: DirectNewsItem[];
+          ta?: DirectNewsItem[];
+        };
+        const nextFeeds = {
+          en: Array.isArray(data.en) ? data.en : [],
+          si: Array.isArray(data.si) ? data.si : [],
+          ta: Array.isArray(data.ta) ? data.ta : [],
+        };
+
+        if (
+          nextFeeds.en.length > 0 ||
+          nextFeeds.si.length > 0 ||
+          nextFeeds.ta.length > 0
+        ) {
+          setFeeds(nextFeeds);
           if (typeof window !== "undefined") {
             try {
-              const payload: StoredNewsBundle = {
+              const payload: StoredDirectNews = {
                 savedAt: Date.now(),
-                items: validItems,
+                ...nextFeeds,
               };
               localStorage.setItem(
-                NEWS_BUNDLE_STORAGE_KEY,
+                DIRECT_NEWS_STORAGE_KEY,
                 JSON.stringify(payload)
               );
             } catch {
-              // ignore quota error
+              // ignore storage quota
             }
           }
         }
@@ -208,60 +220,52 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
     if (typeof window !== "undefined") {
       try {
-        const raw = localStorage.getItem(NEWS_BUNDLE_STORAGE_KEY);
+        const raw = localStorage.getItem(DIRECT_NEWS_STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw) as StoredNewsBundle;
+          const parsed = JSON.parse(raw) as StoredDirectNews;
           if (
             parsed &&
-            Array.isArray(parsed.items) &&
-            parsed.items.length > 0
+            ((parsed.en && parsed.en.length > 0) ||
+              (parsed.si && parsed.si.length > 0) ||
+              (parsed.ta && parsed.ta.length > 0))
           ) {
-            setBundleItems(sortLatestFirst(parsed.items));
+            setFeeds({
+              en: parsed.en || [],
+              si: parsed.si || [],
+              ta: parsed.ta || [],
+            });
             setLoading(false);
             hasCached = true;
-            const ageMs = Date.now() - (parsed.savedAt || 0);
-            isStale = ageMs >= AUTO_REFRESH_INTERVAL_MS;
+            isStale =
+              Date.now() - (parsed.savedAt || 0) >= AUTO_REFRESH_INTERVAL_MS;
           }
         }
       } catch {
-        // ignore storage parse error
+        // ignore parse error
       }
     }
 
     if (!hasCached) {
-      void fetchFromServerAndStore(false);
+      void fetchDirectFeeds(false);
     } else if (isStale) {
-      void fetchFromServerAndStore(true);
+      void fetchDirectFeeds(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnline]);
 
   useEffect(() => {
     setVisibleCount(6);
-  }, [category]);
+  }, [category, language]);
 
-  const localizedList = useMemo(
-    () =>
-      bundleItems.map((item) => {
-        const content = item[language] || item.en;
-        return {
-          id: item.id,
-          category: item.category,
-          date: item.date,
-          source: item.source,
-          url: item.url,
-          title: content.title,
-          summary: content.summary,
-          articleBody: content.articleBody,
-          keyPoints: content.keyPoints,
-        };
-      }),
-    [bundleItems, language]
-  );
+  const activeList = useMemo(() => {
+    const chosen = feeds[language];
+    if (chosen && chosen.length > 0) return chosen;
+    return feeds.en || [];
+  }, [feeds, language]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<"all" | NewsCategory, number> = {
-      all: localizedList.length,
+      all: activeList.length,
       exams: 0,
       jobs_gazette: 0,
       identity: 0,
@@ -269,24 +273,24 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       welfare_finance: 0,
       notices: 0,
     };
-    for (const item of localizedList) {
+    for (const item of activeList) {
       if (counts[item.category] !== undefined) {
         counts[item.category] += 1;
       }
     }
     return counts;
-  }, [localizedList]);
+  }, [activeList]);
 
   const filtered =
     category === "all"
-      ? localizedList
-      : localizedList.filter((i) => i.category === category);
+      ? activeList
+      : activeList.filter((i) => i.category === category);
 
   const displayedItems = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
 
   const selectedNews =
-    localizedList.find((i) => i.id === selectedNewsId) || null;
+    activeList.find((i) => i.id === selectedNewsId) || null;
 
   const categoryKeys: Array<"all" | NewsCategory> = [
     "all",
@@ -297,6 +301,13 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     "welfare_finance",
     "notices",
   ];
+
+  const portalDirectUrl =
+    language === "si"
+      ? "https://news.lk"
+      : language === "ta"
+        ? "https://news.lk"
+        : "https://news.lk";
 
   const readerOverlay =
     selectedNews && mounted
@@ -345,7 +356,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>
-                    {t.verifiedGov}: <strong>{selectedNews.source}</strong>
+                    {t.verifiedGov} — <strong>{selectedNews.source}</strong>
                   </span>
                 </div>
               </div>
@@ -363,28 +374,9 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                   ))}
                 </div>
 
-                {selectedNews.keyPoints && selectedNews.keyPoints.length > 0 && (
-                  <div className="rounded-2xl border border-amber-200/70 bg-amber-50/50 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8D153A] dark:text-amber-400">
-                      {t.keyTakeaways}
-                    </h4>
-                    <ul className="mt-2.5 space-y-2">
-                      {selectedNews.keyPoints.map((pt, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200 sm:text-sm"
-                        >
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
                 <div className="rounded-2xl border border-stone-200/80 bg-stone-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {t.verifiedGov} — Direct Link
+                    {selectedNews.source} — Official Article Link
                   </p>
                   <a
                     href={selectedNews.url}
@@ -452,7 +444,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — ගබඩා කර ඇති පුවත් පෙන්වයි."
               : language === "ta"
                 ? "இணைய இணைப்பு இல்லை — சேமிக்கப்பட்ட செய்திகள் காட்டப்படுகின்றன."
-                : "Offline Mode — Showing stored trilingual official notices."}
+                : "Offline Mode — Showing saved official news from news.lk."}
           </span>
         </div>
       )}
@@ -519,6 +511,21 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       {loading ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
           {t.loading}
+        </div>
+      ) : activeList.length === 0 ? (
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            {t.emptyFeed}
+          </p>
+          <a
+            href={portalDirectUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-sm"
+          >
+            {t.visitPortalDirect}
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
