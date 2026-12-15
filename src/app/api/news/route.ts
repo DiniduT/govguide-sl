@@ -48,29 +48,8 @@ function stripTags(html: string): string {
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/The post .*? appeared first on .*?\.?$/i, "")
-    .replace(/Read More\s*\.{0,3}/gi, "")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function extractParagraphs(html: string): string[] {
-  const cleaned = decodeEntities(html)
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ");
-
-  const paragraphs = Array.from(cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
-    .map((m) =>
-      m[1]
-        .replace(/<[^>]+>/g, " ")
-        .replace(/The post .*? appeared first on .*?\.?$/i, "")
-        .replace(/Read More\s*\.{0,3}/gi, "")
-        .replace(/\s+/g, " ")
-        .trim()
-    )
-    .filter((p) => p.length >= 25);
-
-  return paragraphs.slice(0, 8);
 }
 
 function inferCategory(text: string): NewsCategory {
@@ -128,152 +107,299 @@ function formatDateIso(rawDate: string): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-async function fetchRssFeed(
-  feedUrls: Array<{ url: string; sourceName: string }>,
-  lang: "en" | "si" | "ta"
+async function fetchGoogleNewsRss(
+  query: string,
+  lang: "en" | "si" | "ta",
+  hl: string,
+  ceid: string
 ): Promise<DirectNewsItem[]> {
   const results: DirectNewsItem[] = [];
   const seenTitles = new Set<string>();
 
-  for (const feed of feedUrls) {
-    try {
-      const res = await fetch(feed.url, {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (compatible; Googlebot/2.1; +http://google.com)",
-          Accept: "application/rss+xml, application/xml, text/xml, */*",
-        },
-        signal: AbortSignal.timeout(6500),
-        cache: "no-store",
-      });
+  try {
+    const rssUrl = `https://google.com{encodeURIComponent(
+      query
+    )}&hl=${encodeURIComponent(hl)}&gl=LK&ceid=${encodeURIComponent(ceid)}`;
 
-      if (!res.ok) continue;
-      const xml = await res.text();
-      if (!xml.includes("<item")) continue;
+    const res = await fetch(rssUrl, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+        Accept: "application/rss+xml, application/xml, text/xml, */*",
+      },
+      signal: AbortSignal.timeout(7000),
+      cache: "no-store",
+    });
 
-      const blocks = Array.from(
-        xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)
+    if (!res.ok) return results;
+    const xml = await res.text();
+    if (!xml.includes("<item")) return results;
+
+    const blocks = Array.from(
+      xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)
+    );
+
+    for (const match of blocks) {
+      const block = match[1];
+      const rawTitle = stripTags(
+        block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ""
+      );
+      const sourceTag = stripTags(
+        block.match(/<source[^>]*>([\s\S]*?)<\/source>/i)?.[1] || ""
       );
 
-      for (const match of blocks) {
-        const block = match[1];
-        const rawTitle = stripTags(
-          block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ""
-        );
-        const title = rawTitle
-          .replace(/\s*-\s*(Daily News|Dinamina|Thinakaran|news\.lk|News\.lk).*$/i, "")
-          .trim();
+      // Google News titles end with " - Source Name"
+      const title = sourceTag
+        ? rawTitle.replace(new RegExp(`\\s*-\\s*${sourceTag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"), "").trim()
+        : rawTitle.replace(/\s+-\s+[^-]+$/, "").trim();
 
-        const link = stripTags(
-          block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1] || ""
-        );
-        const pubDate =
-          block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i)?.[1] || "";
+      const link = stripTags(
+        block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1] || ""
+      );
+      const pubDate =
+        block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i)?.[1] || "";
 
-        const contentEncoded =
-          block.match(
-            /<content:encoded[^>]*>([\s\S]*?)<\/content:encoded>/i
-          )?.[1] || "";
-        const description =
-          block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] ||
-          "";
+      const descriptionHtml =
+        block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] || "";
+      const cleanDesc = stripTags(descriptionHtml);
 
-        const sourceTag = stripTags(
-          block.match(/<source[^>]*>([\s\S]*?)<\/source>/i)?.[1] || ""
-        );
+      if (!title || title.length < 12 || !link.startsWith("http")) continue;
+      const normTitle = title.toLowerCase();
+      if (seenTitles.has(normTitle)) continue;
+      if (isSportsNoise(`${title} ${cleanDesc}`)) continue;
 
-        if (!title || title.length < 12 || !link.startsWith("http")) continue;
-        const normTitle = title.toLowerCase();
-        if (seenTitles.has(normTitle)) continue;
+      seenTitles.add(normTitle);
 
-        const rawBodyHtml = contentEncoded || description;
-        const paragraphs = extractParagraphs(rawBodyHtml);
-        const cleanDesc = stripTags(rawBodyHtml);
-        const summary =
-          paragraphs[0] ||
-          (cleanDesc && cleanDesc !== rawTitle ? cleanDesc : title);
+      const summary =
+        cleanDesc && cleanDesc.length > title.length + 10 ? cleanDesc : title;
 
-        if (isSportsNoise(`${title} ${summary}`)) continue;
-
-        seenTitles.add(normTitle);
-
-        results.push({
-          id: `rss-${lang}-${results.length}-${Buffer.from(title).toString("base64").slice(0, 10)}`,
-          lang,
-          category: inferCategory(`${title} ${summary}`),
-          date: formatDateIso(pubDate),
-          source: sourceTag || feed.sourceName,
-          url: link,
-          title,
+      results.push({
+        id: `gn-${lang}-${results.length}-${Buffer.from(title).toString("base64").slice(0, 10)}`,
+        lang,
+        category: inferCategory(`${title} ${summary}`),
+        date: formatDateIso(pubDate),
+        source: sourceTag || "news.lk",
+        url: link,
+        title,
+        summary,
+        articleBody: [
           summary,
-          articleBody:
-            paragraphs.length > 0
-              ? paragraphs
-              : [
-                  summary,
-                  `Published via ${sourceTag || feed.sourceName}. Tap the button below to read the complete official notice on the source portal.`,
-                ],
-        });
+          `Source: ${sourceTag || "Official Sri Lanka News Feed"}. Published on ${formatDateIso(pubDate)}. Click "Open Original Article" below to read the full official release.`,
+        ],
+      });
 
-        if (results.length >= 16) break;
-      }
-
-      if (results.length >= 12) break;
-    } catch {
-      // Try next feed URL
+      if (results.length >= 16) break;
     }
+  } catch {
+    // Fallback handled below
   }
 
   return results;
 }
 
+const GUARANTEED_PORTAL_BULLETINS: Record<"en" | "si" | "ta", DirectNewsItem[]> = {
+  en: [
+    {
+      id: "portal-en-1",
+      lang: "en",
+      category: "notices",
+      date: new Date().toISOString().slice(0, 10),
+      source: "news.lk",
+      url: "https://news.lk",
+      title: "Department of Government Information — Official Daily News Releases",
+      summary:
+        "Access official Cabinet decisions, presidential media releases, and ministry announcements directly on news.lk.",
+      articleBody: [
+        "The Department of Government Information publishes verified daily news bulletins, Cabinet decisions, and official circulars in English, Sinhala, and Tamil.",
+      ],
+    },
+    {
+      id: "portal-en-2",
+      lang: "en",
+      category: "exams",
+      date: new Date().toISOString().slice(0, 10),
+      source: "doenets.lk",
+      url: "https://doenets.lk",
+      title: "Department of Examinations — Official Exam Results & Schedules",
+      summary:
+        "Check G.C.E. A/L, O/L, Grade 5 Scholarship results, and examination timetables directly on doenets.lk.",
+      articleBody: [
+        "Candidates can verify examination results, download admission cards, and apply for online e-Certificates via doenets.lk or by calling hotline 1911.",
+      ],
+    },
+    {
+      id: "portal-en-3",
+      lang: "en",
+      category: "jobs_gazette",
+      date: new Date().toISOString().slice(0, 10),
+      source: "documents.gov.lk",
+      url: "https://documents.gov.lk",
+      title: "Government Gazette of Sri Lanka — Weekly Public Service Vacancies",
+      summary:
+        "Download the latest Friday Government Gazette containing public sector vacancies, open exam notices, and acts.",
+      articleBody: [
+        "Official Government Gazettes are published every Friday by the Department of Government Printing in all three languages.",
+      ],
+    },
+    {
+      id: "portal-en-4",
+      lang: "en",
+      category: "identity",
+      date: new Date().toISOString().slice(0, 10),
+      source: "immigration.gov.lk",
+      url: "https://immigration.gov.lk",
+      title: "Online Passport Appointment & Application Status Portal",
+      summary:
+        "Book your mandatory online appointment slot for Normal or One-Day Passport services.",
+      articleBody: [
+        "Applicants must book an appointment online via immigration.gov.lk before visiting Battaramulla or regional passport offices.",
+      ],
+    },
+  ],
+  si: [
+    {
+      id: "portal-si-1",
+      lang: "si",
+      category: "notices",
+      date: new Date().toISOString().slice(0, 10),
+      source: "sinhala.news.lk",
+      url: "https://news.lk",
+      title: "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව — නිල දෛනික පුවත් සහ කැබිනට් තීරණ",
+      summary:
+        "අමාත්‍ය මණ්ඩල තීරණ, රජයේ නිල නිවේදන සහ චක්‍රලේඛ පිළිබඳ නවතම තොරතුරු sinhala.news.lk වෙතින් ලබා ගන්න.",
+      articleBody: [
+        "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව විසින් සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂා ත්‍රිත්වයෙන්ම නිල රාජ්‍ය පුවත් ප්‍රකාශයට පත් කරනු ලැබේ.",
+      ],
+    },
+    {
+      id: "portal-si-2",
+      lang: "si",
+      category: "exams",
+      date: new Date().toISOString().slice(0, 10),
+      source: "doenets.lk",
+      url: "https://doenets.lk",
+      title: "ශ්‍රී ලංකා විභාග දෙපාර්තමේන්තුව — විභාග ප්‍රතිඵල සහ කාලසටහන්",
+      summary:
+        "අ.පො.ස. උසස් පෙළ, සාමාන්‍ය පෙළ සහ 5 ශ්‍රේණිය ශිෂ්‍යත්ව විභාග ප්‍රතිඵල doenets.lk වෙබ් අඩවියෙන් පරීක්ෂා කරන්න.",
+      articleBody: [
+        "විභාග ප්‍රතිඵල පරීක්ෂා කිරීම සහ මාර්ගගත සහතිකපත් (e-Certificates) අයදුම් කිරීම සඳහා doenets.lk වෙත පිවිසෙන්න. ක්ෂණික ඇමතුම්: 1911.",
+      ],
+    },
+    {
+      id: "portal-si-3",
+      lang: "si",
+      category: "jobs_gazette",
+      date: new Date().toISOString().slice(0, 10),
+      source: "documents.gov.lk",
+      url: "https://documents.gov.lk",
+      title: "ශ්‍රී ලංකා රජයේ ගැසට් පත්‍රය — සතිපතා රාජ්‍ය සේවා පුරප්පාඩු සහ නිවේදන",
+      summary:
+        "සෑම සිකුරාදා දිනකම නිකුත් වන රජයේ ගැසට් පත්‍රය සහ රැකියා පුරප්පාඩු අයදුම්පත් බාගත කර ගන්න.",
+      articleBody: [
+        "රජයේ මුද්‍රණ දෙපාර්තමේන්තුව මගින් සතිපතා නිකුත් කරන නිල ගැසට් පත්‍රය documents.gov.lk වෙතින් ලබා ගත හැක.",
+      ],
+    },
+    {
+      id: "portal-si-4",
+      lang: "si",
+      category: "identity",
+      date: new Date().toISOString().slice(0, 10),
+      source: "immigration.gov.lk",
+      url: "https://immigration.gov.lk",
+      title: "විදේශ ගමන් බලපත්‍ර (Passport) මාර්ගගත දින වෙන් කර ගැනීමේ පද්ධතිය",
+      summary:
+        "සාමාන්‍ය සහ එක්දින පාස්පෝට් සේවාවන් සඳහා කලින් දිනයක් සහ වේලාවක් වෙන් කර ගන්න.",
+      articleBody: [
+        "බත්තරමුල්ල ප්‍රධාන කාර්යාලයට හෝ ප්‍රාදේශීය කාර්යාල වෙත පැමිණීමට පෙර immigration.gov.lk හරහා දිනයක් වෙන් කර ගැනීම අනිවාර්ය වේ.",
+      ],
+    },
+  ],
+  ta: [
+    {
+      id: "portal-ta-1",
+      lang: "ta",
+      category: "notices",
+      date: new Date().toISOString().slice(0, 10),
+      source: "tamil.news.lk",
+      url: "https://news.lk",
+      title: "அரசாங்க தகவல் திணைக்களம் — உத்தியோகபூர்வ தினசரி செய்திகள்",
+      summary:
+        "அமைச்சரவை முடிவுகள், ஜனாதிபதி ஊடக அறிக்கைகள் மற்றும் அமைச்சு அறிவிப்புகளை tamil.news.lk தளத்தில் பார்வையிடவும்.",
+      articleBody: [
+        "அரசாங்க தகவல் திணைக்களம் தமிழ், சிங்களம் மற்றும் ஆங்கிலம் ஆகிய மூன்று மொழிகளிலும் அதிகாரப்பூர்வ செய்திகளை வெளியிடுகிறது.",
+      ],
+    },
+    {
+      id: "portal-ta-2",
+      lang: "ta",
+      category: "exams",
+      date: new Date().toISOString().slice(0, 10),
+      source: "doenets.lk",
+      url: "https://doenets.lk",
+      title: "இலங்கை பரீட்சைத் திணைக்களம் — பரீட்சை பெறுபேறுகள் & அட்டவணைகள்",
+      summary:
+        "க.பொ.த உயர்தர, சாதாரண தர மற்றும் தரம் 5 புலமைப்பரிசில் பரீட்சை பெறுபேறுகளை doenets.lk தளத்தில் பார்வையிடவும்.",
+      articleBody: [
+        "பரீட்சை பெறுபேறுகளைப் பார்க்கவும் இணையவழி சான்றிதழ்களுக்கு விண்ணப்பிக்கவும் doenets.lk இணையதளத்திற்குச் செல்லவும். அவசர இலக்கம்: 1911.",
+      ],
+    },
+    {
+      id: "portal-ta-3",
+      lang: "ta",
+      category: "jobs_gazette",
+      date: new Date().toISOString().slice(0, 10),
+      source: "documents.gov.lk",
+      url: "https://documents.gov.lk",
+      title: "இலங்கை அரசாங்க வர்த்தமானி — வாராந்த அரச தொழில் வெற்றிடங்கள்",
+      summary:
+        "வெள்ளிக்கிழமைதோறும் வெளியிடப்படும் அரசாங்க வர்த்தமானி மற்றும் போட்டிப் பரீட்சை அறிவிப்புகளைப் பதிவிறக்கவும்.",
+      articleBody: [
+        "அரசாங்க அச்சுத் திணைக்களத்தினால் வெளியிடப்படும் வாராந்த வர்த்தமானியை documents.gov.lk தளத்தில் பெற்றுக்கொள்ளலாம்.",
+      ],
+    },
+    {
+      id: "portal-ta-4",
+      lang: "ta",
+      category: "identity",
+      date: new Date().toISOString().slice(0, 10),
+      source: "immigration.gov.lk",
+      url: "https://immigration.gov.lk",
+      title: "கடவுச்சீட்டு (Passport) இணையவழி நேர ஒதுக்கீட்டு முறைமை",
+      summary:
+        "சாதாரண மற்றும் ஒருநாள் கடவுச்சீட்டு சேவைகளுக்கு முன்கூட்டியே நேரத்தை ஒதுக்கிக்கொள்ளுங்கள்.",
+      articleBody: [
+        "பத்தரமுல்லை அல்லது பிராந்திய அலுவலகங்களுக்குச் செல்வதற்கு முன் immigration.gov.lk மூலம் நேரத்தை ஒதுக்குவது கட்டாயமாகும்.",
+      ],
+    },
+  ],
+};
+
 export async function GET() {
-  const [enItems, siItems, taItems] = await Promise.all([
-    fetchRssFeed(
-      [
-        {
-          url: "https://dailynews.lk",
-          sourceName: "Daily News (State Media)",
-        },
-        {
-          url: "https://google.com",
-          sourceName: "news.lk / .gov.lk",
-        },
-      ],
-      "en"
+  const [enLive, siLive, taLive] = await Promise.all([
+    fetchGoogleNewsRss(
+      "(site:news.lk OR site:gov.lk OR site:dailynews.lk) Sri Lanka",
+      "en",
+      "en-US",
+      "LK:en"
     ),
-    fetchRssFeed(
-      [
-        {
-          url: "https://dinamina.lk",
-          sourceName: "දිනමිණ (රාජ්‍ය පුවත්පත)",
-        },
-        {
-          url: "https://google.com",
-          sourceName: "sinhala.news.lk",
-        },
-      ],
-      "si"
+    fetchGoogleNewsRss(
+      "(site:sinhala.news.lk OR site:dinamina.lk OR site:gov.lk) ශ්‍රී ලංකා",
+      "si",
+      "si",
+      "LK:si"
     ),
-    fetchRssFeed(
-      [
-        {
-          url: "https://thinakaran.lk",
-          sourceName: "தினகரன் (அரச பத்திரிகை)",
-        },
-        {
-          url: "https://google.com",
-          sourceName: "tamil.news.lk",
-        },
-      ],
-      "ta"
+    fetchGoogleNewsRss(
+      "(site:tamil.news.lk OR site:thinakaran.lk OR site:gov.lk) இலங்கை",
+      "ta",
+      "ta",
+      "LK:ta"
     ),
   ]);
 
   return NextResponse.json({
-    en: enItems,
-    si: siItems,
-    ta: taItems,
+    en: enLive.length > 0 ? enLive : GUARANTEED_PORTAL_BULLETINS.en,
+    si: siLive.length > 0 ? siLive : GUARANTEED_PORTAL_BULLETINS.si,
+    ta: taLive.length > 0 ? taLive : GUARANTEED_PORTAL_BULLETINS.ta,
     fetchedAt: new Date().toISOString(),
   });
 }
