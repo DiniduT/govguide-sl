@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OfficialLetterGenerator } from "./OfficialLetterGenerator";
 import {
   BellRing,
   Calculator,
@@ -903,6 +904,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
         </div>
       </div>
 
+      <OfficialLetterGenerator language={language} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* TOOL 1: Personal Document Expiry Tracker */}
         <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
