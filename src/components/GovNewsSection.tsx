@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
-  Loader2,
   Newspaper,
   RefreshCw,
   ShieldCheck,
@@ -17,19 +16,13 @@ import {
 } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { Language } from "@/lib/types";
-import type { NewsCategory, NewsItem } from "@/app/api/news/route";
+import type { MultiLangNewsItem, NewsCategory } from "@/app/api/news/route";
 
 interface GovNewsSectionProps {
   language: Language;
 }
 
-interface FullArticleState {
-  title: string;
-  articleBody: string[];
-  keyPoints: string[];
-}
-
-const NEWS_CACHE_PREFIX = "govguide_news_lang_v11_";
+const NEWS_BUNDLE_STORAGE_KEY = "govguide_trilingual_news_30d_v1";
 
 const COPY: Record<
   Language,
@@ -38,7 +31,6 @@ const COPY: Record<
     subtitle: string;
     refresh: string;
     loading: string;
-    loadingFullArticle: string;
     aiBadge: string;
     verifiedGov: string;
     readMore: string;
@@ -48,18 +40,16 @@ const COPY: Record<
     keyTakeaways: string;
     close: string;
     emptyCategory: string;
-    defaultBullets: string[];
     categories: Record<"all" | NewsCategory, string>;
   }
 > = {
   en: {
-    title: "Official Government Notices & Updates",
+    title: "Official Government Notices & Updates (Last 30 Days)",
     subtitle:
-      "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals. Tap any card to read full details.",
-    refresh: "Refresh Feed",
-    loading: "Fetching verified .gov.lk notices...",
-    loadingFullArticle: "Loading complete official article...",
-    aiBadge: "Verified .gov.lk Feed",
+      "Verified announcements from .gov.lk, doenets.lk, news.lk & official state portals stored in English, Sinhala & Tamil. Tap any card to read full details.",
+    refresh: "Refresh Latest News",
+    loading: "Fetching latest 30-day .gov.lk notices in all 3 languages...",
+    aiBadge: "30-Day Verified .gov.lk Feed",
     verifiedGov: "Official State Source",
     readMore: "Read full notice",
     visitArticleCta: "Open Official Page",
@@ -67,11 +57,7 @@ const COPY: Record<
     showingCount: "Showing",
     keyTakeaways: "Key Instructions & Action Steps",
     close: "Close",
-    emptyCategory: "No recent updates in this category right now. Check All Updates.",
-    defaultBullets: [
-      "Verify circular numbers, deadlines, and official documents on the linked .gov.lk portal.",
-      "For general assistance or confirmation, contact the Government Information Center on 1919.",
-    ],
+    emptyCategory: "No updates in this category right now. Check All Updates.",
     categories: {
       all: "All Updates",
       exams: "Exams & Results",
@@ -83,13 +69,12 @@ const COPY: Record<
     },
   },
   si: {
-    title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම්",
+    title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම් (පසුගිය දින 30)",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් පමණක් තහවුරු කළ පුවත්. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
-    refresh: "යාවත්කාලීන කරන්න",
-    loading: "තහවුරු කළ .gov.lk නිල නිවේදන සිංහලෙන් ලබා ගනිමින්...",
-    loadingFullArticle: "සම්පූර්ණ නිල ලිපිය පූරණය වෙමින්...",
-    aiBadge: "තහවුරු කළ .gov.lk පුවත්",
+      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් ලබාගත් නවතම නිවේදන. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
+    refresh: "නව පුවත් ලබාගන්න",
+    loading: "පසුගිය දින 30 තුළ නිකුත් වූ නිල නිවේදන ලබා ගනිමින්...",
+    aiBadge: "දින 30 නිල .gov.lk පුවත්",
     verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
     readMore: "සම්පූර්ණයෙන් කියවන්න",
     visitArticleCta: "නිල පිටුවට පිවිසෙන්න",
@@ -98,10 +83,6 @@ const COPY: Record<
     keyTakeaways: "වැදගත් උපදෙස් සහ පියවර",
     close: "වසන්න",
     emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
-    defaultBullets: [
-      "අදාළ නිල .gov.lk වෙබ් පිටුවට පිවිස චක්‍රලේඛ අංක, අවසන් දින සහ ලේඛන තහවුරු කරගන්න.",
-      "වැඩිදුර තොරතුරු සඳහා රාජ්‍ය තොරතුරු කේන්ද්‍රය (1919) අමතන්න.",
-    ],
     categories: {
       all: "සියල්ල",
       exams: "විභාග හා ප්‍රතිඵල",
@@ -113,13 +94,12 @@ const COPY: Record<
     },
   },
   ta: {
-    title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள்",
+    title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள் (கடந்த 30 நாட்கள்)",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரசு தளங்களிலிருந்து பெறப்பட்ட செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
-    refresh: "புதுப்பிக்கவும்",
-    loading: "சரிபார்க்கப்பட்ட .gov.lk அறிவிப்புகளை தமிழில் பெறுகிறது...",
-    loadingFullArticle: "முழுமையான அதிகாரப்பூர்வ கட்டுரை ஏற்றப்படுகிறது...",
-    aiBadge: "சரிபார்க்கப்பட்ட .gov.lk செய்திகள்",
+      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரசு தளங்களிலிருந்து பெறப்பட்ட சமீபத்திய செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
+    refresh: "புதிய செய்திகளைப் பெறுக",
+    loading: "கடந்த 30 நாட்களின் .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
+    aiBadge: "30-நாள் .gov.lk செய்திகள்",
     verifiedGov: "அதிகாரப்பூர்வ அரசு மூலம்",
     readMore: "முழுமையாகப் படிக்க",
     visitArticleCta: "அதிகாரப்பூர்வ பக்கத்திற்குச் செல்ல",
@@ -128,10 +108,6 @@ const COPY: Record<
     keyTakeaways: "முக்கிய அறிவுறுத்தல்கள் & படிகள்",
     close: "மூடு",
     emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
-    defaultBullets: [
-      "அதிகாரப்பூர்வ .gov.lk பக்கத்தில் சுற்றறிக்கை எண்கள் மற்றும் இறுதித் திகதிகளைச் சரிபார்க்கவும்.",
-      "மேலதிக தகவல்களுக்கு அரசாங்க தகவல் நிலையத்தை (1919) தொடர்பு கொள்ளவும்.",
-    ],
     categories: {
       all: "அனைத்தும்",
       exams: "பரீட்சை முடிவுகள்",
@@ -145,13 +121,7 @@ const COPY: Record<
 };
 
 export function GovNewsSection({ language }: GovNewsSectionProps) {
-  const [itemsByLang, setItemsByLang] = useState<
-    Partial<Record<Language, NewsItem[]>>
-  >({});
-  const [fullArticlesCache, setFullArticlesCache] = useState<
-    Record<string, FullArticleState>
-  >({});
-  const [loadingArticle, setLoadingArticle] = useState(false);
+  const [bundleItems, setBundleItems] = useState<MultiLangNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -160,7 +130,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const isOnline = useOnlineStatus();
 
   const t = COPY[language] || COPY.en;
-  const activeItems = itemsByLang[language] || [];
 
   useEffect(() => {
     setMounted(true);
@@ -180,19 +149,14 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     };
   }, [selectedNewsId]);
 
-  const fetchNewsForLanguage = async (
-    targetLang: Language,
-    forceRefresh = false
-  ) => {
-    const cacheKey = `${NEWS_CACHE_PREFIX}${targetLang}`;
-
+  const loadTrilingualNews = async (forceRefresh = false) => {
     if (!forceRefresh && typeof window !== "undefined") {
       try {
-        const saved = localStorage.getItem(cacheKey);
+        const saved = localStorage.getItem(NEWS_BUNDLE_STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved) as NewsItem[];
+          const parsed = JSON.parse(saved) as MultiLangNewsItem[];
           if (Array.isArray(parsed) && parsed.length > 0) {
-            setItemsByLang((prev) => ({ ...prev, [targetLang]: parsed }));
+            setBundleItems(parsed);
             setLoading(false);
             return;
           }
@@ -209,18 +173,23 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
     setLoading(true);
     try {
-      const res = await fetch(`/api/news?lang=${targetLang}&t=${Date.now()}`, {
+      const res = await fetch(`/api/news?t=${Date.now()}`, {
         cache: "no-store",
       });
       if (res.ok) {
-        const data = (await res.json()) as { items?: NewsItem[] };
-        const cleanItems = Array.isArray(data.items) ? data.items : [];
-        setItemsByLang((prev) => ({ ...prev, [targetLang]: cleanItems }));
-        if (typeof window !== "undefined" && cleanItems.length > 0) {
-          try {
-            localStorage.setItem(cacheKey, JSON.stringify(cleanItems));
-          } catch {
-            // ignore quota errors
+        const data = (await res.json()) as { items?: MultiLangNewsItem[] };
+        const validItems = Array.isArray(data.items) ? data.items : [];
+        if (validItems.length > 0) {
+          setBundleItems(validItems);
+          if (typeof window !== "undefined") {
+            try {
+              localStorage.setItem(
+                NEWS_BUNDLE_STORAGE_KEY,
+                JSON.stringify(validItems)
+              );
+            } catch {
+              // ignore quota error
+            }
           }
         }
       }
@@ -232,61 +201,36 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   };
 
   useEffect(() => {
-    void fetchNewsForLanguage(language, false);
+    void loadTrilingualNews(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     setVisibleCount(6);
   }, [category]);
 
-  useEffect(() => {
-    if (!selectedNewsId || !isOnline) return;
-    const baseItem = activeItems.find((i) => i.id === selectedNewsId);
-    if (!baseItem) return;
-
-    const fullKey = `${baseItem.url}::${language}`;
-    if (fullArticlesCache[fullKey]) return;
-
-    let cancelled = false;
-    setLoadingArticle(true);
-
-    fetch("/api/news/article", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        url: baseItem.url,
-        title: baseItem.title,
-        summary: baseItem.summary,
-        articleBody: baseItem.articleBody,
-        keyPoints: baseItem.keyPoints,
-        source: baseItem.source,
-        date: baseItem.date,
-        language,
+  const localizedList = useMemo(
+    () =>
+      bundleItems.map((item) => {
+        const content = item[language] || item.en;
+        return {
+          id: item.id,
+          category: item.category,
+          date: item.date,
+          source: item.source,
+          url: item.url,
+          title: content.title,
+          summary: content.summary,
+          articleBody: content.articleBody,
+          keyPoints: content.keyPoints,
+        };
       }),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: FullArticleState | null) => {
-        if (!cancelled && data && data.title) {
-          setFullArticlesCache((prev) => ({
-            ...prev,
-            [fullKey]: data,
-          }));
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoadingArticle(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedNewsId, language, activeItems, isOnline, fullArticlesCache]);
+    [bundleItems, language]
+  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<"all" | NewsCategory, number> = {
-      all: activeItems.length,
+      all: localizedList.length,
       exams: 0,
       jobs_gazette: 0,
       identity: 0,
@@ -294,28 +238,24 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       welfare_finance: 0,
       notices: 0,
     };
-    for (const item of activeItems) {
+    for (const item of localizedList) {
       if (counts[item.category] !== undefined) {
         counts[item.category] += 1;
       }
     }
     return counts;
-  }, [activeItems]);
+  }, [localizedList]);
 
   const filtered =
     category === "all"
-      ? activeItems
-      : activeItems.filter((i) => i.category === category);
+      ? localizedList
+      : localizedList.filter((i) => i.category === category);
 
   const displayedItems = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
 
   const selectedNews =
-    activeItems.find((i) => i.id === selectedNewsId) || null;
-
-  const expandedArticle = selectedNews
-    ? fullArticlesCache[`${selectedNews.url}::${language}`]
-    : undefined;
+    localizedList.find((i) => i.id === selectedNewsId) || null;
 
   const categoryKeys: Array<"all" | NewsCategory> = [
     "all",
@@ -355,12 +295,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                       <Calendar className="h-3.5 w-3.5" />
                       {selectedNews.date}
                     </span>
-                    {loadingArticle && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                        <Loader2 className="h-3 w-3 animate-spin" />
-                        {t.loadingFullArticle}
-                      </span>
-                    )}
                   </div>
 
                   <button
@@ -374,7 +308,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 </div>
 
                 <h3 className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-slate-900 dark:text-white">
-                  {expandedArticle?.title || selectedNews.title}
+                  {selectedNews.title}
                 </h3>
 
                 <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -387,13 +321,10 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
               <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-7 sm:py-5 space-y-5">
                 <div className="space-y-3.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
-                  {(expandedArticle?.articleBody &&
-                  expandedArticle.articleBody.length > 0
-                    ? expandedArticle.articleBody
-                    : selectedNews.articleBody &&
-                        selectedNews.articleBody.length > 0
-                      ? selectedNews.articleBody
-                      : [selectedNews.summary]
+                  {(selectedNews.articleBody &&
+                  selectedNews.articleBody.length > 0
+                    ? selectedNews.articleBody
+                    : [selectedNews.summary]
                   ).map((paragraph, index) => (
                     <p key={index} className="leading-7">
                       {paragraph}
@@ -401,29 +332,24 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                   ))}
                 </div>
 
-                <div className="rounded-2xl border border-amber-200/70 bg-amber-50/50 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
-                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8D153A] dark:text-amber-400">
-                    {t.keyTakeaways}
-                  </h4>
-                  <ul className="mt-2.5 space-y-2">
-                    {(expandedArticle?.keyPoints &&
-                    expandedArticle.keyPoints.length > 0
-                      ? expandedArticle.keyPoints
-                      : selectedNews.keyPoints &&
-                          selectedNews.keyPoints.length > 0
-                        ? selectedNews.keyPoints
-                        : t.defaultBullets
-                    ).map((pt, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200 sm:text-sm"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {selectedNews.keyPoints && selectedNews.keyPoints.length > 0 && (
+                  <div className="rounded-2xl border border-amber-200/70 bg-amber-50/50 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8D153A] dark:text-amber-400">
+                      {t.keyTakeaways}
+                    </h4>
+                    <ul className="mt-2.5 space-y-2">
+                      {selectedNews.keyPoints.map((pt, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200 sm:text-sm"
+                        >
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 <div className="rounded-2xl border border-stone-200/80 bg-stone-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -468,7 +394,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   return (
     <section className="space-y-5">
-      {/* Header Banner */}
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -491,7 +416,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
         <button
           type="button"
-          onClick={() => void fetchNewsForLanguage(language, true)}
+          onClick={() => void loadTrilingualNews(true)}
           disabled={!isOnline || loading}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -505,15 +430,14 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>
             {language === "si"
-              ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — කලින් සුරැකි පුවත් පෙන්වයි."
+              ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — ගබඩා කර ඇති පුවත් පෙන්වයි."
               : language === "ta"
                 ? "இணைய இணைப்பு இல்லை — சேமிக்கப்பட்ட செய்திகள் காட்டப்படுகின்றன."
-                : "Offline Mode — Showing previously saved official government notices."}
+                : "Offline Mode — Showing stored trilingual official notices."}
           </span>
         </div>
       )}
 
-      {/* Single-Line Category Bar */}
       <div className="relative flex items-center gap-1.5 rounded-2xl border border-stone-200/80 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
         <button
           type="button"
@@ -573,7 +497,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </button>
       </div>
 
-      {/* News Grid */}
       {loading ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
           {t.loading}
