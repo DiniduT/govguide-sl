@@ -1402,6 +1402,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
             ) : (
               <button
                 type="button"
+                aria-label="Sign In"
                 onClick={() => setAuthModalOpen(true)}
                 className="inline-flex items-center gap-1.5 rounded-2xl bg-civic-maroon px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark"
               >
