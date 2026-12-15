@@ -140,16 +140,25 @@ export function OfficialLetterGenerator({
     const win = window.open("", "_blank", "width=800,height=900");
     if (!win) return;
     const escaped = generatedLetter
+      .replace(/\*\*/g, "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
     win.document.write(`<!DOCTYPE html>
 <html>
 <head>
-  <title>Official Letter — GovGuide</title>
+  <title></title>
   <style>
-    body { font-family: "Times New Roman", serif; padding: 48px; line-height: 1.7; font-size: 14pt; color: #111; white-space: pre-wrap; }
-    @media print { body { padding: 24px; } }
+    @page { size: A4; margin: 0; }
+    body {
+      font-family: "Times New Roman", Georgia, serif;
+      margin: 0;
+      padding: 22mm 24mm;
+      line-height: 1.55;
+      font-size: 12pt;
+      color: #111;
+      white-space: pre-wrap;
+    }
   </style>
 </head>
 <body>${escaped}</body>

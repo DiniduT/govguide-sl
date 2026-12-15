@@ -52,28 +52,28 @@ export async function POST(req: Request) {
       year: "numeric",
     });
 
-    const langInstruction =
+    const langRules =
       language === "si"
-        ? "Write the entire formal Sri Lankan government request letter in polite, official Sinhala (සිංහල රාජ්‍ය ලිපි ශෛලියෙන්)."
+        ? `LANGUAGE RULE: Write ONLY in formal Sinhala. Do NOT include any English or Tamil words. End ONLY with "මෙයට විශ්වාසී,".`
         : language === "ta"
-          ? "Write the entire formal Sri Lankan government request letter in polite, official Tamil (இலங்கை அரச உத்தியோகபூர்வ கடித நடையில்)."
-          : "Write the entire formal Sri Lankan government request letter in polite, official Sri Lankan administrative English.";
+          ? `LANGUAGE RULE: Write ONLY in formal Tamil. Do NOT include any English or Sinhala words. End ONLY with "தங்கள் உண்மையுள்ள,".`
+          : `LANGUAGE RULE: Write ONLY in formal Sri Lankan administrative English. Do NOT include any Sinhala or Tamil words. End ONLY with "Yours faithfully,".`;
 
     const systemPrompt = `You are an expert Sri Lankan public administration secretary.
-${langInstruction}
+${langRules}
 
-Format the letter cleanly with:
-1. Sender's Name, Address, NIC Number, and Date (${today}) at the top.
-2. Recipient's Official Title & Office (${recipient}) in Sri Lanka.
-3. Clear Subject Line.
-4. Polite salutation and formal body clearly explaining the request.
-5. Closing ("Yours faithfully," / "මෙයට විශ්වාසී," / "தங்கள் உண்மையுள்ள,") with signature space and Name.
+STRICT FORMATTING RULES:
+1. Do NOT use any Markdown symbols like ** or ## or __ anywhere in the letter. Use plain text only.
+2. Top left: Sender's Name, Address, NIC Number, and Date (${today}).
+3. Below that: Recipient's Official Title & Office (${recipient}) in Sri Lanka.
+4. Clear Subject line (plain text, no asterisks).
+5. Polite salutation and concise formal body (2–3 short paragraphs so it fits cleanly on a single A4 page).
+6. Single closing matching the selected language ONLY, followed by signature line and Sender's Name.
+7. Return ONLY the letter text. No commentary, no code blocks.`;
 
-Return ONLY the final letter text ready to print or copy. Do not add markdown code blocks, thinking tags, or extra commentary.`;
-
-    const userPrompt = `Details provided by citizen:
-- Recipient Office/Officer: ${recipient}
-- Purpose / Request: ${purpose}
+    const userPrompt = `Citizen Details:
+- Recipient: ${recipient}
+- Purpose: ${purpose}
 - Full Name: ${fullName || "[Your Full Name]"}
 - NIC Number: ${nic || "[Your NIC Number]"}
 - Address: ${address || "[Your Address]"}
@@ -88,14 +88,15 @@ Return ONLY the final letter text ready to print or copy. Do not add markdown co
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt },
           ],
-          temperature: 0.25,
-          max_completion_tokens: 2048,
+          temperature: 0.2,
+          max_completion_tokens: 1500,
         });
 
         const raw = (completion.choices?.[0]?.message?.content || "")
           .replace(/<think>[\s\S]*?<\/think>/gi, "")
           .replace(/^```[a-z]*\s*/i, "")
           .replace(/```$/i, "")
+          .replace(/\*\*/g, "")
           .trim();
 
         if (raw) {
