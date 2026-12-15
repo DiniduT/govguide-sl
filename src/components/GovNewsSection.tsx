@@ -4,38 +4,248 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowRight,
-  Calendar,
   ChevronDown,
   ExternalLink,
   Newspaper,
   ShieldCheck,
-  WifiOff,
   X,
 } from "lucide-react";
-import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { Language } from "@/lib/types";
-import type { DirectNewsItem, NewsCategory } from "@/app/api/news/route";
+
+export type NewsCategory =
+  | "exams"
+  | "jobs_gazette"
+  | "identity"
+  | "transport"
+  | "welfare_finance"
+  | "notices";
 
 interface GovNewsSectionProps {
   language: Language;
 }
 
-interface StoredDirectNews {
-  savedAt: number;
-  en: DirectNewsItem[];
-  si: DirectNewsItem[];
-  ta: DirectNewsItem[];
+interface LocalizedEntry {
+  title: string;
+  summary: string;
+  articleBody: string[];
 }
 
-const DIRECT_NEWS_STORAGE_KEY = "govguide_native_rss_v5";
-const AUTO_REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
+interface OfficialBulletin {
+  id: string;
+  category: NewsCategory;
+  source: string;
+  url: string;
+  en: LocalizedEntry;
+  si: LocalizedEntry;
+  ta: LocalizedEntry;
+}
+
+const OFFICIAL_BULLETINS: OfficialBulletin[] = [
+  {
+    id: "gov-news-lk",
+    category: "notices",
+    source: "news.lk",
+    url: "https://news.lk",
+    en: {
+      title: "Department of Government Information — Official State News Portal",
+      summary:
+        "Official daily government news releases, Cabinet decisions, presidential media statements, and ministry notices in English, Sinhala, and Tamil.",
+      articleBody: [
+        "The Department of Government Information publishes verified daily news bulletins, weekly Cabinet decisions, and official state announcements via news.lk.",
+        "Tap the button below to browse the latest official releases directly on the Government Information portal.",
+      ],
+    },
+    si: {
+      title: "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව — නිල රාජ්‍ය පුවත් ද්වාරය",
+      summary:
+        "අමාත්‍ය මණ්ඩල තීරණ, ජනාධිපති මාධ්‍ය නිවේදන, සහ අමාත්‍යාංශ නිල නිවේදන සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂා ත්‍රිත්වයෙන්ම ලබා ගන්න.",
+      articleBody: [
+        "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව විසින් සතිපතා කැබිනට් තීරණ සහ දෛනික නිල රාජ්‍ය ප්‍රවෘත්ති news.lk වෙබ් අඩවිය හරහා ප්‍රකාශයට පත් කරනු ලැබේ.",
+        "පහත බොත්තම ඔබා නිල පුවත් වෙබ් අඩවියට පිවිස නවතම නිවේදන කියවන්න.",
+      ],
+    },
+    ta: {
+      title: "அரசாங்க தகவல் திணைக்களம் — உத்தியோகபூர்வ அரச செய்தித் தளம்",
+      summary:
+        "அமைச்சரவை முடிவுகள், ஜனாதிபதி ஊடக அறிக்கைகள் மற்றும் அமைச்சு அறிவிப்புகளை தமிழ், சிங்களம் மற்றும் ஆங்கிலத்தில் பார்வையிடவும்.",
+      articleBody: [
+        "அரசாங்க தகவல் திணைக்களம் வாராந்த அமைச்சரவை முடிவுகள் மற்றும் தினசரி அரசாங்க செய்திகளை news.lk தளத்தில் வெளியிடுகிறது.",
+        "கீழே உள்ள பொத்தானை அழுத்தி உத்தியோகபூர்வ செய்தித் தளத்திற்குச் செல்லவும்.",
+      ],
+    },
+  },
+  {
+    id: "gov-doenets",
+    category: "exams",
+    source: "doenets.lk",
+    url: "https://doenets.lk",
+    en: {
+      title: "Department of Examinations — Exam Results, Timetables & e-Certificates",
+      summary:
+        "Check G.C.E. A/L, O/L, and Grade 5 Scholarship results online, download admission cards, and apply for certified e-Certificates.",
+      articleBody: [
+        "The Department of Examinations of Sri Lanka provides online verification for G.C.E. Advanced Level (A/L), Ordinary Level (O/L), and Grade 5 Scholarship results.",
+        "Candidates can also download examination calendars and request certified online e-Certificates via doenets.lk or call hotline 1911.",
+      ],
+    },
+    si: {
+      title: "ශ්‍රී ලංකා විභාග දෙපාර්තමේන්තුව — විභාග ප්‍රතිඵල සහ කාලසටහන්",
+      summary:
+        "අ.පො.ස. උසස් පෙළ (A/L), සාමාන්‍ය පෙළ (O/L) සහ 5 ශ්‍රේණිය ශිෂ්‍යත්ව විභාග ප්‍රතිඵල පරීක්ෂා කිරීම සහ මාර්ගගත සහතිකපත් අයදුම් කිරීම.",
+      articleBody: [
+        "ශ්‍රී ලංකා විභාග දෙපාර්තමේන්තුව මගින් පවත්වනු ලබන සියලුම ජාතික විභාගවල ප්‍රතිඵල සහ විභාග කාලසටහන් doenets.lk වෙබ් අඩවියෙන් ලබා ගත හැක.",
+        "මාර්ගගත විභාග සහතිකපත් (e-Certificates) අයදුම් කිරීමටත් හැකියාව ඇත. ක්ෂණික ඇමතුම් අංකය: 1911.",
+      ],
+    },
+    ta: {
+      title: "இலங்கை பரீட்சைத் திணைக்களம் — பரீட்சை பெறுபேறுகள் & அட்டவணைகள்",
+      summary:
+        "க.பொ.த உயர்தர (A/L), சாதாரண தர (O/L) மற்றும் தரம் 5 புலமைப்பரிசில் பரீட்சை பெறுபேறுகள் மற்றும் இணையவழி சான்றிதழ்களைப் பெறுங்கள்.",
+      articleBody: [
+        "இலங்கை பரீட்சைத் திணைக்களத்தினால் நடத்தப்படும் தேசிய பரீட்சைகளின் பெறுபேறுகள் மற்றும் அட்டவணைகளை doenets.lk தளத்தில் பார்வையிடலாம்.",
+        "இணையவழி சான்றிதழ்களுக்கு (e-Certificates) விண்ணப்பிக்கவும் முடியும். அவசர இலக்கம்: 1911.",
+      ],
+    },
+  },
+  {
+    id: "gov-gazette",
+    category: "jobs_gazette",
+    source: "documents.gov.lk",
+    url: "https://documents.gov.lk",
+    en: {
+      title: "Sri Lanka Weekly Government Gazette — Public Service Vacancies & Notices",
+      summary:
+        "Download the official Friday Government Gazette containing public sector job vacancies, open competitive exam notices, and specimen forms.",
+      articleBody: [
+        "The Department of Government Printing publishes the official Gazette of the Democratic Socialist Republic of Sri Lanka every Friday.",
+        "Check Part I (Section IIA) for government job vacancies, open competitive examination notices, and official application closing dates.",
+      ],
+    },
+    si: {
+      title: "ශ්‍රී ලංකා රජයේ ගැසට් පත්‍රය — සතිපතා රාජ්‍ය සේවා පුරප්පාඩු සහ නිවේදන",
+      summary:
+        "සෑම සිකුරාදා දිනකම නිකුත් වන නිල රජයේ ගැසට් පත්‍රය, රාජ්‍ය සේවා රැකියා පුරප්පාඩු සහ තරග විභාග අයදුම්පත් බාගත කර ගන්න.",
+      articleBody: [
+        "රජයේ මුද්‍රණ දෙපාර්තමේන්තුව මගින් සෑම සිකුරාදා දිනකම සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂාවලින් නිල ගැසට් පත්‍රය නිකුත් කරනු ලැබේ.",
+        "රජයේ රැකියා පුරප්පාඩු සහ විභාග නිවේදන සඳහා ගැසට් පත්‍රයේ I වැනි කොටසේ (IIA) ඡේදය පරීක්ෂා කරන්න.",
+      ],
+    },
+    ta: {
+      title: "இலங்கை அரசாங்க வர்த்தமானி — வாராந்த அரச தொழில் வெற்றிடங்கள்",
+      summary:
+        "வெள்ளிக்கிழமைதோறும் வெளியிடப்படும் அரசாங்க வர்த்தமானி, அரச தொழில் வெற்றிடங்கள் மற்றும் போட்டிப் பரீட்சை அறிவிப்புகளைப் பதிவிறக்கவும்.",
+      articleBody: [
+        "அரசாங்க அச்சுத் திணைக்களம் ஒவ்வொரு வெள்ளிக்கிழமையும் தமிழ், சிங்களம் மற்றும் ஆங்கில மொழிகளில் அரசாங்க வர்த்தமானியை வெளியிடுகிறது.",
+        "அரச வேலைவாய்ப்பு மற்றும் பரீட்சை அறிவிப்புகளுக்கு வர்த்தமானியின் பகுதி I (பிரிவு IIA) ஐப் பார்க்கவும்.",
+      ],
+    },
+  },
+  {
+    id: "gov-passport",
+    category: "identity",
+    source: "immigration.gov.lk",
+    url: "https://immigration.gov.lk",
+    en: {
+      title: "Online Passport Appointment Reservation — Department of Immigration & Emigration",
+      summary:
+        "Reserve your mandatory date and time slot online before visiting Battaramulla or regional offices for Normal or One-Day Passport service.",
+      articleBody: [
+        "All applicants applying for a new Sri Lankan passport or renewal must reserve an online appointment slot prior to visiting the Department of Immigration and Emigration.",
+        "Obtain an ICAO-certified studio photo receipt before attending your appointment. Hotline: 1962.",
+      ],
+    },
+    si: {
+      title: "විදේශ ගමන් බලපත්‍ර (Passport) මාර්ගගත දින වෙන් කර ගැනීම",
+      summary:
+        "සාමාන්‍ය සහ එක්දින පාස්පෝට් සේවාවන් සඳහා බත්තරමුල්ල හෝ ප්‍රාදේශීය කාර්යාල වෙත පැමිණීමට පෙර මාර්ගගතව දිනයක් වෙන් කර ගන්න.",
+      articleBody: [
+        "නව විදේශ ගමන් බලපත්‍රයක් ලබා ගැනීමට හෝ අලුත් කිරීමට පැමිණෙන සියලුම අයදුම්කරුවන් කලින් මාර්ගගතව දිනයක් වෙන් කර ගැනීම අනිවාර්ය වේ.",
+        "පැමිණීමට පෙර අනුමත ඡායාරූප ශාලාවකින් ICAO ඡායාරූප රිසිට්පත ලබා ගන්න. ක්ෂණික ඇමතුම්: 1962.",
+      ],
+    },
+    ta: {
+      title: "கடவுச்சீட்டு (Passport) இணையவழி நேர ஒதுக்கீட்டு முறைமை",
+      summary:
+        "சாதாரண மற்றும் ஒருநாள் கடவுச்சீட்டு சேவைகளுக்கு பத்தரமுல்லை அல்லது பிராந்திய அலுவலகங்களுக்குச் செல்வதற்கு முன் நேரத்தை ஒதுக்குங்கள்.",
+      articleBody: [
+        "புதிய கடவுச்சீட்டு பெற அல்லது புதுப்பிக்க விண்ணப்பிப்பவர்கள் முன்கூட்டியே இணையவழியில் நேரத்தை ஒதுக்குவது கட்டாயமாகும்.",
+        "அங்கீகரிக்கப்பட்ட புகைப்பட நிலையத்திலிருந்து ICAO புகைப்பட ரசீதைப் பெற்றுக்கொள்ளவும். அவசர இலக்கம்: 1962.",
+      ],
+    },
+  },
+  {
+    id: "gov-ntmi-dmt",
+    category: "transport",
+    source: "ntmi.lk",
+    url: "https://ntmi.lk",
+    en: {
+      title: "Driving License Medical Appointment (NTMI) & Motor Traffic Services",
+      summary:
+        "Book your mandatory National Transport Medical Institute (NTMI) medical fitness certificate online prior to driving license issuance or renewal.",
+      articleBody: [
+        "Applicants for a new driving license or renewal must obtain a medical fitness certificate from the National Transport Medical Institute (NTMI).",
+        "Booking an appointment online via ntmi.lk avoids queues at Nugegoda, Werahera, and district branches. Hotline: 225.",
+      ],
+    },
+    si: {
+      title: "රියදුරු බලපත්‍ර වෛද්‍ය සහතික (NTMI) මාර්ගගත දින වෙන් කිරීම",
+      summary:
+        "නව රියදුරු බලපත්‍රයක් ලබා ගැනීමට හෝ අලුත් කිරීමට අවශ්‍ය ජාතික ප්‍රවාහන වෛද්‍ය ආයතනයේ (NTMI) වෛද්‍ය පරීක්ෂණය සඳහා දිනයක් වෙන් කර ගන්න.",
+      articleBody: [
+        "රියදුරු බලපත්‍ර අයදුම් කිරීමට සහ අලුත් කිරීමට ජාතික ප්‍රවාහන වෛද්‍ය ආයතනයේ (NTMI) වෛද්‍ය යෝග්‍යතා සහතිකය අනිවාර්ය වේ.",
+        "ntmi.lk හරහා කලින් දිනයක් වෙන් කර ගැනීමෙන් පෝලිම් වලින් තොරව සේවාව ලබා ගත හැක. ක්ෂණික ඇමතුම්: 225.",
+      ],
+    },
+    ta: {
+      title: "சாரதி அனுமதிப்பத்திர மருத்துவச் சான்றிதழ் (NTMI) நேர ஒதுக்கீடு",
+      summary:
+        "புதிய சாரதி அனுமதிப்பத்திரம் பெற அல்லது புதுப்பிக்க தேசிய போக்குவரத்து மருத்துவ நிறுவனத்தின் (NTMI) மருத்துவப் பரிசோதனைக்கு நேரத்தை ஒதுக்குங்கள்.",
+      articleBody: [
+        "சாரதி அனுமதிப்பத்திரத்திற்கு விண்ணப்பிக்கவும் புதுப்பிக்கவும் NTMI மருத்துவத் தகுதிச் சான்றிதழ் கட்டாயமாகும்.",
+        "ntmi.lk மூலம் முன்கூட்டியே நேரத்தை ஒதுக்கி வரிசைகளைத் தவிர்க்கலாம். அவசர இலக்கம்: 225.",
+      ],
+    },
+  },
+  {
+    id: "gov-aswesuma",
+    category: "welfare_finance",
+    source: "wbb.gov.lk",
+    url: "https://wbb.gov.lk",
+    en: {
+      title: "Aswesuma Welfare Benefit Status & Beneficiary Portal",
+      summary:
+        "Verify Aswesuma welfare allowance eligibility, household payment status, and appeal updates online through the Welfare Benefits Board.",
+      articleBody: [
+        "Citizens can check their Aswesuma household selection status and monthly allowance category directly on the Welfare Benefits Board portal.",
+        "Enter your Household Reference Number or NIC on wbb.gov.lk or call hotline 1924 for assistance.",
+      ],
+    },
+    si: {
+      title: "අස්වැසුම සුබසාධන ප්‍රතිලාභ තත්ත්වය පරීක්ෂා කිරීමේ ද්වාරය",
+      summary:
+        "අස්වැසුම සුබසාධන දීමනා සුදුසුකම්, ගෙවීම් තත්ත්වය සහ අභියාචනා යාවත්කාලීන කිරීම් සුබසාධක ප්‍රතිලාභ මණ්ඩල වෙබ් අඩවියෙන් පරීක්ෂා කරන්න.",
+      articleBody: [
+        "සුබසාධක ප්‍රතිලාභ මණ්ඩලයේ (wbb.gov.lk) නිල වෙබ් අඩවියට පිවිස ඔබගේ ගෘහ ඒකක අංකය හෝ හැඳුනුම්පත් අංකය ඇතුළත් කර අස්වැසුම තත්ත්වය පරීක්ෂා කළ හැක.",
+        "වැඩි විස්තර සඳහා 1924 ක්ෂණික ඇමතුම් අංකය අමතන්න.",
+      ],
+    },
+    ta: {
+      title: "அஸ்வெசும நலன்புரி கொடுப்பனவு நிலை & பயனாளர் தளம்",
+      summary:
+        "அஸ்வெசும நலன்புரி கொடுப்பனவு தகுதி, கொடுப்பனவு நிலை மற்றும் மேல்முறையீட்டு விவரங்களை நலன்புரி நன்மைகள் சபை தளத்தில் சரிபார்க்கவும்.",
+      articleBody: [
+        "நலன்புரி நன்மைகள் சபையின் (wbb.gov.lk) இணையதளத்தில் உங்கள் குடும்பக் குறிப்பு இலக்கம் அல்லது அடையாள அட்டை இலக்கத்தை உள்ளிட்டு அஸ்வெசும நிலையை அறியலாம்.",
+        "மேலதிக விவரங்களுக்கு 1924 என்ற அவசர இலக்கத்தை அழைக்கவும்.",
+      ],
+    },
+  },
+];
 
 const COPY: Record<
   Language,
   {
     title: string;
     subtitle: string;
-    loading: string;
     aiBadge: string;
     verifiedGov: string;
     readMore: string;
@@ -44,51 +254,43 @@ const COPY: Record<
     showingCount: string;
     close: string;
     emptyCategory: string;
-    emptyFeed: string;
-    visitPortalDirect: string;
     categories: Record<"all" | NewsCategory, string>;
   }
 > = {
   en: {
-    title: "Official Sri Lanka State News (Daily News & news.lk)",
+    title: "Official Sri Lanka Government News & Notices",
     subtitle:
-      "Direct native RSS news feed from Sri Lanka State Media (Daily News & news.lk). Auto-refreshes every 12 hours. Tap any card to read the full report.",
-    loading: "Loading latest official news...",
-    aiBadge: "Direct State RSS — Daily News & news.lk",
-    verifiedGov: "Official State Media",
-    readMore: "Read full news",
-    visitArticleCta: "Open Original Article",
-    loadMore: "Show More News",
+      "Browse verified Sri Lankan state announcements, exam notices, gazettes, and public service updates by category.",
+    aiBadge: "Official State Directory — .gov.lk & news.lk",
+    verifiedGov: "Verified Government Source",
+    readMore: "View details",
+    visitArticleCta: "Open Official Portal",
+    loadMore: "Show More",
     showingCount: "Showing",
     close: "Close",
-    emptyCategory: "No news in this category right now. Check All News.",
-    emptyFeed: "Could not load live feed right now. Open news.lk directly below:",
-    visitPortalDirect: "Visit Official news.lk Portal",
+    emptyCategory: "No notices in this category right now. Select All.",
     categories: {
-      all: "All News",
+      all: "All",
       exams: "Exams & Education",
       jobs_gazette: "Jobs & Gazette",
       identity: "NIC & Passport",
       transport: "Transport",
       welfare_finance: "Welfare & Economy",
-      notices: "State & General Notices",
+      notices: "State Notices",
     },
   },
   si: {
-    title: "නිල රාජ්‍ය පුවත් (දිනමිණ සහ රජයේ ප්‍රවෘත්ති)",
+    title: "නිල රාජ්‍ය පුවත් සහ නිවේදන",
     subtitle:
-      "ශ්‍රී ලංකා රාජ්‍ය මාධ්‍ය ආයතන (දිනමිණ / sinhala.news.lk) වෙතින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වන සජීවී පුවත්.",
-    loading: "නවතම නිල පුවත් ලබා ගනිමින්...",
-    aiBadge: "සජීවී රාජ්‍ය RSS — දිනමිණ & news.lk",
-    verifiedGov: "රාජ්‍ය මාධ්‍ය ආයතනය",
-    readMore: "සම්පූර්ණයෙන් කියවන්න",
-    visitArticleCta: "මුල් පුවත වෙත පිවිසෙන්න",
-    loadMore: "තවත් පුවත් පෙන්වන්න",
+      "රජයේ නිල නිවේදන, විභාග තොරතුරු, ගැසට් පත්‍ර සහ රාජ්‍ය සේවා යාවත්කාලීන කිරීම් අංශ අනුව පහසුවෙන් බලන්න.",
+    aiBadge: "නිල රාජ්‍ය ද්වාර — .gov.lk & news.lk",
+    verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
+    readMore: "විස්තර බලන්න",
+    visitArticleCta: "නිල වෙබ් අඩවියට පිවිසෙන්න",
+    loadMore: "තවත් පෙන්වන්න",
     showingCount: "පෙන්වන ගණන",
     close: "වසන්න",
-    emptyCategory: "මෙම අංශය සඳහා පුවත් දැනට නොමැත. 'සියල්ල' බලන්න.",
-    emptyFeed: "දැනට පුවත් ලබාගැනීමට නොහැකි විය. පහත බොත්තමෙන් sinhala.news.lk වෙත පිවිසෙන්න:",
-    visitPortalDirect: "sinhala.news.lk නිල වෙබ් අඩවියට පිවිසෙන්න",
+    emptyCategory: "මෙම අංශය සඳහා නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
     categories: {
       all: "සියල්ල",
       exams: "විභාග හා අධ්‍යාපන",
@@ -96,24 +298,21 @@ const COPY: Record<
       identity: "හැඳුනුම්පත් හා පාස්පෝට්",
       transport: "ප්‍රවාහන",
       welfare_finance: "සුබසාධන හා ආර්ථික",
-      notices: "රාජ්‍ය සහ පොදු පුවත්",
+      notices: "රාජ්‍ය නිවේදන",
     },
   },
   ta: {
-    title: "அதிகாரப்பூர்வ அரச செய்திகள் (தினகரன் & news.lk)",
+    title: "அதிகாரப்பூர்வ அரசாங்க செய்திகள் & அறிவிப்புகள்",
     subtitle:
-      "இலங்கை அரச ஊடகங்களிலிருந்து (தினகரன் / tamil.news.lk) 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படும் நேரடி செய்திகள்.",
-    loading: "சமீபத்திய அதிகாரப்பூர்வ செய்திகளைப் பெறுகிறது...",
-    aiBadge: "நேரடி அரச RSS — தினகரன் & news.lk",
-    verifiedGov: "அரச ஊடகம்",
-    readMore: "முழுமையாகப் படிக்க",
-    visitArticleCta: "மூலக் கட்டுரையைத் திறக்க",
-    loadMore: "மேலும் செய்திகளைக் காட்டு",
+      "அரசாங்க அறிவிப்புகள், பரீட்சை தகவல்கள், வர்த்தமானிகள் மற்றும் பொதுச் சேவை புதுப்பிப்புகளைப் பிரிவு வாரியாகப் பாருங்கள்.",
+    aiBadge: "அதிகாரப்பூர்வ அரசு தளம் — .gov.lk & news.lk",
+    verifiedGov: "உத்தியோகபூர்வ அரசு மூலம்",
+    readMore: "விவரங்களைப் பார்க்க",
+    visitArticleCta: "அதிகாரப்பூர்வ தளத்திற்குச் செல்ல",
+    loadMore: "மேலும் காட்டு",
     showingCount: "காட்டப்படுபவை",
     close: "மூடு",
-    emptyCategory: "இந்தப் பிரிவில் தற்போது செய்திகள் இல்லை.",
-    emptyFeed: "தற்போது செய்திகளைப் பெற முடியவில்லை. கீழே உள்ள இணைப்பின் மூலம் நேரடியாகப் பார்க்கவும்:",
-    visitPortalDirect: "tamil.news.lk இணையதளத்திற்குச் செல்ல",
+    emptyCategory: "இந்தப் பிரிவில் தற்போது அறிவிப்புகள் இல்லை.",
     categories: {
       all: "அனைத்தும்",
       exams: "பரீட்சை & கல்வி",
@@ -121,23 +320,16 @@ const COPY: Record<
       identity: "அடையாள அட்டை & கடவுச்சீட்டு",
       transport: "போக்குவரத்து",
       welfare_finance: "நலன்புரி & பொருளாதாரம்",
-      notices: "அரச & பொது செய்திகள்",
+      notices: "அரச அறிவிப்புகள்",
     },
   },
 };
 
 export function GovNewsSection({ language }: GovNewsSectionProps) {
-  const [feeds, setFeeds] = useState<{
-    en: DirectNewsItem[];
-    si: DirectNewsItem[];
-    ta: DirectNewsItem[];
-  }>({ en: [], si: [], ta: [] });
-  const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
   const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-  const isOnline = useOnlineStatus();
 
   const t = COPY[language] || COPY.en;
 
@@ -159,109 +351,26 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     };
   }, [selectedNewsId]);
 
-  const fetchDirectFeeds = async (silentBackground = false) => {
-    if (!isOnline) {
-      setLoading(false);
-      return;
-    }
-
-    if (!silentBackground) {
-      setLoading(true);
-    }
-
-    try {
-      const res = await fetch(`/api/news?t=${Date.now()}`, {
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const data = (await res.json()) as {
-          en?: DirectNewsItem[];
-          si?: DirectNewsItem[];
-          ta?: DirectNewsItem[];
-        };
-        const nextFeeds = {
-          en: Array.isArray(data.en) ? data.en : [],
-          si: Array.isArray(data.si) ? data.si : [],
-          ta: Array.isArray(data.ta) ? data.ta : [],
-        };
-
-        if (
-          nextFeeds.en.length > 0 ||
-          nextFeeds.si.length > 0 ||
-          nextFeeds.ta.length > 0
-        ) {
-          setFeeds(nextFeeds);
-          if (typeof window !== "undefined") {
-            try {
-              const payload: StoredDirectNews = {
-                savedAt: Date.now(),
-                ...nextFeeds,
-              };
-              localStorage.setItem(
-                DIRECT_NEWS_STORAGE_KEY,
-                JSON.stringify(payload)
-              );
-            } catch {
-              // ignore storage quota
-            }
-          }
-        }
-      }
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    let hasCached = false;
-    let isStale = true;
-
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem(DIRECT_NEWS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as StoredDirectNews;
-          if (
-            parsed &&
-            ((parsed.en && parsed.en.length > 0) ||
-              (parsed.si && parsed.si.length > 0) ||
-              (parsed.ta && parsed.ta.length > 0))
-          ) {
-            setFeeds({
-              en: parsed.en || [],
-              si: parsed.si || [],
-              ta: parsed.ta || [],
-            });
-            setLoading(false);
-            hasCached = true;
-            isStale =
-              Date.now() - (parsed.savedAt || 0) >= AUTO_REFRESH_INTERVAL_MS;
-          }
-        }
-      } catch {
-        // ignore parse error
-      }
-    }
-
-    if (!hasCached) {
-      void fetchDirectFeeds(false);
-    } else if (isStale) {
-      void fetchDirectFeeds(true);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOnline]);
-
   useEffect(() => {
     setVisibleCount(6);
-  }, [category, language]);
+  }, [category]);
 
-  const activeList = useMemo(() => {
-    const chosen = feeds[language];
-    if (chosen && chosen.length > 0) return chosen;
-    return feeds.en || [];
-  }, [feeds, language]);
+  const activeList = useMemo(
+    () =>
+      OFFICIAL_BULLETINS.map((item) => {
+        const localized = item[language] || item.en;
+        return {
+          id: item.id,
+          category: item.category,
+          source: item.source,
+          url: item.url,
+          title: localized.title,
+          summary: localized.summary,
+          articleBody: localized.articleBody,
+        };
+      }),
+    [language]
+  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<"all" | NewsCategory, number> = {
@@ -274,9 +383,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       notices: 0,
     };
     for (const item of activeList) {
-      if (counts[item.category] !== undefined) {
-        counts[item.category] += 1;
-      }
+      counts[item.category] += 1;
     }
     return counts;
   }, [activeList]);
@@ -302,13 +409,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     "notices",
   ];
 
-  const portalDirectUrl =
-    language === "si"
-      ? "https://news.lk"
-      : language === "ta"
-        ? "https://news.lk"
-        : "https://news.lk";
-
   const readerOverlay =
     selectedNews && mounted
       ? createPortal(
@@ -328,16 +428,10 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
               <div className="border-b border-stone-100 px-5 pt-3 pb-4 sm:px-7 sm:pt-6 sm:pb-5 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full bg-rose-50 px-3 py-1 font-bold text-[#8D153A] dark:bg-amber-400/15 dark:text-amber-300">
-                      {t.categories[selectedNews.category] ||
-                        selectedNews.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {selectedNews.date}
-                    </span>
-                  </div>
+                  <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-[#8D153A] dark:bg-amber-400/15 dark:text-amber-300">
+                    {t.categories[selectedNews.category] ||
+                      selectedNews.category}
+                  </span>
 
                   <button
                     type="button"
@@ -363,11 +457,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
               <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-7 sm:py-5 space-y-5">
                 <div className="space-y-3.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
-                  {(selectedNews.articleBody &&
-                  selectedNews.articleBody.length > 0
-                    ? selectedNews.articleBody
-                    : [selectedNews.summary]
-                  ).map((paragraph, index) => (
+                  {selectedNews.articleBody.map((paragraph, index) => (
                     <p key={index} className="leading-7">
                       {paragraph}
                     </p>
@@ -436,19 +526,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </p>
       </div>
 
-      {!isOnline && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-medium text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
-          <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          <span>
-            {language === "si"
-              ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — ගබඩා කර ඇති පුවත් පෙන්වයි."
-              : language === "ta"
-                ? "இணைய இணைப்பு இல்லை — சேமிக்கப்பட்ட செய்திகள் காட்டப்படுகின்றன."
-                : "Offline Mode — Showing saved official news."}
-          </span>
-        </div>
-      )}
-
       <div className="relative flex items-center gap-1.5 rounded-2xl border border-stone-200/80 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
         <button
           type="button"
@@ -508,26 +585,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </button>
       </div>
 
-      {loading ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-          {t.loading}
-        </div>
-      ) : activeList.length === 0 ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {t.emptyFeed}
-          </p>
-          <a
-            href={portalDirectUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-sm"
-          >
-            {t.visitPortalDirect}
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        </div>
-      ) : filtered.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
           {t.emptyCategory}
         </div>
@@ -558,10 +616,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span className="rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-civic-maroon dark:bg-slate-800 dark:text-amber-300">
                         {t.categories[item.category] || item.category}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {item.date}
                       </span>
                     </div>
                     <h3 className="mt-3 text-base font-bold leading-snug text-slate-900 transition group-hover:text-[#8D153A] dark:text-white dark:group-hover:text-amber-300">
