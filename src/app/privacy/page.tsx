@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p>
             GovGuide (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) operates{" "}
-            <strong>https://govguide-sl.vercel.app</strong>. We are an
+            <strong>https://govguide.app</strong>. We are an
             independent civic information platform created to help citizens of
             Sri Lanka understand public service requirements. We are not
             affiliated with, endorsed by, or an official agency of the

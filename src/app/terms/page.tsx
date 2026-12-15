@@ -38,7 +38,7 @@ export default function TermsPage() {
           </h2>
           <p>
             By accessing or using GovGuide (
-            <strong>https://govguide-sl.vercel.app</strong>), you agree to be
+            <strong>https://govguide.app</strong>), you agree to be
             bound by these Terms of Service. If you do not agree, please
             discontinue use of the platform.
           </p>

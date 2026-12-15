@@ -3,7 +3,7 @@ const config = {
   appName: "GovGuide SL",
   webDir: "out",
   server: {
-    url: "https://govguide-sl.vercel.app/",
+    url: "https://govguide.app/",
     cleartext: false,
     androidScheme: "https",
   },

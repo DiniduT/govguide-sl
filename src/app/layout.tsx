@@ -44,12 +44,15 @@ const hindMadurai = Hind_Madurai({
   variable: "--font-hind-ta",
 });
 
-const SITE_URL = "https://govguide-sl.vercel.app";
+const SITE_URL = "https://govguide.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   verification: {
-    google: "Citw3gyfzFSrUJBzo0-U12hOx7XUHhuNiMcuTIc0Vwc",
+    google: [
+      "mbyv-OE6CH0rF-wGzQxCyEZENpz3hM9s7s3ieY0VDIs",
+      "Citw3gyfzFSrUJBzo0-U12hOx7XUHhuNiMcuTIc0Vwc",
+    ],
   },
   title: {
     default:
@@ -60,7 +63,7 @@ export const metadata: Metadata = {
     "GovGuide is Sri Lanka's free trilingual AI-powered public service guide in English, Sinhala, and Tamil. Find verified .gov.lk document checklists, fees, forms, and office locations for NIC, Passport, Driving License, Birth Certificate, Police Clearance, Divisional Secretariat, Postal Codes, Holidays, and 1919 GIC support.",
   applicationName: "GovGuide",
   alternates: {
-    canonical: SITE_URL,
+    canonical: `${SITE_URL}/`,
   },
   robots: {
     index: true,
@@ -74,7 +77,6 @@ export const metadata: Metadata = {
     },
   },
   keywords: [
-    // Brand & Core Variations
     "GovGuide",
     "GovGuide SL",
     "GovGuide Sri Lanka",
@@ -85,8 +87,6 @@ export const metadata: Metadata = {
     "gov.lk guide",
     "gic.gov.lk",
     "1919 government information center Sri Lanka",
-
-    // Identity & Civil Registration (English)
     "NIC application Sri Lanka",
     "National Identity Card Sri Lanka documents",
     "DRP Sri Lanka NIC status",
@@ -96,16 +96,12 @@ export const metadata: Metadata = {
     "marriage certificate Sri Lanka registration",
     "death certificate Sri Lanka",
     "Registrar General Department Sri Lanka",
-
-    // Passport & Immigration
     "Sri Lanka passport documents",
     "Sri Lanka passport renewal online",
     "one day passport service Sri Lanka",
     "Department of Immigration and Emigration Sri Lanka",
     "all countries passport Sri Lanka fees",
     "dual citizenship Sri Lanka application",
-
-    // Driving License & Motor Traffic
     "driving license renewal Sri Lanka",
     "new driving license Sri Lanka documents",
     "DMT Sri Lanka appointment",
@@ -113,8 +109,6 @@ export const metadata: Metadata = {
     "NTMI medical certificate Sri Lanka",
     "vehicle revenue license Sri Lanka online",
     "vehicle transfer ownership Sri Lanka",
-
-    // Police, Legal & Certificates
     "police clearance certificate Sri Lanka online",
     "Grama Niladhari certificate Sri Lanka",
     "character certificate Sri Lanka",
@@ -122,8 +116,6 @@ export const metadata: Metadata = {
     "EPF ETF balance check Sri Lanka",
     "Aswesuma welfare Sri Lanka",
     "Samurdhi Sri Lanka",
-
-    // Local Offices, Tools & Utilities
     "Divisional Secretariat offices Sri Lanka",
     "DS office near me Sri Lanka",
     "Sri Lanka postal codes",
@@ -132,8 +124,6 @@ export const metadata: Metadata = {
     "Poya days Sri Lanka",
     "mercantile holidays Sri Lanka",
     "government gazette Sri Lanka",
-
-    // Sinhala High-Search Keywords
     "රාජ්‍ය සේවා ශ්‍රී ලංකා",
     "රාජ්‍ය සේවා මාර්ගෝපදේශය",
     "ජාතික හැඳුනුම්පත ලබා ගැනීම",
@@ -147,8 +137,6 @@ export const metadata: Metadata = {
     "තැපැල් කේත ශ්‍රී ලංකා",
     "රජයේ නිවාඩු දින",
     "රාජ්‍ය තොරතුරු කේන්ද්‍රය 1919",
-
-    // Tamil High-Search Keywords
     "இலங்கை அரச சேவைகள்",
     "தேசிய அடையாள அட்டை இலங்கை",
     "இலங்கை கடவுச்சீட்டு விண்ணப்பம்",
@@ -164,7 +152,7 @@ export const metadata: Metadata = {
     title: "GovGuide — Sri Lankan Government Service & Form Guide",
     description:
       "Step-by-step document checklists, official .gov.lk portals, fee breakdowns, DS offices, Postal Codes, Holidays, and AI assistant in Sinhala, Tamil, and English.",
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     siteName: "GovGuide",
     type: "website",
     locale: "en_LK",
@@ -217,13 +205,13 @@ export default function RootLayout({
                   "@id": `${SITE_URL}/#website`,
                   name: "GovGuide",
                   alternateName: ["GovGuide Sri Lanka", "GovGuide SL"],
-                  url: SITE_URL,
+                  url: `${SITE_URL}/`,
                   inLanguage: ["en", "si", "ta"],
                 },
                 {
                   "@type": "WebApplication",
                   name: "GovGuide",
-                  url: SITE_URL,
+                  url: `${SITE_URL}/`,
                   applicationCategory: "CitizenUtilityApplication",
                   operatingSystem: "Web, Android",
                   inLanguage: ["en", "si", "ta"],
