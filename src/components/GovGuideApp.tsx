@@ -1250,9 +1250,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <h1 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-lg">
-                    {t.appName}
-                  </h1>
+                  <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-lg">{t.appName}</span>
                   <span className="rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#00534E] dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                     LK .gov.lk
                   </span>
@@ -1283,9 +1281,7 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
                           : "Offices Closed"}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
-                  {t.tagline}
-                </p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 sm:text-xs">{t.tagline}</p>
               </div>
             </button>
           </div>

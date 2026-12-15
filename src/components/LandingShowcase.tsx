@@ -276,7 +276,7 @@ export function LandingShowcase({
               </span>
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="max-w-xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
               {t.heroDesc}
             </p>
 
@@ -296,7 +296,7 @@ export function LandingShowcase({
                 onClick={onOpenAI}
                 className="inline-flex items-center gap-2 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8D153A]/30 hover:text-[#8D153A] active:scale-[0.97] dark:border-slate-700 dark:bg-slate-800 dark:text-zinc-100 dark:hover:border-amber-400/40 dark:hover:text-amber-300"
               >
-                <Bot className="h-4 w-4 text-[#059669] dark:text-emerald-400" />
+                <Bot className="h-4 w-4 text-[#047857] dark:text-emerald-400" />
                 {t.aiBtn}
               </button>
 
@@ -310,17 +310,17 @@ export function LandingShowcase({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
               <span className="inline-flex items-center gap-1.5">
                 <Globe2 className="h-4 w-4 text-[#8D153A] dark:text-amber-400" />
                 {t.stat1}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#059669] dark:text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-[#047857] dark:text-emerald-400" />
                 {t.stat2}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-[#D97706] dark:text-amber-400" />
+                <ShieldCheck className="h-4 w-4 text-[#B45309] dark:text-amber-400" />
                 {t.stat3}
               </span>
             </div>
@@ -330,25 +330,25 @@ export function LandingShowcase({
           <div className="lg:col-span-5">
             <div className="rounded-2xl border border-stone-200/80 bg-[#FAF9F6] p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] dark:border-slate-800 dark:bg-[#0B0F19] dark:shadow-none dark:hover:border-amber-400/40">
               <div className="flex items-center justify-between">
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300">
                   {t.previewTag}
                 </span>
                 <CreditCard className="h-5 w-5 text-[#8D153A] dark:text-amber-400" />
               </div>
 
-              <h3 className="mt-3 text-lg font-bold text-zinc-900 dark:text-zinc-100">
+              <h2 className="mt-3 text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 {t.previewTitle}
-              </h3>
-              <div className="mt-0.5 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
+              </h2>
+              <div className="mt-0.5 flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
                 <span>{t.previewDocs}</span>
-                <span className="font-bold text-[#059669] dark:text-emerald-400">
+                <span className="font-bold text-[#047857] dark:text-emerald-400">
                   {previewCheckedCount}/{t.previewSteps.length}
                 </span>
               </div>
 
               <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-slate-800">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#059669] to-emerald-400 transition-all duration-300 ease-out"
+                  className="h-full rounded-full bg-gradient-to-r from-[#047857] to-emerald-500 transition-all duration-300 ease-out"
                   style={{ width: `${previewPct}%` }}
                 />
               </div>
@@ -368,16 +368,16 @@ export function LandingShowcase({
                       }
                       className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-all duration-200 active:scale-[0.98] ${
                         isDone
-                          ? "border-emerald-200 bg-emerald-50/80 text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200"
-                          : "border-stone-200/80 bg-white text-zinc-700 hover:border-[#8D153A]/30 dark:border-slate-800 dark:bg-[#131A2A] dark:text-zinc-200"
+                          ? "border-emerald-200 bg-emerald-50/80 text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+                          : "border-stone-200/80 bg-white text-zinc-800 hover:border-[#8D153A]/30 dark:border-slate-800 dark:bg-[#131A2A] dark:text-zinc-200"
                       }`}
                     >
                       {isDone ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669] animate-check-pop" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#047857] animate-check-pop" />
                       ) : (
-                        <Circle className="h-4 w-4 shrink-0 text-stone-300 dark:text-slate-600" />
+                        <Circle className="h-4 w-4 shrink-0 text-stone-400 dark:text-slate-600" />
                       )}
-                      <span className={isDone ? "line-through opacity-80" : ""}>
+                      <span className={isDone ? "line-through opacity-85" : ""}>
                         {step}
                       </span>
                     </button>
@@ -417,10 +417,10 @@ export function LandingShowcase({
             className="animate-fade-up group rounded-2xl border border-stone-200/80 bg-white p-5 text-left shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] active:scale-[0.98] dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-rose-400/40"
           >
             <div className="flex items-center justify-between">
-              <div className="rounded-xl bg-rose-500/10 p-2 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
+              <div className="rounded-xl bg-rose-500/10 p-2 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400">
                 <PhoneCall className="h-4 w-4" />
               </div>
-              <HeartPulse className="h-4 w-4 text-rose-500 opacity-70" />
+              <HeartPulse className="h-4 w-4 text-rose-600 opacity-80" />
             </div>
             <h3 className="mt-3 text-base font-semibold text-zinc-900 dark:text-zinc-100">
               {t.toolEmergency}
@@ -436,7 +436,7 @@ export function LandingShowcase({
             style={{ animationDelay: "100ms" }}
             className="animate-fade-up group rounded-2xl border border-stone-200/80 bg-white p-5 text-left shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] active:scale-[0.98] dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40"
           >
-            <div className="inline-flex rounded-xl bg-amber-500/15 p-2 text-[#D97706] dark:text-amber-400">
+            <div className="inline-flex rounded-xl bg-amber-500/15 p-2 text-[#B45309] dark:text-amber-400">
               <CalendarDays className="h-4 w-4" />
             </div>
             <h3 className="mt-3 text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -453,7 +453,7 @@ export function LandingShowcase({
             style={{ animationDelay: "150ms" }}
             className="animate-fade-up group rounded-2xl border border-stone-200/80 bg-white p-5 text-left shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] active:scale-[0.98] dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-emerald-400/40"
           >
-            <div className="inline-flex rounded-xl bg-emerald-500/15 p-2 text-[#059669] dark:text-emerald-400">
+            <div className="inline-flex rounded-xl bg-emerald-500/15 p-2 text-[#047857] dark:text-emerald-400">
               <MapPin className="h-4 w-4" />
             </div>
             <h3 className="mt-3 text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -513,7 +513,7 @@ export function LandingShowcase({
               className="animate-fade-up group flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-5 text-left shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8D153A]/30 hover:shadow-[0_12px_30px_-6px_rgba(141,21,58,0.12)] active:scale-[0.98] dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40"
             >
               <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600 dark:bg-slate-800 dark:text-zinc-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-slate-800 dark:text-zinc-300">
                   <FileCheck2 className="h-3 w-3" />
                   {(svc.required_documents?.originals?.length ?? 0) +
                     (svc.required_documents?.certified_photocopies?.length ?? 0)}{" "}
@@ -543,7 +543,7 @@ export function LandingShowcase({
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">{t.howSub}</p>
 
-                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {t.steps.map((st, idx) => {
               const portalCount = new Set(
                 services
@@ -608,7 +608,7 @@ export function LandingShowcase({
 
           <div className="mt-6">
             {isSignedIn ? (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                 <CheckCircle2 className="h-4 w-4" />
                 {t.ctaSignedIn}
               </div>
@@ -655,15 +655,15 @@ export function LandingShowcase({
           </div>
           <div className="flex flex-col justify-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               <span>Verified .gov.lk Portals</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               <span>Offline PWA Support</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               <span>Privacy-First & 100% Free</span>
             </div>
           </div>
@@ -674,13 +674,13 @@ export function LandingShowcase({
       <AppRatingWidget language={lang} user={user} onOpenAuth={onOpenAuth} />
 
       {/* 7. Legal & Compliance Footer (Required for Google AdSense) */}
-      <footer className="rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-5 text-xs text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-400">
+      <footer className="rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-5 text-xs text-slate-700 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300">
         <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
           <div className="text-center sm:text-left">
             <p className="font-bold text-slate-800 dark:text-slate-200">
               GovGuide — Independent Sri Lankan Citizen Guide
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
               Not affiliated with the Government of Sri Lanka • Gov Info Center (GIC): 1919
             </p>
           </div>
@@ -695,14 +695,14 @@ export function LandingShowcase({
             >
               About Us
             </Link>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <span className="text-slate-400 dark:text-slate-600">•</span>
             <Link
               href="/privacy"
               className="transition hover:text-[#8D153A] hover:underline dark:hover:text-amber-400"
             >
               Privacy Policy
             </Link>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <span className="text-slate-400 dark:text-slate-600">•</span>
             <Link
               href="/terms"
               className="transition hover:text-[#8D153A] hover:underline dark:hover:text-amber-400"
