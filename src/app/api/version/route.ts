@@ -1,22 +1,21 @@
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
+
+const FALLBACK_BUILD_ID = Date.now().toString();
 
 export async function GET() {
   const version =
     process.env.VERCEL_GIT_COMMIT_SHA ||
     process.env.VERCEL_DEPLOYMENT_ID ||
-    process.env.NEXT_PUBLIC_BUILD_ID ||
-    "1.0.0";
+    process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ||
+    FALLBACK_BUILD_ID;
 
   return NextResponse.json(
-    { version, timestamp: Date.now() },
+    { version },
     {
       headers: {
-        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-        Pragma: "no-cache",
-        Expires: "0",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
       },
     }
   );

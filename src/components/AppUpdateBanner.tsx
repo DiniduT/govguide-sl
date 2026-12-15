@@ -48,12 +48,12 @@ export function AppUpdateBanner({ language = "en" }: AppUpdateBannerProps) {
         const serverVersion = String(data.version || "").trim();
         if (!serverVersion || !active) return;
 
-        const savedVersion = window.sessionStorage.getItem(
+        const savedVersion = window.localStorage.getItem(
           "govguide_active_version"
         );
 
         if (!savedVersion) {
-          window.sessionStorage.setItem(
+          window.localStorage.setItem(
             "govguide_active_version",
             serverVersion
           );
@@ -95,7 +95,7 @@ export function AppUpdateBanner({ language = "en" }: AppUpdateBannerProps) {
     setReloading(true);
     try {
       if (latestVersion) {
-        window.sessionStorage.setItem(
+        window.localStorage.setItem(
           "govguide_active_version",
           latestVersion
         );

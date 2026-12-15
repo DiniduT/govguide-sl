@@ -415,25 +415,24 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
-              <Newspaper className="h-3.5 w-3.5" />
-              {t.aiBadge}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              <ShieldCheck className="h-3 w-3" />
-              {t.verifiedGov}
-            </span>
-          </div>
-          <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
-            {t.title}
-          </h2>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-            {t.subtitle}
-          </p>
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
+            <Newspaper className="h-3.5 w-3.5" />
+            {t.aiBadge}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            <ShieldCheck className="h-3 w-3" />
+            {t.verifiedGov}
+          </span>
         </div>
+        <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+          {t.title}
+        </h2>
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+          {t.subtitle}
+        </p>
+      </div>
 
         <button
           type="button"

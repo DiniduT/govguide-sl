@@ -167,7 +167,9 @@ async function searchOfficialByLanguage(
     }
   }
 
-  return items.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 14);
+  return items
+    .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0))
+    .slice(0, 14);
 }
 
 export async function GET() {
