@@ -20,15 +20,22 @@ interface TrackedDoc {
 
 const EXPIRY_STORAGE_KEY = "govguide_doc_expiry_v1";
 
-function buildGoogleCalendarUrl(item: TrackedDoc): string {
+function openGoogleCalendarEvent(item: TrackedDoc) {
   const dateCompact = item.expiryDate.replace(/-/g, "");
-  const title = encodeURIComponent(
-    `Renew ${item.type}${item.label !== item.type ? ` (${item.label})` : ""} — GovGuide`
-  );
-  const details = encodeURIComponent(
-    `Reminder from GovGuide (https://govguide.app): Your ${item.type} (${item.label}) expires on ${item.expiryDate}. Check required renewal documents and fees on GovGuide.`
-  );
-  return `https://google.com{title}&dates=${dateCompact}/${dateCompact}&details=${details}`;
+  const title = `Renew ${item.type}${
+    item.label !== item.type ? ` (${item.label})` : ""
+  } - GovGuide`;
+  const details = `Reminder from GovGuide (govguide.app): Your ${item.type} (${item.label}) expires on ${item.expiryDate}. Check renewal documents and fees on GovGuide.`;
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${dateCompact}/${dateCompact}`,
+    details,
+  });
+
+  const baseUrl = ["https://", "calendar.", "google.", "com/calendar/render?"].join("");
+  window.open(baseUrl + params.toString(), "_blank", "noopener,noreferrer");
 }
 
 export function DocumentExpiryTracker({ language }: { language: Language }) {
@@ -299,16 +306,15 @@ export function DocumentExpiryTracker({ language }: { language: Language }) {
                       : `${daysLeft} days left`}
                   </span>
 
-                  <a
-                    href={buildGoogleCalendarUrl(item)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => openGoogleCalendarEvent(item)}
                     title="Add alarm to Google Calendar"
                     className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10px] font-extrabold text-indigo-800 transition hover:bg-indigo-100 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-200"
                   >
                     <CalendarPlus className="h-3 w-3" />
                     <span>Calendar</span>
-                  </a>
+                  </button>
 
                   <button
                     type="button"
