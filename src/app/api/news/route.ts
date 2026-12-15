@@ -23,51 +23,36 @@ export interface DirectNewsItem {
   articleBody: string[];
 }
 
-function decodeEntities(str: string): string {
-  return str
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) =>
-      String.fromCharCode(parseInt(hex, 16))
+const OFFICIAL_DOMAINS = [
+  "news.lk",
+  ".gov.lk",
+  "doenets.lk",
+  "ugc.ac.lk",
+  "epf.lk",
+  "ntmi.lk",
+  "sltb.lk",
+];
+
+function isOfficialSite(rawUrl: string): boolean {
+  try {
+    const host = new URL(rawUrl).hostname.toLowerCase();
+    const full = rawUrl.toLowerCase();
+    if (/(\/tag\/|\/category\/|\/author\/|\?format=)/.test(full)) return false;
+    return OFFICIAL_DOMAINS.some(
+      (d) => host === d.replace(/^\./, "") || host.endsWith(d)
     );
+  } catch {
+    return false;
+  }
 }
 
-function stripTags(html: string): string {
-  return decodeEntities(html)
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+function cleanText(raw: string): string {
+  return raw
+    .replace(/\s*\|\s*(news\.lk|government of sri lanka|official portal).*$/i, "")
+    .replace(/\s*-\s*news\.lk$/i, "")
     .replace(/Read More\s*\.{0,3}/gi, "")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function extractParagraphs(html: string): string[] {
-  const cleaned = decodeEntities(html)
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ");
-
-  const paragraphs = Array.from(cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
-    .map((m) =>
-      m[1]
-        .replace(/<[^>]+>/g, " ")
-        .replace(/Read More\s*\.{0,3}/gi, "")
-        .replace(/\s+/g, " ")
-        .trim()
-    )
-    .filter(
-      (p) =>
-        p.length >= 30 &&
-        !/^(copyright|all rights reserved|home|about us|contact us)/i.test(p)
-    );
-
-  return paragraphs.slice(0, 8);
 }
 
 function inferCategory(text: string): NewsCategory {
@@ -87,7 +72,7 @@ function inferCategory(text: string): NewsCategory {
     return "jobs_gazette";
   }
   if (
-    /(passport|immigration|nic|birth|marriage|death|identity|හැඳුනුම්පත්|විදේශ ගමන්|උප්පැන්න|ஆகமன்|கடவுச்சீட்டு|அடையாள அட்டை)/.test(
+    /(passport|immigration|nic|birth|marriage|death|identity|හැඳුනුම්පත්|විදේශ ගමන්|උප්පැන්න|கடவுச்சீட்டு|அடையாள அட்டை)/.test(
       lower
     )
   ) {
@@ -118,183 +103,100 @@ function formatDateIso(rawDate: string): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-async function fetchArticleDetails(url: string): Promise<string[]> {
-  try {
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
-      },
-      signal: AbortSignal.timeout(4500),
-      cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const html = await res.text();
-    return extractParagraphs(html);
-  } catch {
-    return [];
-  }
-}
-
-async function fetchDirectNewsSite(
-  baseUrl: string,
+async function searchOfficialByLanguage(
+  serperKey: string,
   lang: "en" | "si" | "ta",
-  sourceLabel: string
+  queries: string[]
 ): Promise<DirectNewsItem[]> {
-  const headers = {
-    "User-Agent":
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
-    Accept:
-      "application/rss+xml, application/xml, text/xml, text/html, */*",
-  };
+  const serperEndpoint = "https://" + "google." + "serper.dev" + "/search";
 
-  // 1. Try Official Joomla / WordPress RSS endpoints first
-  const rssCandidates = [
-    `${baseUrl}/news?format=feed&type=rss`,
-    `${baseUrl}/?format=feed&type=rss`,
-    `${baseUrl}/feed/`,
-    `${baseUrl}/rss.xml`,
-  ];
-
-  for (const rssUrl of rssCandidates) {
-    try {
-      const res = await fetch(rssUrl, {
-        headers,
-        signal: AbortSignal.timeout(5500),
+  const responses = await Promise.all(
+    queries.map((q) =>
+      fetch(serperEndpoint, {
+        method: "POST",
+        headers: {
+          "X-API-KEY": serperKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          q,
+          gl: "lk",
+          hl: lang,
+          num: 10,
+        }),
         cache: "no-store",
-      });
-      if (!res.ok) continue;
-      const xml = await res.text();
-      if (!xml.includes("<item")) continue;
-
-      const blocks = Array.from(xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi));
-      const items: DirectNewsItem[] = [];
-
-      for (let i = 0; i < blocks.length; i++) {
-        const block = blocks[i][1];
-        const title = stripTags(
-          block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ""
-        );
-        let link = stripTags(
-          block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1] || ""
-        );
-        if (link.startsWith("/")) link = `${baseUrl}${link}`;
-        if (!title || !link.startsWith("http")) continue;
-
-        const pubDate =
-          block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i)?.[1] || "";
-        const rawHtml =
-          block.match(/<content:encoded[^>]*>([\s\S]*?)<\/content:encoded>/i)?.[1] ||
-          block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] ||
-          "";
-
-        const paragraphs = extractParagraphs(rawHtml);
-        const summary = paragraphs[0] || stripTags(rawHtml) || title;
-
-        items.push({
-          id: `newslk-${lang}-rss-${i}-${Buffer.from(link).toString("base64").slice(0, 10)}`,
-          lang,
-          category: inferCategory(`${title} ${summary}`),
-          date: formatDateIso(pubDate),
-          source: sourceLabel,
-          url: link,
-          title,
-          summary,
-          articleBody: paragraphs.length > 0 ? paragraphs : [summary],
-        });
-      }
-
-      if (items.length > 0) {
-        return items.slice(0, 14);
-      }
-    } catch {
-      // try next candidate
-    }
-  }
-
-  // 2. Fallback: Direct HTML Scrape from the official homepage
-  try {
-    const res = await fetch(baseUrl, {
-      headers,
-      signal: AbortSignal.timeout(6500),
-      cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const html = await res.text();
-
-    const anchorMatches = Array.from(
-      html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)
-    );
-
-    const seenLinks = new Set<string>();
-    const rawLinks: Array<{ title: string; url: string }> = [];
-
-    for (const m of anchorMatches) {
-      let href = m[1].trim();
-      const text = stripTags(m[2]);
-
-      if (href.startsWith("/")) {
-        href = `${baseUrl}${href}`;
-      }
-
-      if (!href.startsWith(baseUrl)) continue;
-      if (
-        /(\/category\/|\/tag\/|\/page\/|\?format=|#|\.(jpg|png|pdf|css|js)$)/i.test(
-          href
-        )
-      ) {
-        continue;
-      }
-
-      // Article links usually have a slug/id path deeper than the homepage
-      const pathPart = href.replace(baseUrl, "").replace(/^\/+|\/+$/g, "");
-      if (pathPart.split("/").length < 2 && pathPart.length < 12) continue;
-      if (text.length < 22 || text.length > 220) continue;
-      if (
-        /^(read more|home|about us|contact|gallery|video|english|සිංහල|தமிழ்)/i.test(
-          text
-        )
-      ) {
-        continue;
-      }
-
-      if (seenLinks.has(href)) continue;
-      seenLinks.add(href);
-      rawLinks.push({ title: text, url: href });
-
-      if (rawLinks.length >= 10) break;
-    }
-
-    // Fetch full paragraphs for top 8 articles in parallel
-    const enriched = await Promise.all(
-      rawLinks.map(async (entry, idx) => {
-        const body = await fetchArticleDetails(entry.url);
-        const summary = body[0] || entry.title;
-        return {
-          id: `newslk-${lang}-html-${idx}-${Buffer.from(entry.url).toString("base64").slice(0, 10)}`,
-          lang,
-          category: inferCategory(`${entry.title} ${summary}`),
-          date: new Date().toISOString().slice(0, 10),
-          source: sourceLabel,
-          url: entry.url,
-          title: entry.title,
-          summary,
-          articleBody: body.length > 0 ? body : [summary],
-        } satisfies DirectNewsItem;
       })
-    );
+        .then((r) => (r.ok ? r.json() : { organic: [] }))
+        .catch(() => ({ organic: [] }))
+    )
+  );
 
-    return enriched;
-  } catch {
-    return [];
+  const seenUrls = new Set<string>();
+  const items: DirectNewsItem[] = [];
+
+  for (const data of responses) {
+    const organic = Array.isArray(data?.organic) ? data.organic : [];
+    for (const o of organic) {
+      const link = String(o.link || "").trim();
+      const title = cleanText(String(o.title || ""));
+      const snippet = cleanText(String(o.snippet || title));
+
+      if (!link || !title || title.length < 15) continue;
+      if (!isOfficialSite(link)) continue;
+      if (seenUrls.has(link)) continue;
+      seenUrls.add(link);
+
+      let host = "news.lk";
+      try {
+        host = new URL(link).hostname.replace(/^www\./, "");
+      } catch {
+        // ignore
+      }
+
+      items.push({
+        id: `gov-${lang}-${items.length}-${Buffer.from(link).toString("base64").slice(0, 10)}`,
+        lang,
+        category: inferCategory(`${title} ${snippet}`),
+        date: formatDateIso(String(o.date || "")),
+        source: host,
+        url: link,
+        title,
+        summary: snippet,
+        articleBody: [snippet],
+      });
+    }
   }
+
+  return items.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 14);
 }
 
 export async function GET() {
+  const serperKey = process.env.SERPER_API_KEY;
+  if (!serperKey) {
+    return NextResponse.json({
+      en: [],
+      si: [],
+      ta: [],
+      fetchedAt: new Date().toISOString(),
+    });
+  }
+
   const [enItems, siItems, taItems] = await Promise.all([
-    fetchDirectNewsSite("https://news.lk", "en", "news.lk"),
-    fetchDirectNewsSite("https://news.lk", "si", "sinhala.news.lk"),
-    fetchDirectNewsSite("https://news.lk", "ta", "tamil.news.lk"),
+    searchOfficialByLanguage(serperKey, "en", [
+      "site:news.lk/news Sri Lanka 2026",
+      "site:gov.lk (circular OR gazette OR exam OR results OR passport OR notice) 2026",
+      "site:doenets.lk OR site:ugc.ac.lk OR site:psc.gov.lk notice 2026",
+    ]),
+    searchOfficialByLanguage(serperKey, "si", [
+      "site:sinhala.news.lk ශ්‍රී ලංකා රජයේ පුවත් 2026",
+      "site:gov.lk (නිවේදන OR විභාග OR ගැසට් OR ප්‍රතිඵල OR පාස්පෝට්) 2026",
+      "site:doenets.lk OR site:pubad.gov.lk OR site:documents.gov.lk නිවේදන 2026",
+    ]),
+    searchOfficialByLanguage(serperKey, "ta", [
+      "site:tamil.news.lk இலங்கை அரசாங்க செய்திகள் 2026",
+      "site:gov.lk (அறிவிப்பு OR பரீட்சை OR வர்த்தமானி OR கடவுச்சீட்டு) 2026",
+      "site:doenets.lk OR site:pubad.gov.lk OR site:documents.gov.lk 2026",
+    ]),
   ]);
 
   return NextResponse.json({

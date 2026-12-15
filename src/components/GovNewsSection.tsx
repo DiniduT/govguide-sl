@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ExternalLink,
   Newspaper,
+  RefreshCw,
   ShieldCheck,
   WifiOff,
   X,
@@ -27,7 +28,7 @@ interface StoredDirectNews {
   ta: DirectNewsItem[];
 }
 
-const DIRECT_NEWS_STORAGE_KEY = "govguide_direct_newslk_v2";
+const DIRECT_NEWS_STORAGE_KEY = "govguide_direct_newslk_v3";
 const AUTO_REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 const COPY: Record<
@@ -35,6 +36,7 @@ const COPY: Record<
   {
     title: string;
     subtitle: string;
+    updateNow: string;
     loading: string;
     aiBadge: string;
     verifiedGov: string;
@@ -50,14 +52,15 @@ const COPY: Record<
   }
 > = {
   en: {
-    title: "Official Sri Lanka Government News (news.lk)",
+    title: "Official Sri Lanka Government News (news.lk & .gov.lk)",
     subtitle:
-      "Direct live feed from the Department of Government Information (news.lk). Auto-updated every 12 hours. Tap any news card to read the full report.",
-    loading: "Loading latest official news directly from news.lk...",
-    aiBadge: "Direct Official Feed — news.lk",
-    verifiedGov: "Dept. of Government Information",
-    readMore: "Read full news",
-    visitArticleCta: "Open on news.lk",
+      "Auto-updated every 12 hours from news.lk & official .gov.lk state portals. Tap any news card to view details or open the official page.",
+    updateNow: "Update Now",
+    loading: "Fetching latest official news from news.lk & .gov.lk...",
+    aiBadge: "Official Feed — news.lk & .gov.lk",
+    verifiedGov: "Verified State Portal",
+    readMore: "Read details",
+    visitArticleCta: "Open Official Page",
     loadMore: "Show More News",
     showingCount: "Showing",
     close: "Close",
@@ -75,19 +78,20 @@ const COPY: Record<
     },
   },
   si: {
-    title: "නිල රජයේ පුවත් (රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව - sinhala.news.lk)",
+    title: "නිල රජයේ පුවත් සහ නිවේදන (sinhala.news.lk & .gov.lk)",
     subtitle:
-      "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුවේ නිල වෙබ් අඩවියෙන් (sinhala.news.lk) පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වන නවතම පුවත්. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
-    loading: "sinhala.news.lk වෙතින් නවතම නිල පුවත් ලබා ගනිමින්...",
-    aiBadge: "සජීවී නිල පුවත් — sinhala.news.lk",
-    verifiedGov: "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව",
-    readMore: "සම්පූර්ණයෙන් කියවන්න",
-    visitArticleCta: "sinhala.news.lk හි බලන්න",
+      "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව (sinhala.news.lk) සහ .gov.lk වෙබ් අඩවි වලින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වේ.",
+    updateNow: "දැන් යාවත්කාලීන කරන්න",
+    loading: "sinhala.news.lk සහ .gov.lk වෙතින් නවතම පුවත් ලබා ගනිමින්...",
+    aiBadge: "නිල පුවත් — sinhala.news.lk & .gov.lk",
+    verifiedGov: "නිල රාජ්‍ය වෙබ් අඩවිය",
+    readMore: "විස්තර කියවන්න",
+    visitArticleCta: "නිල පිටුවට පිවිසෙන්න",
     loadMore: "තවත් පුවත් පෙන්වන්න",
     showingCount: "පෙන්වන ගණන",
     close: "වසන්න",
     emptyCategory: "මෙම අංශය සඳහා පුවත් දැනට නොමැත. 'සියල්ල' බලන්න.",
-    emptyFeed: "දැනට පුවත් ලබාගැනීමට නොහැකි විය. පහත බොත්තමෙන් කෙලින්ම sinhala.news.lk වෙත පිවිසෙන්න:",
+    emptyFeed: "දැනට පුවත් ලබාගැනීමට නොහැකි විය. පහත බොත්තමෙන් sinhala.news.lk වෙත පිවිසෙන්න:",
     visitPortalDirect: "sinhala.news.lk නිල වෙබ් අඩවියට පිවිසෙන්න",
     categories: {
       all: "සියල්ල",
@@ -100,14 +104,15 @@ const COPY: Record<
     },
   },
   ta: {
-    title: "அதிகாரப்பூர்வ அரசாங்க செய்திகள் (அரசாங்க தகவல் திணைக்களம் - tamil.news.lk)",
+    title: "அதிகாரப்பூர்வ அரசாங்க செய்திகள் (tamil.news.lk & .gov.lk)",
     subtitle:
-      "அரசாங்க தகவல் திணைக்களத்தின் உத்தியோகபூர்வ இணையதளத்திலிருந்து (tamil.news.lk) 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படும் செய்திகள்.",
-    loading: "tamil.news.lk இலிருந்து சமீபத்திய செய்திகளைப் பெறுகிறது...",
-    aiBadge: "நேரடி செய்திகள் — tamil.news.lk",
-    verifiedGov: "அரசாங்க தகவல் திணைக்களம்",
-    readMore: "முழுமையாகப் படிக்க",
-    visitArticleCta: "tamil.news.lk இல் திறக்க",
+      "அரசாங்க தகவல் திணைக்களம் (tamil.news.lk) மற்றும் .gov.lk தளங்களிலிருந்து 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படுகிறது.",
+    updateNow: "இப்போது புதுப்பிக்கவும்",
+    loading: "tamil.news.lk மற்றும் .gov.lk இலிருந்து செய்திகளைப் பெறுகிறது...",
+    aiBadge: "நேரடி செய்திகள் — tamil.news.lk & .gov.lk",
+    verifiedGov: "உத்தியோகபூர்வ அரசு தளம்",
+    readMore: "விவரங்களைப் படிக்க",
+    visitArticleCta: "அதிகாரப்பூர்வ பக்கத்திற்குச் செல்ல",
     loadMore: "மேலும் செய்திகளைக் காட்டு",
     showingCount: "காட்டப்படுபவை",
     close: "மூடு",
@@ -302,13 +307,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     "notices",
   ];
 
-  const portalDirectUrl =
-    language === "si"
-      ? "https://news.lk"
-      : language === "ta"
-        ? "https://news.lk"
-        : "https://news.lk";
-
   const readerOverlay =
     selectedNews && mounted
       ? createPortal(
@@ -376,7 +374,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
                 <div className="rounded-2xl border border-stone-200/80 bg-stone-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {selectedNews.source} — Official Article Link
+                    {selectedNews.source} — Official Link
                   </p>
                   <a
                     href={selectedNews.url}
@@ -417,23 +415,35 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   return (
     <section className="space-y-5">
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
-            <Newspaper className="h-3.5 w-3.5" />
-            {t.aiBadge}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-            <ShieldCheck className="h-3 w-3" />
-            {t.verifiedGov}
-          </span>
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
+              <Newspaper className="h-3.5 w-3.5" />
+              {t.aiBadge}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              <ShieldCheck className="h-3 w-3" />
+              {t.verifiedGov}
+            </span>
+          </div>
+          <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+            {t.title}
+          </h2>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+            {t.subtitle}
+          </p>
         </div>
-        <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
-          {t.title}
-        </h2>
-        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-          {t.subtitle}
-        </p>
+
+        <button
+          type="button"
+          onClick={() => void fetchDirectFeeds(false)}
+          disabled={!isOnline || loading}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          {t.updateNow}
+        </button>
       </div>
 
       {!isOnline && (
@@ -518,7 +528,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             {t.emptyFeed}
           </p>
           <a
-            href={portalDirectUrl}
+            href="https://news.lk"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-sm"
