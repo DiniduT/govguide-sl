@@ -34,17 +34,7 @@ function extractCleanParagraphs(html: string): string[] {
         )
     );
 
-  if (pMatches.length > 0) {
-    return pMatches.slice(0, 14);
-  }
-
-  const fallbackText = withoutChrome
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  return fallbackText ? [fallbackText.slice(0, 2800)] : [];
+  return pMatches.slice(0, 12);
 }
 
 export async function POST(req: NextRequest) {
@@ -63,14 +53,13 @@ export async function POST(req: NextRequest) {
     const targetLang = body.language || "en";
     const url = (body.url || "").trim();
     const title = (body.title || "").trim();
-    const fallbackBody = Array.isArray(body.articleBody)
-      ? body.articleBody
-      : body.summary
-        ? [body.summary]
-        : [];
-    const fallbackKeys = Array.isArray(body.keyPoints) ? body.keyPoints : [];
+    const summary = (body.summary || "").trim();
+    const source = (body.source || "gov.lk").trim();
+    const date = (body.date || "").trim();
 
     let scrapedParagraphs: string[] = [];
+
+    // 1. Try direct HTML fetch
     if (url.startsWith("http")) {
       try {
         const res = await fetch(url, {
@@ -78,7 +67,7 @@ export async function POST(req: NextRequest) {
             "User-Agent":
               "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
           },
-          signal: AbortSignal.timeout(5500),
+          signal: AbortSignal.timeout(4000),
           cache: "no-store",
         });
         if (res.ok && (res.headers.get("content-type") || "").includes("text/html")) {
@@ -86,28 +75,57 @@ export async function POST(req: NextRequest) {
           scrapedParagraphs = extractCleanParagraphs(html);
         }
       } catch {
-        // use fallbackBody
+        // ignore
       }
     }
 
-    const sourceParagraphs =
-      scrapedParagraphs.length >= 2 ? scrapedParagraphs : fallbackBody;
+    // 2. Also gather deeper context via Serper so blocked .gov.lk pages still give full details
+    const serperKey = process.env.SERPER_API_KEY;
+    let searchSnippets: string[] = [];
+    if (serperKey && title) {
+      try {
+        const serperEndpoint = "https://" + "google." + "serper.dev" + "/search";
+        const sRes = await fetch(serperEndpoint, {
+          method: "POST",
+          headers: {
+            "X-API-KEY": serperKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            q: `${title} ${source} Sri Lanka`,
+            gl: "lk",
+            num: 5,
+          }),
+          cache: "no-store",
+        });
+        if (sRes.ok) {
+          const sData = (await sRes.json()) as {
+            organic?: Array<{ title?: string; snippet?: string }>;
+          };
+          searchSnippets = (sData.organic || [])
+            .map((o) => `${o.title || ""}: ${o.snippet || ""}`.trim())
+            .filter(Boolean);
+        }
+      } catch {
+        // ignore
+      }
+    }
 
     const groqKey = process.env.GROQ_API_KEY;
     if (!groqKey) {
       return NextResponse.json({
         title,
-        articleBody: sourceParagraphs,
-        keyPoints: fallbackKeys,
+        articleBody: scrapedParagraphs.length > 0 ? scrapedParagraphs : [summary],
+        keyPoints: body.keyPoints || [],
       });
     }
 
     const langInstruction =
       targetLang === "si"
-        ? "Write the ENTIRE response in natural, clear, formal Sinhala (සිංහල). Translate the headline, every paragraph, and every bullet point accurately into Sinhala."
+        ? "Write the ENTIRE JSON output in natural, clear, formal Sinhala (සිංහල). Translate every single word, title, paragraph, and bullet point into Sinhala."
         : targetLang === "ta"
-          ? "Write the ENTIRE response in natural, clear, formal Tamil (தமிழ்). Translate the headline, every paragraph, and every bullet point accurately into Tamil."
-          : "Write the ENTIRE response in clear, complete journalistic English. Fix any cut-off words in the headline so it is a complete sentence.";
+          ? "Write the ENTIRE JSON output in natural, clear, formal Tamil (தமிழ்). Translate every single word, title, paragraph, and bullet point into Tamil."
+          : "Write the ENTIRE JSON output in clear, complete, formal journalistic English.";
 
     const groq = new Groq({ apiKey: groqKey });
     const completion = await groq.chat.completions.create({
@@ -118,24 +136,26 @@ export async function POST(req: NextRequest) {
       messages: [
         {
           role: "system",
-          content: `You are a Sri Lankan Official Government News Editor & Translator.
+          content: `You are a Sri Lankan Official Government Information Specialist & Translator.
 ${langInstruction}
-Rules:
-1. Never leave any sentence or headline cut off with "...".
-2. Present the complete, well-structured official notice using the provided article text so citizens do not miss any circular number, date, eligibility rule, or instruction.
-3. Return strict JSON with keys:
-- "title": complete, full translated headline
-- "articleBody": array of 3 to 6 complete, detailed paragraphs covering the full official notice
-- "keyPoints": array of 3 to 4 actionable bullet points for citizens`,
+Using the provided official source details and search context, write a complete, helpful, well-structured official notice for Sri Lankan citizens.
+Never truncate sentences with "...". Explain clearly what the announcement is about, who it applies to, relevant circular/portal details, and what steps citizens should follow.
+
+Return strict JSON with keys:
+- "title": complete, full headline in the requested language
+- "articleBody": array of 3 to 4 comprehensive, well-written paragraphs in the requested language
+- "keyPoints": array of 3 to 4 clear citizen action steps or important takeaways in the requested language`,
         },
         {
           role: "user",
           content: JSON.stringify({
-            originalTitle: title,
-            source: body.source || "gov.lk",
-            date: body.date || "",
-            rawParagraphs: sourceParagraphs,
-            existingKeyPoints: fallbackKeys,
+            headline: title,
+            summary,
+            sourcePortal: source,
+            publishedDate: date,
+            officialUrl: url,
+            extractedPageParagraphs: scrapedParagraphs,
+            relatedOfficialSnippets: searchSnippets,
           }),
         },
       ],
@@ -154,11 +174,13 @@ Rules:
       articleBody:
         Array.isArray(parsed.articleBody) && parsed.articleBody.length > 0
           ? parsed.articleBody
-          : sourceParagraphs,
+          : scrapedParagraphs.length > 0
+            ? scrapedParagraphs
+            : [summary],
       keyPoints:
         Array.isArray(parsed.keyPoints) && parsed.keyPoints.length > 0
           ? parsed.keyPoints
-          : fallbackKeys,
+          : body.keyPoints || [],
     });
   } catch {
     return NextResponse.json(

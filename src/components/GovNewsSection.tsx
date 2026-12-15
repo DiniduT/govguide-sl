@@ -29,7 +29,7 @@ interface FullArticleState {
   keyPoints: string[];
 }
 
-const NEWS_CACHE_PREFIX = "govguide_news_lang_v10_";
+const NEWS_CACHE_PREFIX = "govguide_news_lang_v11_";
 
 const COPY: Record<
   Language,
