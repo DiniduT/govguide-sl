@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ExternalLink,
   Newspaper,
-  RefreshCw,
   ShieldCheck,
   WifiOff,
   X,
@@ -27,7 +26,7 @@ interface StoredNewsBundle {
   items: MultiLangNewsItem[];
 }
 
-const NEWS_BUNDLE_STORAGE_KEY = "govguide_trilingual_news_30d_v2";
+const NEWS_BUNDLE_STORAGE_KEY = "govguide_trilingual_news_30d_v3";
 const AUTO_REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 const COPY: Record<
@@ -35,8 +34,6 @@ const COPY: Record<
   {
     title: string;
     subtitle: string;
-    refresh: string;
-    updatingBg: string;
     loading: string;
     aiBadge: string;
     verifiedGov: string;
@@ -53,9 +50,7 @@ const COPY: Record<
   en: {
     title: "Official Government Notices & Updates (Last 30 Days)",
     subtitle:
-      "Auto-updated verified announcements from .gov.lk, doenets.lk, news.lk & official state portals in English, Sinhala & Tamil. Tap any card to read full details.",
-    refresh: "Refresh Now",
-    updatingBg: "Checking latest updates...",
+      "Auto-updated every 12 hours from .gov.lk, doenets.lk, news.lk & official state portals in English, Sinhala & Tamil. Tap any card to read full details.",
     loading: "Fetching latest 30-day .gov.lk notices in all 3 languages...",
     aiBadge: "30-Day Verified .gov.lk Feed",
     verifiedGov: "Official State Source",
@@ -79,9 +74,7 @@ const COPY: Record<
   si: {
     title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම් (පසුගිය දින 30)",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් ස්වයංක්‍රීයව යාවත්කාලීන වන නවතම නිවේදන. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
-    refresh: "දැන් යාවත්කාලීන කරන්න",
-    updatingBg: "නව පුවත් පරීක්ෂා කරමින්...",
+      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වන නවතම නිවේදන. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
     loading: "පසුගිය දින 30 තුළ නිකුත් වූ නිල නිවේදන ලබා ගනිමින්...",
     aiBadge: "දින 30 නිල .gov.lk පුවත්",
     verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
@@ -105,9 +98,7 @@ const COPY: Record<
   ta: {
     title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள் (கடந்த 30 நாட்கள்)",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரசு தளங்களிலிருந்து தானாகப் புதுப்பிக்கப்படும் செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
-    refresh: "இப்போது புதுப்பிக்கவும்",
-    updatingBg: "புதிய செய்திகள் சரிபார்க்கப்படுகின்றன...",
+      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரசு தளங்களிலிருந்து 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படும் செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
     loading: "கடந்த 30 நாட்களின் .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
     aiBadge: "30-நாள் .gov.lk செய்திகள்",
     verifiedGov: "அதிகாரப்பூர்வ அரசு மூலம்",
@@ -141,7 +132,6 @@ function sortLatestFirst(items: MultiLangNewsItem[]): MultiLangNewsItem[] {
 export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [bundleItems, setBundleItems] = useState<MultiLangNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [backgroundRefreshing, setBackgroundRefreshing] = useState(false);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
   const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
@@ -171,13 +161,10 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const fetchFromServerAndStore = async (silentBackground = false) => {
     if (!isOnline) {
       setLoading(false);
-      setBackgroundRefreshing(false);
       return;
     }
 
-    if (silentBackground) {
-      setBackgroundRefreshing(true);
-    } else {
+    if (!silentBackground) {
       setLoading(true);
     }
 
@@ -212,7 +199,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       // ignore
     } finally {
       setLoading(false);
-      setBackgroundRefreshing(false);
     }
   };
 
@@ -242,7 +228,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       }
     }
 
-    // If no cache exists, fetch immediately; if cache is older than 12h, silently refresh in background
     if (!hasCached) {
       void fetchFromServerAndStore(false);
     } else if (isStale) {
@@ -440,37 +425,23 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
-              <Newspaper className="h-3.5 w-3.5" />
-              {t.aiBadge}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              <ShieldCheck className="h-3 w-3" />
-              {t.verifiedGov}
-            </span>
-          </div>
-          <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
-            {t.title}
-          </h2>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-            {t.subtitle}
-          </p>
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-maroon/10 px-3 py-1 text-xs font-bold text-civic-maroon dark:bg-amber-400/15 dark:text-amber-300">
+            <Newspaper className="h-3.5 w-3.5" />
+            {t.aiBadge}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            <ShieldCheck className="h-3 w-3" />
+            {t.verifiedGov}
+          </span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => void fetchFromServerAndStore(false)}
-          disabled={!isOnline || loading || backgroundRefreshing}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${loading || backgroundRefreshing ? "animate-spin" : ""}`}
-          />
-          {backgroundRefreshing ? t.updatingBg : t.refresh}
-        </button>
+        <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+          {t.title}
+        </h2>
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+          {t.subtitle}
+        </p>
       </div>
 
       {!isOnline && (

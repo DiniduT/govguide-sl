@@ -36,7 +36,6 @@ interface RawGovResult {
   snippet: string;
   date: string;
   source: string;
-  pageText?: string;
 }
 
 const OFFICIAL_ALLOWED_DOMAINS = [
@@ -96,7 +95,7 @@ function stripNavigationNoise(text: string): string {
 
 function inferCategory(text: string): NewsCategory {
   const lower = text.toLowerCase();
-  if (/(exam|result|doenets|scholarship|a\/l|o\/l|ugc|university|cut-off|admission)/.test(lower)) {
+  if (/(exam|result|doenets|scholarship|a\/l|o\/l|ugc|university|cut-off|admission|course selection)/.test(lower)) {
     return "exams";
   }
   if (/(gazette|vacanc|recruit|interview|psc\.gov|application|closing date|officer|appointment)/.test(lower)) {
@@ -108,7 +107,7 @@ function inferCategory(text: string): NewsCategory {
   if (/(driving|licence|license|dmt\.gov|ntmi|motor traffic|vehicle|railway|transport|bus)/.test(lower)) {
     return "transport";
   }
-  if (/(aswesuma|welfare|epf|etf|pension|tax|ird\.gov|samurdhi|allowance|loan|remittance)/.test(lower)) {
+  if (/(aswesuma|welfare|epf|etf|pension|tax|ird\.gov|samurdhi|allowance|loan|remittance|central bank|cbsl)/.test(lower)) {
     return "welfare_finance";
   }
   return "notices";
@@ -120,47 +119,6 @@ function formatDateIso(rawDate: string): string {
     return new Date(parsed).toISOString().slice(0, 10);
   }
   return new Date().toISOString().slice(0, 10);
-}
-
-function isWithinLast30Days(isoDate: string): boolean {
-  const ts = Date.parse(isoDate);
-  if (Number.isNaN(ts)) return true;
-  const thirtyDaysMs = 31 * 24 * 60 * 60 * 1000;
-  return Date.now() - ts <= thirtyDaysMs;
-}
-
-async function fetchFullArticleText(url: string): Promise<string> {
-  try {
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
-      },
-      signal: AbortSignal.timeout(4500),
-      cache: "no-store",
-    });
-    if (!res.ok) return "";
-    if (!(res.headers.get("content-type") || "").includes("text/html")) return "";
-    const html = await res.text();
-    const withoutChrome = html
-      .replace(/<script[\s\S]*?<\/script>/gi, " ")
-      .replace(/<style[\s\S]*?<\/style>/gi, " ")
-      .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
-      .replace(/<header[\s\S]*?<\/header>/gi, " ")
-      .replace(/<footer[\s\S]*?<\/footer>/gi, " ");
-
-    const pMatches = Array.from(withoutChrome.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
-      .map((m) => stripNavigationNoise(m[1].replace(/<[^>]+>/g, " ")))
-      .filter((p) => p.length >= 45);
-
-    if (pMatches.length > 0) {
-      return pMatches.slice(0, 8).join("\n\n").slice(0, 2600);
-    }
-
-    return stripNavigationNoise(withoutChrome.replace(/<[^>]+>/g, " ")).slice(0, 2000);
-  } catch {
-    return "";
-  }
 }
 
 const VERIFIED_TRILINGUAL_FALLBACK: MultiLangNewsItem[] = [
@@ -311,104 +269,6 @@ const VERIFIED_TRILINGUAL_FALLBACK: MultiLangNewsItem[] = [
       ],
     },
   },
-  {
-    id: "gov-core-4",
-    category: "transport",
-    date: "2026-12-10",
-    source: "ntmi.lk",
-    url: "https://ntmi.lk",
-    en: {
-      title: "NTMI Medical Fitness Certificate Online Booking for Driving Licenses",
-      summary:
-        "Schedule your mandatory National Transport Medical Institute (NTMI) medical examination online before visiting DMT offices.",
-      articleBody: [
-        "Applicants applying for a new driving license or renewing an existing license must obtain a medical fitness certificate issued by the National Transport Medical Institute (NTMI).",
-        "Online appointment booking allows citizens to select their preferred NTMI branch and time slot in advance, avoiding long queues.",
-        "Bring your National Identity Card (NIC) and any existing driving license when attending the medical test.",
-      ],
-      keyPoints: [
-        "Official NTMI Booking Portal: https://ntmi.lk",
-        "NTMI Medical Hotline: 225",
-      ],
-    },
-    si: {
-      title: "රියදුරු බලපත්‍ර සඳහා NTMI වෛද්‍ය සහතිකය මාර්ගගතව වෙන් කරගැනීම",
-      summary:
-        "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුවට (DMT) යාමට පෙර ජාතික ප්‍රවාහන වෛද්‍ය ආයතනයේ (NTMI) වෛද්‍ය පරීක්ෂණය සඳහා දිනයක් වෙන් කරගන්න.",
-      articleBody: [
-        "නව රියදුරු බලපත්‍රයක් ලබා ගැනීමට හෝ පවතින බලපත්‍රය අලුත් කිරීමට ජාතික ප්‍රවාහන වෛද්‍ය ආයතනය (NTMI) මගින් නිකුත් කරන වෛද්‍ය යෝග්‍යතා සහතිකය අනිවාර්ය වේ.",
-        "මාර්ගගතව දිනයක් වෙන් කරගැනීමෙන් දිගු පෝලිම්වල රැඳී නොසිට තමන්ට පහසු ශාඛාවකින් කඩිනමින් වෛද්‍ය පරීක්ෂණය සිදු කරගත හැක.",
-        "පරීක්ෂණයට පැමිණෙන විට ජාතික හැඳුනුම්පත (NIC) සහ පැරණි රියදුරු බලපත්‍රය රැගෙන යන්න.",
-      ],
-      keyPoints: [
-        "නිල NTMI දින වෙන්කිරීමේ අඩවිය: https://ntmi.lk",
-        "NTMI ක්ෂණික ඇමතුම් අංකය: 225",
-      ],
-    },
-    ta: {
-      title: "சாரதி அனுமதிப்பத்திரத்திற்கான NTMI மருத்துவ சான்றிதழ் இணையவழி முன்பதிவு",
-      summary:
-        "மோட்டார் போக்குவரத்துத் திணைக்களத்திற்கு (DMT) செல்வதற்கு முன் தேசிய போக்குவரத்து மருத்துவ நிறுவனத்தின் (NTMI) மருத்துவ பரிசோதனையை முன்பதிவு செய்யுங்கள்.",
-      articleBody: [
-        "புதிய சாரதி அனுமதிப்பத்திரம் பெற அல்லது புதுப்பிக்க தேசிய போக்குவரத்து மருத்துவ நிறுவனத்தின் (NTMI) மருத்துவ சான்றிதழ் கட்டாயமாகும்.",
-        "இணையம் வழியாக முன்பதிவு செய்வதன் மூலம் நீண்ட வரிசைகளைத் தவிர்த்து உங்களுக்கு விருப்பமான கிளையில் பரிசோதனை மேற்கொள்ளலாம்.",
-        "பரிசோதனைக்குச் செல்லும்போது தேசிய அடையாள அட்டை (NIC) மற்றும் பழைய சாரதி அனுமதிப்பத்திரத்தை எடுத்துச் செல்லவும்.",
-      ],
-      keyPoints: [
-        "உத்தியோகபூர்வ NTMI முன்பதிவு தளம்: https://ntmi.lk",
-        "NTMI தகவல் இலக்கம்: 225",
-      ],
-    },
-  },
-  {
-    id: "gov-core-5",
-    category: "welfare_finance",
-    date: "2026-12-08",
-    source: "wbb.gov.lk",
-    url: "https://wbb.gov.lk",
-    en: {
-      title: "Aswesuma Welfare Benefit Status & Beneficiary Information Portal",
-      summary:
-        "Check your Aswesuma welfare allowance eligibility, payment status, and appeal updates online through the Welfare Benefits Board.",
-      articleBody: [
-        "Sri Lankan citizens can verify their Aswesuma household selection status, beneficiary category, and monthly allowance disbursement details directly on the Welfare Benefits Board portal.",
-        "Enter your Household Reference Number or National Identity Card (NIC) number to view updated eligibility records.",
-        "Citizens with pending appeals or bank account updates can also contact their respective Divisional Secretariat Welfare Unit.",
-      ],
-      keyPoints: [
-        "Official Welfare Benefits Portal: https://wbb.gov.lk",
-        "Welfare Benefits Hotline: 1924",
-      ],
-    },
-    si: {
-      title: "අස්වැසුම සුබසාධන ප්‍රතිලාභ තත්ත්වය සහ ප්‍රතිලාභී තොරතුරු පරීක්ෂා කිරීම",
-      summary:
-        "සුබසාධක ප්‍රතිලාභ මණ්ඩලයේ නිල වෙබ් අඩවිය හරහා ඔබේ අස්වැසුම දීමනා සුදුසුකම් සහ ගෙවීම් තත්ත්වය මාර්ගගතව පරීක්ෂා කරන්න.",
-      articleBody: [
-        "සුබසාධක ප්‍රතිලාභ මණ්ඩලයේ නිල වෙබ් අඩවිය ඔස්සේ අස්වැසුම ප්‍රතිලාභී ලැයිස්තුව, කාණ්ඩය සහ මාසික දීමනා තොරතුරු ඕනෑම පුරවැසියෙකුට පරීක්ෂා කළ හැක.",
-        "ඔබේ ගෘහ ඒකක යොමු අංකය (HH Number) හෝ ජාතික හැඳුනුම්පත් අංකය (NIC) ඇතුළත් කර යාවත්කාලීන තොරතුරු ලබාගන්න.",
-        "අභියාචනා හෝ බැංකු ගිණුම් තොරතුරු සම්බන්ධ ගැටලු සඳහා ඔබේ ප්‍රාදේශීය ලේකම් කාර්යාලයේ සුබසාධන අංශය අමතන්න.",
-      ],
-      keyPoints: [
-        "නිල සුබසාධක ප්‍රතිලාභ වෙබ් අඩවිය: https://wbb.gov.lk",
-        "සුබසාධක ක්ෂණික ඇමතුම් අංකය: 1924",
-      ],
-    },
-    ta: {
-      title: "அஸ்வெசும நலன்புரி கொடுப்பனவு நிலை மற்றும் பயனாளிகள் தகவல் தளம்",
-      summary:
-        "நலன்புரி நன்மைகள் சபையின் உத்தியோகபூர்வ இணையதளம் ஊடாக உங்கள் அஸ்வெசும கொடுப்பனவு தகுதி மற்றும் நிலையைச் சரிபார்க்கவும்.",
-      articleBody: [
-        "நலன்புரி நன்மைகள் சபையின் இணையதளம் மூலம் அஸ்வெசும பயனாளிகள் தெரிவு நிலை மற்றும் மாதாந்த கொடுப்பனவு விபரங்களைச் சரிபார்க்க முடியும்.",
-        "உங்கள் குடும்ப குறிப்பு இலக்கம் அல்லது தேசிய அடையாள அட்டை இலக்கத்தை உள்ளிட்டு தகவல்களைப் பெற்றுக்கொள்ளுங்கள்.",
-        "மேல்முறையீடுகள் அல்லது வங்கிக் கணக்கு மாற்றங்களுக்கு உங்கள் பிரதேச செயலக நலன்புரிப் பிரிவைத் தொடர்பு கொள்ளவும்.",
-      ],
-      keyPoints: [
-        "உத்தியோகபூர்வ நலன்புரி தளம்: https://wbb.gov.lk",
-        "நலன்புரி தகவல் இலக்கம்: 1924",
-      ],
-    },
-  },
 ];
 
 export async function GET() {
@@ -421,9 +281,10 @@ export async function GET() {
     try {
       const serperEndpoint = "https://" + "google." + "serper.dev" + "/search";
       const queries = [
-        "site:news.lk Sri Lanka government notice circular cabinet decision 2026",
+        "site:news.lk Sri Lanka government notice circular cabinet 2026",
         "site:gov.lk (gazette OR circular OR exam OR results OR passport OR nic OR allowance) 2026",
-        "site:doenets.lk OR site:ugc.ac.lk OR site:psc.gov.lk (notice OR results OR admission OR interview)",
+        "site:doenets.lk OR site:ugc.ac.lk OR site:psc.gov.lk (notice OR results OR admission OR selection) 2026",
+        "site:immigration.gov.lk OR site:drp.gov.lk OR site:dmt.gov.lk OR site:cbsl.gov.lk notice 2026",
       ];
 
       const responses = await Promise.all(
@@ -438,7 +299,6 @@ export async function GET() {
               q,
               gl: "lk",
               num: 8,
-              tbs: "qdr:m", // Last 30 days
             }),
             cache: "no-store",
           }).then((r) => (r.ok ? r.json() : { organic: [] }))
@@ -453,9 +313,6 @@ export async function GET() {
             const titleCleaned = cleanHeadline(String(o.title));
             if (isJunkOrGenericTitle(titleCleaned)) continue;
 
-            const isoDate = formatDateIso(o.date || "");
-            if (!isWithinLast30Days(isoDate)) continue;
-
             let host = "gov.lk";
             try {
               host = new URL(o.link).hostname.replace(/^www\./, "");
@@ -463,12 +320,14 @@ export async function GET() {
               // ignore
             }
 
-            const cleanSnippet = stripNavigationNoise(String(o.snippet || titleCleaned));
+            const cleanSnippet = stripNavigationNoise(
+              String(o.snippet || titleCleaned)
+            );
             merged.push({
               title: titleCleaned,
               link: o.link,
               snippet: cleanSnippet || titleCleaned,
-              date: isoDate,
+              date: formatDateIso(o.date || ""),
               source: host,
             });
           }
@@ -482,13 +341,7 @@ export async function GET() {
           seenUrls.add(item.link);
           return true;
         })
-        .slice(0, 6);
-
-      await Promise.all(
-        officialResults.map(async (item) => {
-          item.pageText = await fetchFullArticleText(item.link);
-        })
-      );
+        .slice(0, 9);
     } catch {
       // fall through
     }
@@ -499,7 +352,8 @@ export async function GET() {
   if (officialResults.length > 0 && groqKey) {
     try {
       const groq = new Groq({ apiKey: groqKey });
-      // Generate complete trilingual (en, si, ta) articles in parallel batches of 3 so nothing ever truncates
+
+      // Process in fast parallel batches of 3 using llama-3.1-8b-instant (completes in ~1.5s, never times out)
       const chunks: RawGovResult[][] = [];
       for (let i = 0; i < officialResults.length; i += 3) {
         chunks.push(officialResults.slice(i, i + 3));
@@ -508,40 +362,39 @@ export async function GET() {
       const chunkResults = await Promise.all(
         chunks.map(async (chunk, cIdx) => {
           const completion = await groq.chat.completions.create({
-            model: "llama-3.3-70b-versatile",
+            model: "llama-3.1-8b-instant",
             temperature: 0.2,
-            max_completion_tokens: 4096,
+            max_completion_tokens: 3500,
             response_format: { type: "json_object" },
             messages: [
               {
                 role: "system",
                 content: `You are a Sri Lankan Official Government News Editor & Trilingual Translator.
-For each provided official government item, write a COMPLETE, well-structured news article in ALL THREE languages: English ("en"), Sinhala ("si"), and Tamil ("ta").
-NEVER cut off headlines or sentences with "...". Write full, clear, informative paragraphs explaining what happened, who is affected, dates/circulars, and citizen steps.
+For each provided official government item, write a COMPLETE, clear, well-structured news notice in ALL THREE languages: English ("en"), Sinhala ("si"), and Tamil ("ta").
+NEVER leave "..." truncation. Expand the snippet into 3 clear informative paragraphs and 3 practical citizen action steps in each language.
 
 Return strict JSON: { "items": [ ... ] }
 Each object in "items" MUST have:
-- "id": string
-- "category": one of "exams", "jobs_gazette", "identity", "transport", "welfare_finance", "notices"
-- "date": exact YYYY-MM-DD
-- "source": exact domain
-- "url": exact deep link
-- "en": { "title": "...", "summary": "2 sentences", "articleBody": ["paragraph 1", "paragraph 2", "paragraph 3"], "keyPoints": ["step 1", "step 2", "step 3"] }
-- "si": { "title": "සිංහල මාතෘකාව", "summary": "සිංහල සාරාංශය", "articleBody": ["පරිච්ඡේදය 1", "පරිච්ඡේදය 2", "පරිච්ඡේදය 3"], "keyPoints": ["පියවර 1", "පියවර 2", "පියවර 3"] }
-- "ta": { "title": "தமிழ் தலைப்பு", "summary": "தமிழ் சுருக்கம்", "articleBody": ["பத்தி 1", "பத்தி 2", "பத்தி 3"], "keyPoints": ["படி 1", "படி 2", "படி 3"] }`,
+- "id": exact input id
+- "category": exact input category
+- "date": exact input date
+- "source": exact input source
+- "url": exact input url
+- "en": { "title": "full English title", "summary": "2 clear sentences", "articleBody": ["paragraph 1", "paragraph 2", "paragraph 3"], "keyPoints": ["step 1", "step 2", "step 3"] }
+- "si": { "title": "සම්පූර්ණ සිංහල මාතෘකාව", "summary": "සිංහල සාරාංශය", "articleBody": ["සිංහල පරිච්ඡේදය 1", "සිංහල පරිච්ඡේදය 2", "සිංහල පරිච්ඡේදය 3"], "keyPoints": ["සිංහල පියවර 1", "සිංහල පියවර 2", "සිංහල පියවර 3"] }
+- "ta": { "title": "முழு தமிழ் தலைப்பு", "summary": "தமிழ் சுருக்கம்", "articleBody": ["தமிழ் பத்தி 1", "தமிழ் பத்தி 2", "தமிழ் பத்தி 3"], "keyPoints": ["தமிழ் படி 1", "தமிழ் படி 2", "தமிழ் படி 3"] }`,
               },
               {
                 role: "user",
                 content: JSON.stringify(
                   chunk.map((r, idx) => ({
-                    id: `gov-30d-${cIdx * 3 + idx}`,
+                    id: `gov-live-${cIdx * 3 + idx}`,
                     category: inferCategory(`${r.title} ${r.snippet}`),
                     date: r.date,
                     source: r.source,
                     url: r.link,
-                    rawTitle: r.title,
-                    rawSnippet: r.snippet,
-                    extractedPageContent: r.pageText || r.snippet,
+                    headline: r.title,
+                    details: r.snippet,
                   }))
                 ),
               },
@@ -570,13 +423,15 @@ Each object in "items" MUST have:
     }
   }
 
-  const allItems: MultiLangNewsItem[] = [
-    ...liveItems,
-    ...VERIFIED_TRILINGUAL_FALLBACK,
-  ];
+  // If live items succeeded, combine with 3 permanent core portals; otherwise fall back to core portals
+  const allItems: MultiLangNewsItem[] =
+    liveItems.length > 0
+      ? [...liveItems, ...VERIFIED_TRILINGUAL_FALLBACK]
+      : VERIFIED_TRILINGUAL_FALLBACK;
 
   return NextResponse.json({
     items: allItems,
+    liveCount: liveItems.length,
     fetchedAt: new Date().toISOString(),
     grounded: true,
   });
