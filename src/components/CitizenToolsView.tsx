@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { OfficialLetterGenerator } from "./OfficialLetterGenerator";
+import { DocumentExpiryTracker } from "./DocumentExpiryTracker";
 import {
-  BellRing,
   Calculator,
   CalendarDays,
   Car,
@@ -11,10 +11,7 @@ import {
   FileSpreadsheet,
   LocateFixed,
   Mail,
-  PhoneCall,
-  Plus,
   Search,
-  Trash2,
 } from "lucide-react";
 import type { Language } from "@/lib/types";
 import ALL_SL_POSTAL_CODES from "@/data/sl_postal_codes.json";
@@ -22,15 +19,6 @@ import ALL_SL_POSTAL_CODES from "@/data/sl_postal_codes.json";
 interface CitizenToolsViewProps {
   language: Language;
 }
-
-interface TrackedDoc {
-  id: string;
-  type: "Passport" | "Driving License" | "Revenue License" | "Other";
-  label: string;
-  expiryDate: string;
-}
-
-const EXPIRY_STORAGE_KEY = "govguide_doc_expiry_v1";
 
 const SL_POSTAL_DIRECTORY = ALL_SL_POSTAL_CODES as Array<{
   town: string;
@@ -274,6 +262,7 @@ const EXACT_TOWN_NAMES: Record<string, { si: string; ta: string }> = {
   mawanella: { si: "මාවනැල්ල", ta: "மாவனல்லை" },
   warakapola: { si: "වරකාපොළ", ta: "வரக்காபொல" },
 };
+
 function transliterateToSinhala(word: string): string {
   const consonants: Array<[string, string]> = [
     ["mb", "ඹ"],
@@ -464,7 +453,6 @@ function getEditDistance(a: string, b: string): number {
   }
   return dp[m][n];
 }
-
 export function CitizenToolsView({ language }: CitizenToolsViewProps) {
   // 1. Vehicle Transfer
   const [vehicleType, setVehicleType] = useState<
@@ -484,24 +472,25 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
   async function detectNearMePostal(silent = false) {
     if (!silent) setDetectingLoc(true);
 
-  const applyDetectedPlace = (rawTown: string, rawDist: string) => {
-    const cleanTown = rawTown
-      .replace(/\b(west|east|north|south|central|town|divisional secretariat|division|ds|pradeshiya sabha|municipal council)\b/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    const cleanDist = rawDist
-      .replace(/\b(district|province)\b/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
+    const applyDetectedPlace = (rawTown: string, rawDist: string) => {
+      const cleanTown = rawTown
+        .replace(
+          /\b(west|east|north|south|central|town|divisional secretariat|division|ds|pradeshiya sabha|municipal council)\b/gi,
+          ""
+        )
+        .replace(/\s+/g, " ")
+        .trim();
+      const cleanDist = rawDist
+        .replace(/\b(district|province)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
 
-    if (cleanTown) setNearLocation(cleanTown);
-    if (cleanDist) setNearDistrict(cleanDist);
-    if (!silent) {
-      // Clear search query so the full directory sorts automatically from closest town (60200) -> nearby 60xxx -> same district!
-      setPostalQuery("");
-    }
-  };
-
+      if (cleanTown) setNearLocation(cleanTown);
+      if (cleanDist) setNearDistrict(cleanDist);
+      if (!silent) {
+        setPostalQuery("");
+      }
+    };
 
     const detectViaIpFallback = async () => {
       try {
@@ -535,7 +524,12 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
 
           try {
             const bdcUrl =
-              ["https://", "api.", "bigdatacloud.", "net/data/reverse-geocode-client?latitude="].join("") +
+              [
+                "https://",
+                "api.",
+                "bigdatacloud.",
+                "net/data/reverse-geocode-client?latitude=",
+              ].join("") +
               encodeURIComponent(String(latitude)) +
               "&longitude=" +
               encodeURIComponent(String(longitude)) +
@@ -578,13 +572,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
     void detectNearMePostal(true);
   }, []);
 
-  // 4. Personal Document Expiry Tracker
-  const [trackedDocs, setTrackedDocs] = useState<TrackedDoc[]>([]);
-  const [docType, setDocType] = useState<TrackedDoc["type"]>("Revenue License");
-  const [docLabel, setDocLabel] = useState("");
-  const [docExpiry, setDocExpiry] = useState("");
-
-  // 5. Auto-Synced Holidays & Dynamic Fee Rates
+  // 4. Auto-Synced Holidays & Dynamic Fee Rates
   const [holidays, setHolidays] = useState(UPCOMING_SL_HOLIDAYS);
   const [holidaysAutoSynced, setHolidaysAutoSynced] = useState(false);
 
@@ -634,34 +622,6 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       })
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(EXPIRY_STORAGE_KEY);
-      if (saved) setTrackedDocs(JSON.parse(saved));
-    } catch {}
-  }, []);
-
-  function saveDocsList(next: TrackedDoc[]) {
-    setTrackedDocs(next);
-    try {
-      window.localStorage.setItem(EXPIRY_STORAGE_KEY, JSON.stringify(next));
-    } catch {}
-  }
-
-  function handleAddExpiryDoc(e: React.FormEvent) {
-    e.preventDefault();
-    if (!docExpiry) return;
-    const item: TrackedDoc = {
-      id: `exp-${Date.now()}`,
-      type: docType,
-      label: docLabel.trim() || docType,
-      expiryDate: docExpiry,
-    };
-    saveDocsList([item, ...trackedDocs]);
-    setDocLabel("");
-    setDocExpiry("");
-  }
 
   // Live SL Office Hours Check (Mon-Fri 08:30 - 16:15 Sri Lanka Time)
   const officeStatus = (() => {
@@ -759,7 +719,6 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       return { items: sorted.slice(0, 60), isClosestMatch: false, suggestedTown: "" };
     }
 
-    // 1. Direct Match across EN, SI, TA, District, and Code
     const direct = unique.filter(
       (p) =>
         p.town.toLowerCase().includes(q) ||
@@ -775,7 +734,6 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       return { items: direct.slice(0, 60), isClosestMatch: false, suggestedTown: "" };
     }
 
-    // 2. Closest Match Fallback (Typo Edit Distance + Prefix Match)
     const digitsOnly = q.replace(/\D/g, "");
     const scored = unique
       .map((p) => {
@@ -841,6 +799,7 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       suggestedTown: nearbyFallback[0] ? localizeTownName(nearbyFallback[0].town, language) : "",
     };
   })();
+
   return (
     <div className="space-y-6 animate-fade-up">
       {/* Header Banner + Live Office Hours Status */}
@@ -868,7 +827,6 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
             </div>
           </div>
 
-          {/* Live Office Status Pill */}
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-slate-100">
               <span
@@ -905,212 +863,11 @@ export function CitizenToolsView({ language }: CitizenToolsViewProps) {
       </div>
 
       <OfficialLetterGenerator language={language} />
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* TOOL 1: Personal Document Expiry Tracker */}
-        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-[#8D153A] dark:bg-rose-950/60 dark:text-rose-300">
-              <BellRing className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                {language === "si"
-                  ? "ලේඛන කල් ඉකුත් වීමේ සිහිකැඳවීම (Expiry Tracker)"
-                  : language === "ta"
-                    ? "ஆவண காலாவதி நினைவூட்டல்"
-                    : "Personal Document Expiry Tracker"}
-              </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {language === "si"
-                  ? "Passport, රියදුරු බලපත්‍ර සහ ආදායම් බලපත්‍ර කල් ඉකුත් වන දිනයන් ඔබේ උපාංගයේම සුරකින්න"
-                  : language === "ta"
-                    ? "கடவுச்சீட்டு, சாரதி அனுமதிப்பத்திரம் மற்றும் வருமான அனுமதிப்பத்திர திகதிகளைச் சேமிக்கவும்"
-                    : "Save Passport, Driving License & Revenue License expiry dates privately on your device"}
-              </p>
-            </div>
-          </div>
+        <DocumentExpiryTracker language={language} />
 
-          <form
-            onSubmit={handleAddExpiryDoc}
-            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-          >
-            <select
-              value={docType}
-              onChange={(e) => setDocType(e.target.value as TrackedDoc["type"])}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 outline-none focus:border-[#8D153A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            >
-              <option value="Revenue License">
-                {language === "si"
-                  ? "ආදායම් බලපත්‍රය"
-                  : language === "ta"
-                    ? "வருமான அனுமதிப்பத்திரம்"
-                    : "Revenue License"}
-              </option>
-              <option value="Driving License">
-                {language === "si"
-                  ? "රියදුරු බලපත්‍රය"
-                  : language === "ta"
-                    ? "சாரதி அனுமதிப்பத்திரம்"
-                    : "Driving License"}
-              </option>
-              <option value="Passport">
-                {language === "si"
-                  ? "විදේශ ගමන් බලපත්‍රය"
-                  : language === "ta"
-                    ? "கடவுச்சீட்டு"
-                    : "Passport"}
-              </option>
-              <option value="Other">
-                {language === "si"
-                  ? "වෙනත් ලේඛනයක්"
-                  : language === "ta"
-                    ? "வேறு ஆவணம்"
-                    : "Other Document"}
-              </option>
-            </select>
-
-            <input
-              type="text"
-              value={docLabel}
-              onChange={(e) => setDocLabel(e.target.value)}
-              placeholder={
-                language === "si"
-                  ? "සටහන (උදා: වාහන අංකය)"
-                  : language === "ta"
-                    ? "குறிப்பு (எ.கா. வாகன இலக்கம்)"
-                    : "Note (e.g. Car WP-CAB-1234)"
-              }
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#8D153A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
-            />
-
-            <input
-              type="date"
-              required
-              value={docExpiry}
-              onChange={(e) => setDocExpiry(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-[#8D153A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-
-            <button
-              type="submit"
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#8D153A] px-4 text-xs font-bold text-white shadow-xs transition hover:opacity-95 active:scale-95 dark:bg-amber-500 dark:text-slate-950"
-            >
-              <Plus className="h-4 w-4" />
-              <span>
-                {language === "si"
-                  ? "සිහිකැඳවීම එක් කරන්න"
-                  : language === "ta"
-                    ? "நினைவூட்டலைச் சேர்"
-                    : "Add Reminder"}
-              </span>
-            </button>
-          </form>
-
-          {trackedDocs.length === 0 ? (
-            <p className="rounded-2xl bg-slate-50 p-3.5 text-center text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
-              {language === "si"
-                ? "තවම කල් ඉකුත් වීමේ දිනයන් සුරැකී නැත. ඉහතින් ඔබේ බලපත්‍ර දිනය එක් කරන්න!"
-                : language === "ta"
-                  ? "இதுவரை காலாவதி திகதிகள் சேமிக்கப்படவில்லை. மேலே உங்கள் ஆவண திகதியைச் சேர்க்கவும்!"
-                  : "No expiry dates saved yet. Add your Revenue License or Passport date above!"}
-            </p>
-          ) : (
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {trackedDocs.map((item) => {
-                const daysLeft = Math.ceil(
-                  (new Date(item.expiryDate).getTime() - Date.now()) /
-                    (1000 * 60 * 60 * 24)
-                );
-                const isExpired = daysLeft < 0;
-                const isSoon = daysLeft >= 0 && daysLeft <= 30;
-                const typeLabel =
-                  item.type === "Revenue License"
-                    ? language === "si"
-                      ? "ආදායම් බලපත්‍රය"
-                      : language === "ta"
-                        ? "வருமான அனுமதிப்பத்திரம்"
-                        : "Revenue License"
-                    : item.type === "Driving License"
-                      ? language === "si"
-                        ? "රියදුරු බලපත්‍රය"
-                        : language === "ta"
-                          ? "சாரதி அனுமதிப்பத்திரம்"
-                          : "Driving License"
-                      : item.type === "Passport"
-                        ? language === "si"
-                          ? "විදේශ ගමන් බලපත්‍රය"
-                          : language === "ta"
-                            ? "கடவுச்சீட்டு"
-                            : "Passport"
-                        : language === "si"
-                          ? "වෙනත් ලේඛනයක්"
-                          : item.type;
-
-                return (
-                  <div
-                    key={item.id}
-                    className={`flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs ${
-                      isExpired
-                        ? "border-rose-300 bg-rose-50 dark:border-rose-800/60 dark:bg-rose-950/35"
-                        : isSoon
-                          ? "border-amber-300 bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/35"
-                          : "border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/60"
-                    }`}
-                  >
-                    <div>
-                      <p className="font-bold text-slate-900 dark:text-slate-100">
-                        {typeLabel} —{" "}
-                        <span className="font-medium">{item.label}</span>
-                      </p>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                        {language === "si"
-                          ? "කල් ඉකුත් වන දිනය:"
-                          : language === "ta"
-                            ? "காலாவதி திகதி:"
-                            : "Expires:"}{" "}
-                        <strong>{item.expiryDate}</strong>
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${
-                          isExpired
-                            ? "bg-rose-600 text-white"
-                            : isSoon
-                              ? "bg-amber-500 text-slate-950"
-                              : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300"
-                        }`}
-                      >
-                        {isExpired
-                          ? language === "si"
-                            ? `දින ${Math.abs(daysLeft)}කට පෙර කල් ඉකුත් විය`
-                            : `${Math.abs(daysLeft)}d ago`
-                          : language === "si"
-                            ? `තව දින ${daysLeft}යි`
-                            : language === "ta"
-                              ? `${daysLeft} நாட்கள் உள்ளன`
-                              : `${daysLeft} days left`}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          saveDocsList(
-                            trackedDocs.filter((d) => d.id !== item.id)
-                          )
-                        }
-                        className="rounded-lg p-1 text-slate-400 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* TOOL 2: Sri Lanka Postal Code & District Lookup (Closest Match) */}
+        {/* TOOL 2: Sri Lanka Postal Code & District Lookup */}
         <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-4 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
