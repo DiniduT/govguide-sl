@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import Groq from "groq-sdk";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,112 +11,113 @@ export type NewsCategory =
   | "welfare_finance"
   | "notices";
 
-export interface LocalizedNewsContent {
+export interface DirectNewsItem {
+  id: string;
+  lang: "en" | "si" | "ta";
+  category: NewsCategory;
+  date: string;
+  source: string;
+  url: string;
   title: string;
   summary: string;
   articleBody: string[];
 }
 
-export interface UnifiedNewsItem {
-  id: string;
-  category: NewsCategory;
-  date: string;
-  source: string;
-  url: string;
-  en: LocalizedNewsContent;
-  si: LocalizedNewsContent;
-  ta: LocalizedNewsContent;
-}
-
-const OFFICIAL_DOMAINS = [
-  "news.lk",
-  ".gov.lk",
-  "doenets.lk",
-  "ugc.ac.lk",
-  "epf.lk",
-  "ntmi.lk",
-  "sltb.lk",
-];
-
-function isValidArticleUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl);
-    const host = parsed.hostname.toLowerCase();
-    const path = parsed.pathname.toLowerCase();
-    const full = rawUrl.toLowerCase();
-
-    // Reject root homepages or pagination/tag pages
-    if (path === "/" || path === "" || path === "/index.php") return false;
-    if (/(\/tag\/|\/category\/|\/author\/|\/page\/|\?format=)/.test(full)) {
-      return false;
-    }
-
-    return OFFICIAL_DOMAINS.some(
-      (d) => host === d.replace(/^\./, "") || host.endsWith(d)
+function decodeEntities(str: string): string {
+  return str
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#8211;|&ndash;/g, "–")
+    .replace(/&#8212;|&mdash;/g, "—")
+    .replace(/&#8216;|&#8217;/g, "'")
+    .replace(/&#8220;|&#8221;/g, '"')
+    .replace(/&#8230;/g, "...")
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16))
     );
-  } catch {
-    return false;
-  }
 }
 
-function isJunkTitle(title: string): boolean {
-  const lower = title.toLowerCase().trim();
-  if (lower.length < 18) return true;
-  if (
-    /(official government news portal|රජයේ නිල පුවත් වෙබ් අඩවිය|மாவட்ட செய்திகள்|home\s*-|news\s*\|\s*news\.lk|page\s*\d+)/i.test(
-      lower
-    )
-  ) {
-    return true;
-  }
-  return false;
-}
-
-function cleanText(raw: string): string {
-  return raw
-    .replace(/\s*\|\s*(news\.lk|government of sri lanka|official portal).*$/i, "")
-    .replace(/\s*-\s*news\.lk$/i, "")
+function stripTags(html: string): string {
+  return decodeEntities(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/The post .*? appeared first on .*?\.?$/i, "")
     .replace(/Read More\s*\.{0,3}/gi, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
+function extractParagraphs(html: string): string[] {
+  const cleaned = decodeEntities(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ");
+
+  const paragraphs = Array.from(cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
+    .map((m) =>
+      m[1]
+        .replace(/<[^>]+>/g, " ")
+        .replace(/The post .*? appeared first on .*?\.?$/i, "")
+        .replace(/Read More\s*\.{0,3}/gi, "")
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+    .filter((p) => p.length >= 25);
+
+  return paragraphs.slice(0, 8);
+}
+
 function inferCategory(text: string): NewsCategory {
   const lower = text.toLowerCase();
   if (
-    /(exam|result|doenets|scholarship|a\/l|o\/l|ugc|university|education|school)/.test(
+    /(exam|result|doenets|scholarship|a\/l|o\/l|ugc|university|education|school|student|විභාග|ප්‍රතිඵල|ශිෂ්‍යත්ව|විශ්වවිද්‍යාල|අධ්‍යාපන|පාසල්|பரீட்சை|கல்வி|பல்கலைக்கழக|மாணவர்)/.test(
       lower
     )
   ) {
     return "exams";
   }
   if (
-    /(gazette|vacanc|recruit|interview|psc|appointment|public service)/.test(
+    /(gazette|vacanc|recruit|interview|psc|appointment|public service|job|ගැසට්|පුරප්පාඩු|රැකියා|පත්වීම්|வர்த்தமானி|வேலைவாய்ப்பு|நியமனம்)/.test(
       lower
     )
   ) {
     return "jobs_gazette";
   }
   if (
-    /(passport|immigration|nic|birth|marriage|death|identity)/.test(lower)
+    /(passport|immigration|nic|birth|marriage|death|identity|හැඳුනුම්පත්|විදේශ ගමන්|උප්පැන්න|கடவுச்சீட்டு|அடையாள அட்டை)/.test(
+      lower
+    )
   ) {
     return "identity";
   }
   if (
-    /(driving|licence|license|dmt|motor|vehicle|railway|transport|bus|expressway)/.test(
+    /(driving|licence|license|dmt|motor|vehicle|railway|transport|bus|expressway|train|රියදුරු|ප්‍රවාහන|දුම්රිය|බස්|අධිවේගී|போக்குவரத்து|சாரதி|புகையிரத)/.test(
       lower
     )
   ) {
     return "transport";
   }
   if (
-    /(aswesuma|welfare|epf|etf|pension|tax|samurdhi|allowance|bank|economy|finance|budget)/.test(
+    /(aswesuma|welfare|epf|etf|pension|tax|samurdhi|allowance|bank|economy|finance|budget|rupee|අස්වැසුම|සුබසාධන|විශ්‍රාම|බදු|ආර්ථික|මුදල්|நலன்புரி|ஓய்வூதியம்|பொருளாதாரம்)/.test(
       lower
     )
   ) {
     return "welfare_finance";
   }
   return "notices";
+}
+
+function isSportsOrEntertainmentNoise(text: string): boolean {
+  const lower = text.toLowerCase();
+  return /(cricket|odi|t20|test match|premier league|football|rugby|olympic|cinema|actor|actress|ක්‍රිකට්|ටෙස්ට් තරග|පාපන්දු|ரக்பி|கிரிக்கெட்)/.test(
+    lower
+  );
 }
 
 function formatDateIso(rawDate: string): string {
@@ -128,174 +128,116 @@ function formatDateIso(rawDate: string): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export async function GET() {
-  const serperKey = process.env.SERPER_API_KEY;
-  const groqKey = process.env.GROQ_API_KEY;
-
-  if (!serperKey) {
-    return NextResponse.json({ items: [], fetchedAt: new Date().toISOString() });
-  }
-
-  const serperEndpoint = "https://" + "google." + "serper.dev" + "/search";
-  const queries = [
-    "site:news.lk/news Sri Lanka 2026",
-    "site:gov.lk (circular OR gazette OR exam OR results OR passport OR notice) 2026",
-    "site:doenets.lk OR site:ugc.ac.lk OR site:psc.gov.lk notice 2026",
-  ];
-
-  const responses = await Promise.all(
-    queries.map((q) =>
-      fetch(serperEndpoint, {
-        method: "POST",
-        headers: {
-          "X-API-KEY": serperKey,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          q,
-          gl: "lk",
-          hl: "en",
-          num: 10,
-        }),
-        cache: "no-store",
-      })
-        .then((r) => (r.ok ? r.json() : { organic: [] }))
-        .catch(() => ({ organic: [] }))
-    )
-  );
-
+async function fetchRssFeed(
+  feedUrls: Array<{ url: string; sourceName: string }>,
+  lang: "en" | "si" | "ta"
+): Promise<DirectNewsItem[]> {
+  const results: DirectNewsItem[] = [];
   const seenUrls = new Set<string>();
-  const baseItems: Array<{
-    id: string;
-    category: NewsCategory;
-    date: string;
-    source: string;
-    url: string;
-    title: string;
-    summary: string;
-  }> = [];
 
-  for (const data of responses) {
-    const organic = Array.isArray(data?.organic) ? data.organic : [];
-    for (const o of organic) {
-      const link = String(o.link || "").trim();
-      const title = cleanText(String(o.title || ""));
-      const snippet = cleanText(String(o.snippet || title));
-
-      if (!link || !title || isJunkTitle(title)) continue;
-      if (!isValidArticleUrl(link)) continue;
-      if (seenUrls.has(link)) continue;
-      seenUrls.add(link);
-
-      let host = "news.lk";
-      try {
-        host = new URL(link).hostname.replace(/^www\./, "");
-      } catch {
-        // ignore
-      }
-
-      baseItems.push({
-        id: `gov-${baseItems.length}-${Buffer.from(link).toString("base64").slice(0, 10)}`,
-        category: inferCategory(`${title} ${snippet}`),
-        date: formatDateIso(String(o.date || "")),
-        source: host,
-        url: link,
-        title,
-        summary: snippet,
-      });
-    }
-  }
-
-  const topItems = baseItems
-    .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0))
-    .slice(0, 9);
-
-  // Translate the exact same items into Sinhala and Tamil once (cached for 12h on client)
-  if (topItems.length > 0 && groqKey) {
+  for (const feed of feedUrls) {
     try {
-      const groq = new Groq({ apiKey: groqKey });
-      const completion = await groq.chat.completions.create({
-        model: "llama-3.1-8b-instant",
-        temperature: 0.1,
-        max_completion_tokens: 4096,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content: `You are a professional Sri Lankan trilingual government translator (English, Sinhala, Tamil).
-For each input item, produce clean English, natural Sinhala (සිංහල), and natural Tamil (தமிழ்) versions of the exact same news item.
-Return a JSON object: { "translations": [ { "id": "...", "en": { "title": "...", "summary": "..." }, "si": { "title": "...", "summary": "..." }, "ta": { "title": "...", "summary": "..." } } ] }`,
-          },
-          {
-            role: "user",
-            content: JSON.stringify(
-              topItems.map((i) => ({
-                id: i.id,
-                title: i.title,
-                summary: i.summary,
-              }))
-            ),
-          },
-        ],
+      const res = await fetch(feed.url, {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+          Accept: "application/rss+xml, application/xml, text/xml, */*",
+        },
+        signal: AbortSignal.timeout(6500),
+        cache: "no-store",
       });
 
-      const raw = completion.choices[0]?.message?.content || "{}";
-      const parsed = JSON.parse(raw) as {
-        translations?: Array<{
-          id: string;
-          en?: { title?: string; summary?: string };
-          si?: { title?: string; summary?: string };
-          ta?: { title?: string; summary?: string };
-        }>;
-      };
+      if (!res.ok) continue;
+      const xml = await res.text();
+      if (!xml.includes("<item")) continue;
 
-      const map = new Map(
-        (parsed.translations || []).map((t) => [t.id, t])
+      const blocks = Array.from(
+        xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)
       );
 
-      const unified: UnifiedNewsItem[] = topItems.map((item) => {
-        const tr = map.get(item.id);
-        const enTitle = tr?.en?.title?.trim() || item.title;
-        const enSummary = tr?.en?.summary?.trim() || item.summary;
-        const siTitle = tr?.si?.title?.trim() || enTitle;
-        const siSummary = tr?.si?.summary?.trim() || enSummary;
-        const taTitle = tr?.ta?.title?.trim() || enTitle;
-        const taSummary = tr?.ta?.summary?.trim() || enSummary;
+      for (const match of blocks) {
+        const block = match[1];
+        const title = stripTags(
+          block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ""
+        );
+        const link = stripTags(
+          block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1] || ""
+        );
+        const pubDate =
+          block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i)?.[1] || "";
 
-        return {
-          id: item.id,
-          category: item.category,
-          date: item.date,
-          source: item.source,
-          url: item.url,
-          en: { title: enTitle, summary: enSummary, articleBody: [enSummary] },
-          si: { title: siTitle, summary: siSummary, articleBody: [siSummary] },
-          ta: { title: taTitle, summary: taSummary, articleBody: [taSummary] },
-        };
-      });
+        const contentEncoded =
+          block.match(
+            /<content:encoded[^>]*>([\s\S]*?)<\/content:encoded>/i
+          )?.[1] || "";
+        const description =
+          block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] ||
+          "";
 
-      return NextResponse.json({
-        items: unified,
-        fetchedAt: new Date().toISOString(),
-      });
+        if (!title || title.length < 12 || !link.startsWith("http")) continue;
+        if (seenUrls.has(link)) continue;
+
+        const rawBodyHtml = contentEncoded || description;
+        const paragraphs = extractParagraphs(rawBodyHtml);
+        const summary = paragraphs[0] || stripTags(rawBodyHtml) || title;
+
+        if (isSportsOrEntertainmentNoise(`${title} ${summary}`)) continue;
+
+        seenUrls.add(link);
+
+        results.push({
+          id: `rss-${lang}-${results.length}-${Buffer.from(link).toString("base64").slice(0, 10)}`,
+          lang,
+          category: inferCategory(`${title} ${summary}`),
+          date: formatDateIso(pubDate),
+          source: feed.sourceName,
+          url: link,
+          title,
+          summary,
+          articleBody: paragraphs.length > 0 ? paragraphs : [summary],
+        });
+
+        if (results.length >= 16) break;
+      }
+
+      if (results.length >= 12) break;
     } catch {
-      // Fallback if Groq rate limit hits: return same English items across languages
+      // Try next feed URL
     }
   }
 
-  const fallbackUnified: UnifiedNewsItem[] = topItems.map((item) => ({
-    id: item.id,
-    category: item.category,
-    date: item.date,
-    source: item.source,
-    url: item.url,
-    en: { title: item.title, summary: item.summary, articleBody: [item.summary] },
-    si: { title: item.title, summary: item.summary, articleBody: [item.summary] },
-    ta: { title: item.title, summary: item.summary, articleBody: [item.summary] },
-  }));
+  return results;
+}
+
+export async function GET() {
+  const [enItems, siItems, taItems] = await Promise.all([
+    fetchRssFeed(
+      [
+        { url: "https://dailynews.lk", sourceName: "Daily News (State Media)" },
+        { url: "https://news.lk", sourceName: "news.lk" },
+      ],
+      "en"
+    ),
+    fetchRssFeed(
+      [
+        { url: "https://dinamina.lk", sourceName: "දිනමිණ (රාජ්‍ය පුවත්පත)" },
+        { url: "https://news.lk", sourceName: "sinhala.news.lk" },
+      ],
+      "si"
+    ),
+    fetchRssFeed(
+      [
+        { url: "https://thinakaran.lk", sourceName: "தினகரன் (அரச பத்திரிகை)" },
+        { url: "https://news.lk", sourceName: "tamil.news.lk" },
+      ],
+      "ta"
+    ),
+  ]);
 
   return NextResponse.json({
-    items: fallbackUnified,
+    en: enItems,
+    si: siItems,
+    ta: taItems,
     fetchedAt: new Date().toISOString(),
   });
 }

@@ -14,18 +14,20 @@ import {
 } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { Language } from "@/lib/types";
-import type { NewsCategory, UnifiedNewsItem } from "@/app/api/news/route";
+import type { DirectNewsItem, NewsCategory } from "@/app/api/news/route";
 
 interface GovNewsSectionProps {
   language: Language;
 }
 
-interface StoredUnifiedNews {
+interface StoredDirectNews {
   savedAt: number;
-  items: UnifiedNewsItem[];
+  en: DirectNewsItem[];
+  si: DirectNewsItem[];
+  ta: DirectNewsItem[];
 }
 
-const UNIFIED_NEWS_STORAGE_KEY = "govguide_unified_newslk_v4";
+const DIRECT_NEWS_STORAGE_KEY = "govguide_native_rss_v5";
 const AUTO_REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 const COPY: Record<
@@ -48,14 +50,14 @@ const COPY: Record<
   }
 > = {
   en: {
-    title: "Official Sri Lanka Government News (news.lk & .gov.lk)",
+    title: "Official Sri Lanka State News (Daily News & news.lk)",
     subtitle:
-      "Auto-updated every 12 hours from news.lk & official .gov.lk state portals in English, Sinhala & Tamil. Tap any news card to view details.",
-    loading: "Fetching latest official news from news.lk & .gov.lk...",
-    aiBadge: "Official Feed — news.lk & .gov.lk",
-    verifiedGov: "Verified State Portal",
-    readMore: "Read details",
-    visitArticleCta: "Open Official Page",
+      "Direct native RSS news feed from Sri Lanka State Media (Daily News & news.lk). Auto-refreshes every 12 hours. Tap any card to read the full report.",
+    loading: "Loading latest official news...",
+    aiBadge: "Direct State RSS — Daily News & news.lk",
+    verifiedGov: "Official State Media",
+    readMore: "Read full news",
+    visitArticleCta: "Open Original Article",
     loadMore: "Show More News",
     showingCount: "Showing",
     close: "Close",
@@ -69,24 +71,24 @@ const COPY: Record<
       identity: "NIC & Passport",
       transport: "Transport",
       welfare_finance: "Welfare & Economy",
-      notices: "State Notices",
+      notices: "State & General Notices",
     },
   },
   si: {
-    title: "නිල රජයේ පුවත් සහ නිවේදන (news.lk & .gov.lk)",
+    title: "නිල රාජ්‍ය පුවත් (දිනමිණ සහ රජයේ ප්‍රවෘත්ති)",
     subtitle:
-      "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව (news.lk) සහ .gov.lk වෙබ් අඩවි වලින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වන නවතම පුවත්.",
-    loading: "news.lk සහ .gov.lk වෙතින් නවතම පුවත් ලබා ගනිමින්...",
-    aiBadge: "නිල පුවත් — news.lk & .gov.lk",
-    verifiedGov: "නිල රාජ්‍ය වෙබ් අඩවිය",
-    readMore: "විස්තර කියවන්න",
-    visitArticleCta: "නිල පිටුවට පිවිසෙන්න",
+      "ශ්‍රී ලංකා රාජ්‍ය මාධ්‍ය ආයතන (දිනමිණ / sinhala.news.lk) වෙතින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වන සජීවී පුවත්.",
+    loading: "නවතම නිල පුවත් ලබා ගනිමින්...",
+    aiBadge: "සජීවී රාජ්‍ය RSS — දිනමිණ & news.lk",
+    verifiedGov: "රාජ්‍ය මාධ්‍ය ආයතනය",
+    readMore: "සම්පූර්ණයෙන් කියවන්න",
+    visitArticleCta: "මුල් පුවත වෙත පිවිසෙන්න",
     loadMore: "තවත් පුවත් පෙන්වන්න",
     showingCount: "පෙන්වන ගණන",
     close: "වසන්න",
     emptyCategory: "මෙම අංශය සඳහා පුවත් දැනට නොමැත. 'සියල්ල' බලන්න.",
-    emptyFeed: "දැනට පුවත් ලබාගැනීමට නොහැකි විය. පහත බොත්තමෙන් news.lk වෙත පිවිසෙන්න:",
-    visitPortalDirect: "news.lk නිල වෙබ් අඩවියට පිවිසෙන්න",
+    emptyFeed: "දැනට පුවත් ලබාගැනීමට නොහැකි විය. පහත බොත්තමෙන් sinhala.news.lk වෙත පිවිසෙන්න:",
+    visitPortalDirect: "sinhala.news.lk නිල වෙබ් අඩවියට පිවිසෙන්න",
     categories: {
       all: "සියල්ල",
       exams: "විභාග හා අධ්‍යාපන",
@@ -94,24 +96,24 @@ const COPY: Record<
       identity: "හැඳුනුම්පත් හා පාස්පෝට්",
       transport: "ප්‍රවාහන",
       welfare_finance: "සුබසාධන හා ආර්ථික",
-      notices: "රාජ්‍ය නිවේදන",
+      notices: "රාජ්‍ය සහ පොදු පුවත්",
     },
   },
   ta: {
-    title: "அதிகாரப்பூர்வ அரசாங்க செய்திகள் (news.lk & .gov.lk)",
+    title: "அதிகாரப்பூர்வ அரச செய்திகள் (தினகரன் & news.lk)",
     subtitle:
-      "அரசாங்க தகவல் திணைக்களம் (news.lk) மற்றும் .gov.lk தளங்களிலிருந்து 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படுகிறது.",
-    loading: "news.lk மற்றும் .gov.lk இலிருந்து செய்திகளைப் பெறுகிறது...",
-    aiBadge: "நேரடி செய்திகள் — news.lk & .gov.lk",
-    verifiedGov: "உத்தியோகபூர்வ அரசு தளம்",
-    readMore: "விவரங்களைப் படிக்க",
-    visitArticleCta: "அதிகாரப்பூர்வ பக்கத்திற்குச் செல்ல",
+      "இலங்கை அரச ஊடகங்களிலிருந்து (தினகரன் / tamil.news.lk) 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படும் நேரடி செய்திகள்.",
+    loading: "சமீபத்திய அதிகாரப்பூர்வ செய்திகளைப் பெறுகிறது...",
+    aiBadge: "நேரடி அரச RSS — தினகரன் & news.lk",
+    verifiedGov: "அரச ஊடகம்",
+    readMore: "முழுமையாகப் படிக்க",
+    visitArticleCta: "மூலக் கட்டுரையைத் திறக்க",
     loadMore: "மேலும் செய்திகளைக் காட்டு",
     showingCount: "காட்டப்படுபவை",
     close: "மூடு",
     emptyCategory: "இந்தப் பிரிவில் தற்போது செய்திகள் இல்லை.",
     emptyFeed: "தற்போது செய்திகளைப் பெற முடியவில்லை. கீழே உள்ள இணைப்பின் மூலம் நேரடியாகப் பார்க்கவும்:",
-    visitPortalDirect: "news.lk இணையதளத்திற்குச் செல்ல",
+    visitPortalDirect: "tamil.news.lk இணையதளத்திற்குச் செல்ல",
     categories: {
       all: "அனைத்தும்",
       exams: "பரீட்சை & கல்வி",
@@ -119,13 +121,17 @@ const COPY: Record<
       identity: "அடையாள அட்டை & கடவுச்சீட்டு",
       transport: "போக்குவரத்து",
       welfare_finance: "நலன்புரி & பொருளாதாரம்",
-      notices: "அரச அறிவிப்புகள்",
+      notices: "அரச & பொது செய்திகள்",
     },
   },
 };
 
 export function GovNewsSection({ language }: GovNewsSectionProps) {
-  const [items, setItems] = useState<UnifiedNewsItem[]>([]);
+  const [feeds, setFeeds] = useState<{
+    en: DirectNewsItem[];
+    si: DirectNewsItem[];
+    ta: DirectNewsItem[];
+  }>({ en: [], si: [], ta: [] });
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -153,7 +159,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     };
   }, [selectedNewsId]);
 
-  const fetchUnifiedNews = async (silentBackground = false) => {
+  const fetchDirectFeeds = async (silentBackground = false) => {
     if (!isOnline) {
       setLoading(false);
       return;
@@ -168,19 +174,31 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         cache: "no-store",
       });
       if (res.ok) {
-        const data = (await res.json()) as { items?: UnifiedNewsItem[] };
-        const valid = Array.isArray(data.items) ? data.items : [];
+        const data = (await res.json()) as {
+          en?: DirectNewsItem[];
+          si?: DirectNewsItem[];
+          ta?: DirectNewsItem[];
+        };
+        const nextFeeds = {
+          en: Array.isArray(data.en) ? data.en : [],
+          si: Array.isArray(data.si) ? data.si : [],
+          ta: Array.isArray(data.ta) ? data.ta : [],
+        };
 
-        if (valid.length > 0) {
-          setItems(valid);
+        if (
+          nextFeeds.en.length > 0 ||
+          nextFeeds.si.length > 0 ||
+          nextFeeds.ta.length > 0
+        ) {
+          setFeeds(nextFeeds);
           if (typeof window !== "undefined") {
             try {
-              const payload: StoredUnifiedNews = {
+              const payload: StoredDirectNews = {
                 savedAt: Date.now(),
-                items: valid,
+                ...nextFeeds,
               };
               localStorage.setItem(
-                UNIFIED_NEWS_STORAGE_KEY,
+                DIRECT_NEWS_STORAGE_KEY,
                 JSON.stringify(payload)
               );
             } catch {
@@ -202,11 +220,20 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
     if (typeof window !== "undefined") {
       try {
-        const raw = localStorage.getItem(UNIFIED_NEWS_STORAGE_KEY);
+        const raw = localStorage.getItem(DIRECT_NEWS_STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw) as StoredUnifiedNews;
-          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
-            setItems(parsed.items);
+          const parsed = JSON.parse(raw) as StoredDirectNews;
+          if (
+            parsed &&
+            ((parsed.en && parsed.en.length > 0) ||
+              (parsed.si && parsed.si.length > 0) ||
+              (parsed.ta && parsed.ta.length > 0))
+          ) {
+            setFeeds({
+              en: parsed.en || [],
+              si: parsed.si || [],
+              ta: parsed.ta || [],
+            });
             setLoading(false);
             hasCached = true;
             isStale =
@@ -219,34 +246,22 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     }
 
     if (!hasCached) {
-      void fetchUnifiedNews(false);
+      void fetchDirectFeeds(false);
     } else if (isStale) {
-      void fetchUnifiedNews(true);
+      void fetchDirectFeeds(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnline]);
 
   useEffect(() => {
     setVisibleCount(6);
-  }, [category]);
+  }, [category, language]);
 
-  const activeList = useMemo(
-    () =>
-      items.map((item) => {
-        const localized = item[language] || item.en;
-        return {
-          id: item.id,
-          category: item.category,
-          date: item.date,
-          source: item.source,
-          url: item.url,
-          title: localized.title,
-          summary: localized.summary,
-          articleBody: localized.articleBody,
-        };
-      }),
-    [items, language]
-  );
+  const activeList = useMemo(() => {
+    const chosen = feeds[language];
+    if (chosen && chosen.length > 0) return chosen;
+    return feeds.en || [];
+  }, [feeds, language]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<"all" | NewsCategory, number> = {
@@ -286,6 +301,13 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     "welfare_finance",
     "notices",
   ];
+
+  const portalDirectUrl =
+    language === "si"
+      ? "https://news.lk"
+      : language === "ta"
+        ? "https://news.lk"
+        : "https://news.lk";
 
   const readerOverlay =
     selectedNews && mounted
@@ -422,7 +444,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               ? "අන්තර්ජාල සම්බන්ධතාවය නොමැත — ගබඩා කර ඇති පුවත් පෙන්වයි."
               : language === "ta"
                 ? "இணைய இணைப்பு இல்லை — சேமிக்கப்பட்ட செய்திகள் காட்டப்படுகின்றன."
-                : "Offline Mode — Showing saved official news from news.lk."}
+                : "Offline Mode — Showing saved official news."}
           </span>
         </div>
       )}
@@ -496,7 +518,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
             {t.emptyFeed}
           </p>
           <a
-            href="https://news.lk"
+            href={portalDirectUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2 text-xs font-bold text-white shadow-sm"
