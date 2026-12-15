@@ -14,20 +14,18 @@ import {
 } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { Language } from "@/lib/types";
-import type { DirectNewsItem, NewsCategory } from "@/app/api/news/route";
+import type { NewsCategory, UnifiedNewsItem } from "@/app/api/news/route";
 
 interface GovNewsSectionProps {
   language: Language;
 }
 
-interface StoredDirectNews {
+interface StoredUnifiedNews {
   savedAt: number;
-  en: DirectNewsItem[];
-  si: DirectNewsItem[];
-  ta: DirectNewsItem[];
+  items: UnifiedNewsItem[];
 }
 
-const DIRECT_NEWS_STORAGE_KEY = "govguide_direct_newslk_v3";
+const UNIFIED_NEWS_STORAGE_KEY = "govguide_unified_newslk_v4";
 const AUTO_REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 const COPY: Record<
@@ -52,7 +50,7 @@ const COPY: Record<
   en: {
     title: "Official Sri Lanka Government News (news.lk & .gov.lk)",
     subtitle:
-      "Auto-updated every 12 hours from news.lk & official .gov.lk state portals. Tap any news card to view details or open the official page.",
+      "Auto-updated every 12 hours from news.lk & official .gov.lk state portals in English, Sinhala & Tamil. Tap any news card to view details.",
     loading: "Fetching latest official news from news.lk & .gov.lk...",
     aiBadge: "Official Feed — news.lk & .gov.lk",
     verifiedGov: "Verified State Portal",
@@ -75,11 +73,11 @@ const COPY: Record<
     },
   },
   si: {
-    title: "නිල රජයේ පුවත් සහ නිවේදන (sinhala.news.lk & .gov.lk)",
+    title: "නිල රජයේ පුවත් සහ නිවේදන (news.lk & .gov.lk)",
     subtitle:
-      "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව (sinhala.news.lk) සහ .gov.lk වෙබ් අඩවි වලින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වේ.",
-    loading: "sinhala.news.lk සහ .gov.lk වෙතින් නවතම පුවත් ලබා ගනිමින්...",
-    aiBadge: "නිල පුවත් — sinhala.news.lk & .gov.lk",
+      "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව (news.lk) සහ .gov.lk වෙබ් අඩවි වලින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වන නවතම පුවත්.",
+    loading: "news.lk සහ .gov.lk වෙතින් නවතම පුවත් ලබා ගනිමින්...",
+    aiBadge: "නිල පුවත් — news.lk & .gov.lk",
     verifiedGov: "නිල රාජ්‍ය වෙබ් අඩවිය",
     readMore: "විස්තර කියවන්න",
     visitArticleCta: "නිල පිටුවට පිවිසෙන්න",
@@ -87,8 +85,8 @@ const COPY: Record<
     showingCount: "පෙන්වන ගණන",
     close: "වසන්න",
     emptyCategory: "මෙම අංශය සඳහා පුවත් දැනට නොමැත. 'සියල්ල' බලන්න.",
-    emptyFeed: "දැනට පුවත් ලබාගැනීමට නොහැකි විය. පහත බොත්තමෙන් sinhala.news.lk වෙත පිවිසෙන්න:",
-    visitPortalDirect: "sinhala.news.lk නිල වෙබ් අඩවියට පිවිසෙන්න",
+    emptyFeed: "දැනට පුවත් ලබාගැනීමට නොහැකි විය. පහත බොත්තමෙන් news.lk වෙත පිවිසෙන්න:",
+    visitPortalDirect: "news.lk නිල වෙබ් අඩවියට පිවිසෙන්න",
     categories: {
       all: "සියල්ල",
       exams: "විභාග හා අධ්‍යාපන",
@@ -100,11 +98,11 @@ const COPY: Record<
     },
   },
   ta: {
-    title: "அதிகாரப்பூர்வ அரசாங்க செய்திகள் (tamil.news.lk & .gov.lk)",
+    title: "அதிகாரப்பூர்வ அரசாங்க செய்திகள் (news.lk & .gov.lk)",
     subtitle:
-      "அரசாங்க தகவல் திணைக்களம் (tamil.news.lk) மற்றும் .gov.lk தளங்களிலிருந்து 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படுகிறது.",
-    loading: "tamil.news.lk மற்றும் .gov.lk இலிருந்து செய்திகளைப் பெறுகிறது...",
-    aiBadge: "நேரடி செய்திகள் — tamil.news.lk & .gov.lk",
+      "அரசாங்க தகவல் திணைக்களம் (news.lk) மற்றும் .gov.lk தளங்களிலிருந்து 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படுகிறது.",
+    loading: "news.lk மற்றும் .gov.lk இலிருந்து செய்திகளைப் பெறுகிறது...",
+    aiBadge: "நேரடி செய்திகள் — news.lk & .gov.lk",
     verifiedGov: "உத்தியோகபூர்வ அரசு தளம்",
     readMore: "விவரங்களைப் படிக்க",
     visitArticleCta: "அதிகாரப்பூர்வ பக்கத்திற்குச் செல்ல",
@@ -113,7 +111,7 @@ const COPY: Record<
     close: "மூடு",
     emptyCategory: "இந்தப் பிரிவில் தற்போது செய்திகள் இல்லை.",
     emptyFeed: "தற்போது செய்திகளைப் பெற முடியவில்லை. கீழே உள்ள இணைப்பின் மூலம் நேரடியாகப் பார்க்கவும்:",
-    visitPortalDirect: "tamil.news.lk இணையதளத்திற்குச் செல்ல",
+    visitPortalDirect: "news.lk இணையதளத்திற்குச் செல்ல",
     categories: {
       all: "அனைத்தும்",
       exams: "பரீட்சை & கல்வி",
@@ -127,11 +125,7 @@ const COPY: Record<
 };
 
 export function GovNewsSection({ language }: GovNewsSectionProps) {
-  const [feeds, setFeeds] = useState<{
-    en: DirectNewsItem[];
-    si: DirectNewsItem[];
-    ta: DirectNewsItem[];
-  }>({ en: [], si: [], ta: [] });
+  const [items, setItems] = useState<UnifiedNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -159,7 +153,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     };
   }, [selectedNewsId]);
 
-  const fetchDirectFeeds = async (silentBackground = false) => {
+  const fetchUnifiedNews = async (silentBackground = false) => {
     if (!isOnline) {
       setLoading(false);
       return;
@@ -174,31 +168,19 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         cache: "no-store",
       });
       if (res.ok) {
-        const data = (await res.json()) as {
-          en?: DirectNewsItem[];
-          si?: DirectNewsItem[];
-          ta?: DirectNewsItem[];
-        };
-        const nextFeeds = {
-          en: Array.isArray(data.en) ? data.en : [],
-          si: Array.isArray(data.si) ? data.si : [],
-          ta: Array.isArray(data.ta) ? data.ta : [],
-        };
+        const data = (await res.json()) as { items?: UnifiedNewsItem[] };
+        const valid = Array.isArray(data.items) ? data.items : [];
 
-        if (
-          nextFeeds.en.length > 0 ||
-          nextFeeds.si.length > 0 ||
-          nextFeeds.ta.length > 0
-        ) {
-          setFeeds(nextFeeds);
+        if (valid.length > 0) {
+          setItems(valid);
           if (typeof window !== "undefined") {
             try {
-              const payload: StoredDirectNews = {
+              const payload: StoredUnifiedNews = {
                 savedAt: Date.now(),
-                ...nextFeeds,
+                items: valid,
               };
               localStorage.setItem(
-                DIRECT_NEWS_STORAGE_KEY,
+                UNIFIED_NEWS_STORAGE_KEY,
                 JSON.stringify(payload)
               );
             } catch {
@@ -220,20 +202,11 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
     if (typeof window !== "undefined") {
       try {
-        const raw = localStorage.getItem(DIRECT_NEWS_STORAGE_KEY);
+        const raw = localStorage.getItem(UNIFIED_NEWS_STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw) as StoredDirectNews;
-          if (
-            parsed &&
-            ((parsed.en && parsed.en.length > 0) ||
-              (parsed.si && parsed.si.length > 0) ||
-              (parsed.ta && parsed.ta.length > 0))
-          ) {
-            setFeeds({
-              en: parsed.en || [],
-              si: parsed.si || [],
-              ta: parsed.ta || [],
-            });
+          const parsed = JSON.parse(raw) as StoredUnifiedNews;
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            setItems(parsed.items);
             setLoading(false);
             hasCached = true;
             isStale =
@@ -246,22 +219,34 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     }
 
     if (!hasCached) {
-      void fetchDirectFeeds(false);
+      void fetchUnifiedNews(false);
     } else if (isStale) {
-      void fetchDirectFeeds(true);
+      void fetchUnifiedNews(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnline]);
 
   useEffect(() => {
     setVisibleCount(6);
-  }, [category, language]);
+  }, [category]);
 
-  const activeList = useMemo(() => {
-    const chosen = feeds[language];
-    if (chosen && chosen.length > 0) return chosen;
-    return feeds.en || [];
-  }, [feeds, language]);
+  const activeList = useMemo(
+    () =>
+      items.map((item) => {
+        const localized = item[language] || item.en;
+        return {
+          id: item.id,
+          category: item.category,
+          date: item.date,
+          source: item.source,
+          url: item.url,
+          title: localized.title,
+          summary: localized.summary,
+          articleBody: localized.articleBody,
+        };
+      }),
+    [items, language]
+  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<"all" | NewsCategory, number> = {
