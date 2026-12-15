@@ -113,9 +113,9 @@ function inferCategory(text: string): NewsCategory {
   return "notices";
 }
 
-function isSportsOrEntertainmentNoise(text: string): boolean {
+function isSportsNoise(text: string): boolean {
   const lower = text.toLowerCase();
-  return /(cricket|odi|t20|test match|premier league|football|rugby|olympic|cinema|actor|actress|ක්‍රිකට්|ටෙස්ට් තරග|පාපන්දු|ரக்பி|கிரிக்கெட்)/.test(
+  return /(cricket|odi|t20|test match|premier league|football|rugby|olympic|ක්‍රිකට්|ටෙස්ට් තරග|පාපන්දු|ரக்பி|கிரிக்கெட்)/.test(
     lower
   );
 }
@@ -133,14 +133,14 @@ async function fetchRssFeed(
   lang: "en" | "si" | "ta"
 ): Promise<DirectNewsItem[]> {
   const results: DirectNewsItem[] = [];
-  const seenUrls = new Set<string>();
+  const seenTitles = new Set<string>();
 
   for (const feed of feedUrls) {
     try {
       const res = await fetch(feed.url, {
         headers: {
           "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+            "Mozilla/5.0 (compatible; Googlebot/2.1; +http://google.com)",
           Accept: "application/rss+xml, application/xml, text/xml, */*",
         },
         signal: AbortSignal.timeout(6500),
@@ -157,9 +157,13 @@ async function fetchRssFeed(
 
       for (const match of blocks) {
         const block = match[1];
-        const title = stripTags(
+        const rawTitle = stripTags(
           block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ""
         );
+        const title = rawTitle
+          .replace(/\s*-\s*(Daily News|Dinamina|Thinakaran|news\.lk|News\.lk).*$/i, "")
+          .trim();
+
         const link = stripTags(
           block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1] || ""
         );
@@ -174,27 +178,41 @@ async function fetchRssFeed(
           block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] ||
           "";
 
+        const sourceTag = stripTags(
+          block.match(/<source[^>]*>([\s\S]*?)<\/source>/i)?.[1] || ""
+        );
+
         if (!title || title.length < 12 || !link.startsWith("http")) continue;
-        if (seenUrls.has(link)) continue;
+        const normTitle = title.toLowerCase();
+        if (seenTitles.has(normTitle)) continue;
 
         const rawBodyHtml = contentEncoded || description;
         const paragraphs = extractParagraphs(rawBodyHtml);
-        const summary = paragraphs[0] || stripTags(rawBodyHtml) || title;
+        const cleanDesc = stripTags(rawBodyHtml);
+        const summary =
+          paragraphs[0] ||
+          (cleanDesc && cleanDesc !== rawTitle ? cleanDesc : title);
 
-        if (isSportsOrEntertainmentNoise(`${title} ${summary}`)) continue;
+        if (isSportsNoise(`${title} ${summary}`)) continue;
 
-        seenUrls.add(link);
+        seenTitles.add(normTitle);
 
         results.push({
-          id: `rss-${lang}-${results.length}-${Buffer.from(link).toString("base64").slice(0, 10)}`,
+          id: `rss-${lang}-${results.length}-${Buffer.from(title).toString("base64").slice(0, 10)}`,
           lang,
           category: inferCategory(`${title} ${summary}`),
           date: formatDateIso(pubDate),
-          source: feed.sourceName,
+          source: sourceTag || feed.sourceName,
           url: link,
           title,
           summary,
-          articleBody: paragraphs.length > 0 ? paragraphs : [summary],
+          articleBody:
+            paragraphs.length > 0
+              ? paragraphs
+              : [
+                  summary,
+                  `Published via ${sourceTag || feed.sourceName}. Tap the button below to read the complete official notice on the source portal.`,
+                ],
         });
 
         if (results.length >= 16) break;
@@ -213,22 +231,40 @@ export async function GET() {
   const [enItems, siItems, taItems] = await Promise.all([
     fetchRssFeed(
       [
-        { url: "https://dailynews.lk", sourceName: "Daily News (State Media)" },
-        { url: "https://news.lk", sourceName: "news.lk" },
+        {
+          url: "https://dailynews.lk",
+          sourceName: "Daily News (State Media)",
+        },
+        {
+          url: "https://google.com",
+          sourceName: "news.lk / .gov.lk",
+        },
       ],
       "en"
     ),
     fetchRssFeed(
       [
-        { url: "https://dinamina.lk", sourceName: "දිනමිණ (රාජ්‍ය පුවත්පත)" },
-        { url: "https://news.lk", sourceName: "sinhala.news.lk" },
+        {
+          url: "https://dinamina.lk",
+          sourceName: "දිනමිණ (රාජ්‍ය පුවත්පත)",
+        },
+        {
+          url: "https://google.com",
+          sourceName: "sinhala.news.lk",
+        },
       ],
       "si"
     ),
     fetchRssFeed(
       [
-        { url: "https://thinakaran.lk", sourceName: "தினகரன் (அரச பத்திரிகை)" },
-        { url: "https://news.lk", sourceName: "tamil.news.lk" },
+        {
+          url: "https://thinakaran.lk",
+          sourceName: "தினகரன் (அரச பத்திரிகை)",
+        },
+        {
+          url: "https://google.com",
+          sourceName: "tamil.news.lk",
+        },
       ],
       "ta"
     ),
