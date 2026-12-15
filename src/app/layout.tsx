@@ -17,31 +17,41 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
   variable: "--font-jakarta",
+  display: "swap",
 });
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
+  display: "swap",
 });
 const maname = Maname({
   subsets: ["sinhala"],
   weight: ["400"],
   variable: "--font-maname",
+  display: "swap",
+  preload: false,
 });
 const notoSerifSinhala = Noto_Serif_Sinhala({
   subsets: ["sinhala"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-si",
+  display: "swap",
+  preload: false,
 });
 const notoSerifTamil = Noto_Serif_Tamil({
   subsets: ["tamil"],
   weight: ["600", "700"],
   variable: "--font-noto-ta-serif",
+  display: "swap",
+  preload: false,
 });
 const hindMadurai = Hind_Madurai({
   subsets: ["tamil"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-hind-ta",
+  display: "swap",
+  preload: false,
 });
 
 const SITE_URL = "https://govguide.app";
