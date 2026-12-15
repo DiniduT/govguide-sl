@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import Groq from "groq-sdk";
 
 export const runtime = "nodejs";
@@ -119,21 +119,30 @@ async function fetchOfficialPageExcerpt(url: string): Promise<string> {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0 GovGuideSL/1.0" },
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(4000),
       cache: "no-store",
     });
     if (!res.ok) return "";
     const contentType = res.headers.get("content-type") || "";
     if (!contentType.includes("text/html")) return "";
     const html = await res.text();
-    const cleaned = html
+    const withoutChrome = html
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
       .replace(/<style[\s\S]*?<\/style>/gi, " ")
       .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
       .replace(/<header[\s\S]*?<\/header>/gi, " ")
-      .replace(/<footer[\s\S]*?<\/footer>/gi, " ")
-      .replace(/<[^>]+>/g, " ");
-    return stripNavigationNoise(cleaned).slice(0, 1400);
+      .replace(/<footer[\s\S]*?<\/footer>/gi, " ");
+
+    const pMatches = Array.from(withoutChrome.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
+      .map((m) => stripNavigationNoise(m[1].replace(/<[^>]+>/g, " ")))
+      .filter((p) => p.length > 40);
+
+    if (pMatches.length > 0) {
+      return pMatches.slice(0, 6).join("\n\n").slice(0, 2200);
+    }
+
+    const cleaned = withoutChrome.replace(/<[^>]+>/g, " ");
+    return stripNavigationNoise(cleaned).slice(0, 1800);
   } catch {
     return "";
   }
@@ -286,7 +295,12 @@ const VERIFIED_DEEP_FALLBACK: NewsItem[] = [
   },
 ];
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const langParam = searchParams.get("lang");
+  const targetLang: "en" | "si" | "ta" =
+    langParam === "si" || langParam === "ta" ? langParam : "en";
+
   const serperKey = process.env.SERPER_API_KEY;
   const groqKey = process.env.GROQ_API_KEY;
 
@@ -358,7 +372,7 @@ export async function GET() {
           seenUrls.add(item.link);
           return true;
         })
-        .slice(0, 12);
+        .slice(0, 10);
 
       await Promise.all(
         officialResults.slice(0, 8).map(async (item) => {
@@ -370,8 +384,38 @@ export async function GET() {
     }
   }
 
-  if (officialResults.length > 0 && groqKey) {
+  const sourcePool =
+    officialResults.length > 0
+      ? officialResults.slice(0, 8).map((r, i) => ({
+          id: `gov-live-${i}`,
+          category: inferCategory(`${r.title} ${r.snippet}`),
+          title: cleanHeadline(r.title).replace(/\.\.\.+$/, ""),
+          snippet: r.snippet,
+          pageText: r.pageText || r.snippet,
+          date: r.date,
+          source: r.source,
+          link: r.link,
+        }))
+      : VERIFIED_DEEP_FALLBACK.map((f) => ({
+          id: f.id,
+          category: f.category,
+          title: f.title,
+          snippet: f.summary,
+          pageText: f.articleBody.join("\n\n"),
+          date: f.date,
+          source: f.source,
+          link: f.url,
+        }));
+
+  if (groqKey && sourcePool.length > 0) {
     try {
+      const langPrompt =
+        targetLang === "si"
+          ? "OUTPUT LANGUAGE: Sinhala (සිංහල). Translate every title, summary, articleBody paragraph, and keyPoint into natural, accurate formal Sinhala."
+          : targetLang === "ta"
+            ? "OUTPUT LANGUAGE: Tamil (தமிழ்). Translate every title, summary, articleBody paragraph, and keyPoint into natural, accurate formal Tamil."
+            : "OUTPUT LANGUAGE: Clear, complete journalistic English. Complete any truncated headline so no title ends mid-sentence.";
+
       const groq = new Groq({ apiKey: groqKey });
       const completion = await groq.chat.completions.create({
         model: "llama-3.3-70b-versatile",
@@ -381,24 +425,24 @@ export async function GET() {
         messages: [
           {
             role: "system",
-            content: `You are a Sri Lankan Official Government News Editor.
-Convert the provided verified .gov.lk / state portal items into clean, comprehensive, journalistic citizen news articles in clear English.
-NEVER include website navigation menu text (such as "HOME ABOUT US Overview Vision...").
+            content: `You are a Sri Lankan Official Government News Editor & Translator.
+${langPrompt}
+NEVER include website navigation menu text. Never truncate titles or sentences with "...".
 
 Return a JSON object with a single key "items" containing an array of objects. Each object MUST have:
-- "id": short string
-- "category": strictly one of "exams", "jobs_gazette", "identity", "transport", "welfare_finance", "notices"
-- "title": complete, grammatical, full headline
-- "summary": 2-sentence clear summary
-- "articleBody": array of 3 clean, informative paragraphs written like an official newspaper bulletin explaining what happened, who is affected, deadlines, and required steps
-- "keyPoints": array of 3 clear action steps or important takeaways for Sri Lankan citizens
+- "id": exact id from input
+- "category": exact category from input
+- "title": complete, full headline in the requested language
+- "summary": 2 complete sentences summarizing the notice in the requested language
+- "articleBody": array of 3 complete, detailed paragraphs explaining the full official notice in the requested language
+- "keyPoints": array of 3 clear action steps in the requested language
 - "date": exact YYYY-MM-DD from input
 - "source": exact official domain from input
 - "url": exact deep URL from input's "link" field`,
           },
           {
             role: "user",
-            content: JSON.stringify(officialResults.slice(0, 10)),
+            content: JSON.stringify(sourcePool),
           },
         ],
       });
@@ -409,19 +453,13 @@ Return a JSON object with a single key "items" containing an array of objects. E
 
       if (parsed.length > 0) {
         const sanitized = parsed
-          .filter(
-            (item) =>
-              item.url &&
-              isStrictOfficialDeepUrl(item.url) &&
-              item.title &&
-              !isJunkOrGenericTitle(item.title)
-          )
+          .filter((item) => item.url && item.title)
           .map((item, idx) => ({
             ...item,
-            id: item.id || `gov-live-${idx}`,
+            id: item.id || sourcePool[idx]?.id || `gov-${idx}`,
             title: cleanHeadline(item.title).replace(/\.\.\.+$/, ""),
             summary: stripNavigationNoise(item.summary),
-            category: item.category || inferCategory(`${item.title} ${item.summary}`),
+            category: item.category || sourcePool[idx]?.category || "notices",
             articleBody:
               Array.isArray(item.articleBody) && item.articleBody.length > 0
                 ? item.articleBody.map(stripNavigationNoise).filter(Boolean)
@@ -429,6 +467,9 @@ Return a JSON object with a single key "items" containing an array of objects. E
             keyPoints: Array.isArray(item.keyPoints)
               ? item.keyPoints.map(stripNavigationNoise).filter(Boolean)
               : [],
+            date: item.date || sourcePool[idx]?.date || "2026-12-15",
+            source: item.source || sourcePool[idx]?.source || "gov.lk",
+            url: item.url || sourcePool[idx]?.link || "https://gov.lk",
           }));
 
         if (sanitized.length > 0) {
@@ -443,37 +484,25 @@ Return a JSON object with a single key "items" containing an array of objects. E
     }
   }
 
-  if (officialResults.length > 0) {
-    return NextResponse.json({
-      items: officialResults.map((r, idx) => {
-        const cleanBody = r.pageText ? stripNavigationNoise(r.pageText).slice(0, 480) : "";
-        return {
-          id: `gov-direct-${idx}`,
-          category: inferCategory(`${r.title} ${r.snippet}`),
-          title: cleanHeadline(r.title).replace(/\.\.\.+$/, ""),
-          summary: r.snippet,
-          articleBody: [
-            r.snippet,
-            cleanBody && cleanBody.length > 40 && !cleanBody.includes("Overview Vision")
-              ? cleanBody
-              : `This official government notice was published by ${r.source} on ${r.date}. Citizens are advised to review the complete circular or official instructions directly on the state portal linked below.`,
-          ],
-          keyPoints: [
-            `Verify official documents, deadlines, and circulars directly on ${r.source}.`,
-            `Published Date: ${r.date}`,
-            `For general inquiries, call the Government Information Center (GIC) on 1919.`,
-          ],
-          date: r.date,
-          source: r.source,
-          url: r.link,
-        };
-      }),
-      grounded: true,
-    });
-  }
-
   return NextResponse.json({
-    items: VERIFIED_DEEP_FALLBACK,
+    items: sourcePool.map((r) => ({
+      id: r.id,
+      category: r.category,
+      title: r.title,
+      summary: r.snippet,
+      articleBody: r.pageText
+        .split("\n\n")
+        .map((p) => p.trim())
+        .filter(Boolean),
+      keyPoints: [
+        `Verify official documents, deadlines, and circulars directly on ${r.source}.`,
+        `Published Date: ${r.date}`,
+        `For general inquiries, call the Government Information Center (GIC) on 1919.`,
+      ],
+      date: r.date,
+      source: r.source,
+      url: r.link,
+    })),
     grounded: true,
   });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  Loader2,
   Newspaper,
   RefreshCw,
   ShieldCheck,
@@ -22,16 +23,13 @@ interface GovNewsSectionProps {
   language: Language;
 }
 
-interface TranslatedNewsPayload {
-  id?: string;
+interface FullArticleState {
   title: string;
-  summary: string;
   articleBody: string[];
   keyPoints: string[];
 }
 
-const NEWS_ITEMS_STORAGE_KEY = "govguide_news_items_v8";
-const NEWS_TR_STORAGE_KEY = "govguide_news_tr_v8";
+const NEWS_CACHE_PREFIX = "govguide_news_lang_v10_";
 
 const COPY: Record<
   Language,
@@ -40,6 +38,7 @@ const COPY: Record<
     subtitle: string;
     refresh: string;
     loading: string;
+    loadingFullArticle: string;
     aiBadge: string;
     verifiedGov: string;
     readMore: string;
@@ -48,7 +47,6 @@ const COPY: Record<
     showingCount: string;
     keyTakeaways: string;
     close: string;
-    translating: string;
     emptyCategory: string;
     defaultBullets: string[];
     categories: Record<"all" | NewsCategory, string>;
@@ -60,6 +58,7 @@ const COPY: Record<
       "Verified announcements strictly from .gov.lk, doenets.lk, news.lk & official state portals. Tap any card to read full details.",
     refresh: "Refresh Feed",
     loading: "Fetching verified .gov.lk notices...",
+    loadingFullArticle: "Loading complete official article...",
     aiBadge: "Verified .gov.lk Feed",
     verifiedGov: "Official State Source",
     readMore: "Read full notice",
@@ -68,7 +67,6 @@ const COPY: Record<
     showingCount: "Showing",
     keyTakeaways: "Key Instructions & Action Steps",
     close: "Close",
-    translating: "Translating...",
     emptyCategory: "No recent updates in this category right now. Check All Updates.",
     defaultBullets: [
       "Verify circular numbers, deadlines, and official documents on the linked .gov.lk portal.",
@@ -89,7 +87,8 @@ const COPY: Record<
     subtitle:
       ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් පමණක් තහවුරු කළ පුවත්. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
     refresh: "යාවත්කාලීන කරන්න",
-    loading: "තහවුරු කළ .gov.lk නිල නිවේදන ලබා ගනිමින්...",
+    loading: "තහවුරු කළ .gov.lk නිල නිවේදන සිංහලෙන් ලබා ගනිමින්...",
+    loadingFullArticle: "සම්පූර්ණ නිල ලිපිය පූරණය වෙමින්...",
     aiBadge: "තහවුරු කළ .gov.lk පුවත්",
     verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
     readMore: "සම්පූර්ණයෙන් කියවන්න",
@@ -98,7 +97,6 @@ const COPY: Record<
     showingCount: "පෙන්වන ගණන",
     keyTakeaways: "වැදගත් උපදෙස් සහ පියවර",
     close: "වසන්න",
-    translating: "සිංහලට පරිවර්තනය කරමින්...",
     emptyCategory: "මෙම අංශය සඳහා නවතම නිවේදන දැනට නොමැත. 'සියල්ල' බලන්න.",
     defaultBullets: [
       "අදාළ නිල .gov.lk වෙබ් පිටුවට පිවිස චක්‍රලේඛ අංක, අවසන් දින සහ ලේඛන තහවුරු කරගන්න.",
@@ -119,7 +117,8 @@ const COPY: Record<
     subtitle:
       ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரசு தளங்களிலிருந்து பெறப்பட்ட செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
     refresh: "புதுப்பிக்கவும்",
-    loading: "சரிபார்க்கப்பட்ட .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
+    loading: "சரிபார்க்கப்பட்ட .gov.lk அறிவிப்புகளை தமிழில் பெறுகிறது...",
+    loadingFullArticle: "முழுமையான அதிகாரப்பூர்வ கட்டுரை ஏற்றப்படுகிறது...",
     aiBadge: "சரிபார்க்கப்பட்ட .gov.lk செய்திகள்",
     verifiedGov: "அதிகாரப்பூர்வ அரசு மூலம்",
     readMore: "முழுமையாகப் படிக்க",
@@ -128,7 +127,6 @@ const COPY: Record<
     showingCount: "காட்டப்படுபவை",
     keyTakeaways: "முக்கிய அறிவுறுத்தல்கள் & படிகள்",
     close: "மூடு",
-    translating: "தமிழில் மொழிபெயர்க்கப்படுகிறது...",
     emptyCategory: "இந்தப் பிரிவில் தற்போது புதிய அறிவிப்புகள் இல்லை.",
     defaultBullets: [
       "அதிகாரப்பூர்வ .gov.lk பக்கத்தில் சுற்றறிக்கை எண்கள் மற்றும் இறுதித் திகதிகளைச் சரிபார்க்கவும்.",
@@ -146,25 +144,15 @@ const COPY: Record<
   },
 };
 
-function sanitizeNoticeText(raw: string): string {
-  if (!raw) return "";
-  const cleaned = raw
-    .replace(/HOME\s+ABOUT\s+US[\s\S]*?(?:Menu|NOTICES|SERVICES|Gazette Papers|CONTACT US)/gi, " ")
-    .replace(/English\s+සිංහල\s+தமிழ்/g, " ")
-    .replace(/Skip to main content|Toggle navigation|Search here\.\.\.|Read More\s*»?/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return cleaned;
-}
-
 export function GovNewsSection({ language }: GovNewsSectionProps) {
-  const [baseItems, setBaseItems] = useState<NewsItem[]>([]);
-  const [translatedCache, setTranslatedCache] = useState<
-    Record<string, TranslatedNewsPayload>
+  const [itemsByLang, setItemsByLang] = useState<
+    Partial<Record<Language, NewsItem[]>>
   >({});
-  const inFlightRef = useRef<Set<string>>(new Set());
+  const [fullArticlesCache, setFullArticlesCache] = useState<
+    Record<string, FullArticleState>
+  >({});
+  const [loadingArticle, setLoadingArticle] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [isTranslating, setIsTranslating] = useState(false);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
   const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
@@ -172,6 +160,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   const isOnline = useOnlineStatus();
 
   const t = COPY[language] || COPY.en;
+  const activeItems = itemsByLang[language] || [];
 
   useEffect(() => {
     setMounted(true);
@@ -191,21 +180,19 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     };
   }, [selectedNewsId]);
 
-  const fetchNews = async (forceRefresh = false) => {
+  const fetchNewsForLanguage = async (
+    targetLang: Language,
+    forceRefresh = false
+  ) => {
+    const cacheKey = `${NEWS_CACHE_PREFIX}${targetLang}`;
+
     if (!forceRefresh && typeof window !== "undefined") {
       try {
-        const savedItemsRaw = localStorage.getItem(NEWS_ITEMS_STORAGE_KEY);
-        const savedTrRaw = localStorage.getItem(NEWS_TR_STORAGE_KEY);
-        if (savedTrRaw) {
-          const parsedTr = JSON.parse(savedTrRaw) as Record<string, TranslatedNewsPayload>;
-          if (parsedTr && typeof parsedTr === "object") {
-            setTranslatedCache(parsedTr);
-          }
-        }
-        if (savedItemsRaw) {
-          const parsedItems = JSON.parse(savedItemsRaw) as NewsItem[];
-          if (Array.isArray(parsedItems) && parsedItems.length > 0) {
-            setBaseItems(parsedItems);
+        const saved = localStorage.getItem(cacheKey);
+        if (saved) {
+          const parsed = JSON.parse(saved) as NewsItem[];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setItemsByLang((prev) => ({ ...prev, [targetLang]: parsed }));
             setLoading(false);
             return;
           }
@@ -222,26 +209,16 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
     setLoading(true);
     try {
-      const res = await fetch(`/api/news?t=${Date.now()}`, {
+      const res = await fetch(`/api/news?lang=${targetLang}&t=${Date.now()}`, {
         cache: "no-store",
       });
       if (res.ok) {
         const data = (await res.json()) as { items?: NewsItem[] };
-        const cleanItems = (data.items || []).map((item) => {
-          const summary = sanitizeNoticeText(item.summary) || item.title;
-          const bodyParts = (item.articleBody || [])
-            .map((p) => sanitizeNoticeText(p))
-            .filter((p) => p.length > 15 && !p.includes("Overview Vision"));
-          return {
-            ...item,
-            summary,
-            articleBody: bodyParts.length > 0 ? bodyParts : [summary],
-          };
-        });
-        setBaseItems(cleanItems);
+        const cleanItems = Array.isArray(data.items) ? data.items : [];
+        setItemsByLang((prev) => ({ ...prev, [targetLang]: cleanItems }));
         if (typeof window !== "undefined" && cleanItems.length > 0) {
           try {
-            localStorage.setItem(NEWS_ITEMS_STORAGE_KEY, JSON.stringify(cleanItems));
+            localStorage.setItem(cacheKey, JSON.stringify(cleanItems));
           } catch {
             // ignore quota errors
           }
@@ -255,129 +232,61 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
   };
 
   useEffect(() => {
-    void fetchNews(false);
+    void fetchNewsForLanguage(language, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     setVisibleCount(6);
   }, [category]);
 
   useEffect(() => {
-    if (language === "en" || !isOnline || baseItems.length === 0) {
-      setIsTranslating(false);
-      return;
-    }
+    if (!selectedNewsId || !isOnline) return;
+    const baseItem = activeItems.find((i) => i.id === selectedNewsId);
+    if (!baseItem) return;
+
+    const fullKey = `${baseItem.url}::${language}`;
+    if (fullArticlesCache[fullKey]) return;
 
     let cancelled = false;
+    setLoadingArticle(true);
 
-    const translateBatch = async () => {
-      const currentlyFiltered =
-        category === "all"
-          ? baseItems
-          : baseItems.filter((i) => i.category === category);
-      const visibleSlice = currentlyFiltered.slice(0, visibleCount);
-      const selectedItem = baseItems.find((i) => i.id === selectedNewsId);
-
-      const priorityMap = new Map<string, NewsItem>();
-      if (selectedItem) priorityMap.set(selectedItem.id, selectedItem);
-      for (const item of visibleSlice) priorityMap.set(item.id, item);
-
-      const pending = Array.from(priorityMap.values()).filter((item) => {
-        const key = `${item.id}:${language}`;
-        return !translatedCache[key] && !inFlightRef.current.has(key);
+    fetch("/api/news/article", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: baseItem.url,
+        title: baseItem.title,
+        summary: baseItem.summary,
+        articleBody: baseItem.articleBody,
+        keyPoints: baseItem.keyPoints,
+        source: baseItem.source,
+        date: baseItem.date,
+        language,
+      }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: FullArticleState | null) => {
+        if (!cancelled && data && data.title) {
+          setFullArticlesCache((prev) => ({
+            ...prev,
+            [fullKey]: data,
+          }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingArticle(false);
       });
-
-      if (pending.length === 0) {
-        setIsTranslating(false);
-        return;
-      }
-
-      setIsTranslating(true);
-      const batch = pending.slice(0, 6);
-      for (const item of batch) {
-        inFlightRef.current.add(`${item.id}:${language}`);
-      }
-
-      try {
-        const res = await fetch("/api/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            targetLanguage: language,
-            newsItems: batch.map((item) => ({
-              id: item.id,
-              title: item.title,
-              summary: item.summary,
-              articleBody: item.articleBody,
-              keyPoints: item.keyPoints,
-            })),
-          }),
-        });
-
-        if (res.ok && !cancelled) {
-          const data = (await res.json()) as {
-            translatedItems?: TranslatedNewsPayload[];
-          };
-          const list = data.translatedItems || [];
-          if (list.length > 0) {
-            setTranslatedCache((prev) => {
-              const updated = { ...prev };
-              for (const tr of list) {
-                if (tr.id && tr.title) {
-                  updated[`${tr.id}:${language}`] = tr;
-                }
-              }
-              if (typeof window !== "undefined") {
-                try {
-                  localStorage.setItem(NEWS_TR_STORAGE_KEY, JSON.stringify(updated));
-                } catch {
-                  // ignore
-                }
-              }
-              return updated;
-            });
-          }
-        }
-      } catch {
-        // allow retry
-      } finally {
-        for (const item of batch) {
-          inFlightRef.current.delete(`${item.id}:${language}`);
-        }
-        if (!cancelled) {
-          setIsTranslating(false);
-        }
-      }
-    };
-
-    void translateBatch();
 
     return () => {
       cancelled = true;
     };
-  }, [language, baseItems, category, visibleCount, selectedNewsId, isOnline, translatedCache]);
-
-  const resolvedItems: NewsItem[] = useMemo(
-    () =>
-      baseItems.map((item) => {
-        if (language === "en") return item;
-        const cached = translatedCache[`${item.id}:${language}`];
-        if (!cached) return item;
-        return {
-          ...item,
-          title: cached.title,
-          summary: cached.summary,
-          articleBody: cached.articleBody,
-          keyPoints: cached.keyPoints,
-        };
-      }),
-    [baseItems, language, translatedCache]
-  );
+  }, [selectedNewsId, language, activeItems, isOnline, fullArticlesCache]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<"all" | NewsCategory, number> = {
-      all: resolvedItems.length,
+      all: activeItems.length,
       exams: 0,
       jobs_gazette: 0,
       identity: 0,
@@ -385,24 +294,28 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       welfare_finance: 0,
       notices: 0,
     };
-    for (const item of resolvedItems) {
+    for (const item of activeItems) {
       if (counts[item.category] !== undefined) {
         counts[item.category] += 1;
       }
     }
     return counts;
-  }, [resolvedItems]);
+  }, [activeItems]);
 
   const filtered =
     category === "all"
-      ? resolvedItems
-      : resolvedItems.filter((i) => i.category === category);
+      ? activeItems
+      : activeItems.filter((i) => i.category === category);
 
   const displayedItems = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
 
   const selectedNews =
-    resolvedItems.find((i) => i.id === selectedNewsId) || null;
+    activeItems.find((i) => i.id === selectedNewsId) || null;
+
+  const expandedArticle = selectedNews
+    ? fullArticlesCache[`${selectedNews.url}::${language}`]
+    : undefined;
 
   const categoryKeys: Array<"all" | NewsCategory> = [
     "all",
@@ -427,25 +340,25 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               className="flex max-h-[86dvh] sm:max-h-[85vh] w-full sm:max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200/90 bg-white shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] dark:border-slate-700/80 dark:bg-[#131A2A]"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Mobile Drag Handle */}
               <div className="flex justify-center pt-3 pb-1 sm:hidden">
                 <span className="h-1.5 w-11 rounded-full bg-stone-300 dark:bg-slate-600" />
               </div>
 
-              {/* Clean Header */}
               <div className="border-b border-stone-100 px-5 pt-3 pb-4 sm:px-7 sm:pt-6 sm:pb-5 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="rounded-full bg-rose-50 px-3 py-1 font-bold text-[#8D153A] dark:bg-amber-400/15 dark:text-amber-300">
-                      {t.categories[selectedNews.category] || selectedNews.category}
+                      {t.categories[selectedNews.category] ||
+                        selectedNews.category}
                     </span>
                     <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
                       <Calendar className="h-3.5 w-3.5" />
                       {selectedNews.date}
                     </span>
-                    {isTranslating && language !== "en" && (
-                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                        {t.translating}
+                    {loadingArticle && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        {t.loadingFullArticle}
                       </span>
                     )}
                   </div>
@@ -461,7 +374,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 </div>
 
                 <h3 className="mt-3 text-base sm:text-xl font-extrabold leading-snug text-slate-900 dark:text-white">
-                  {selectedNews.title}
+                  {expandedArticle?.title || selectedNews.title}
                 </h3>
 
                 <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -472,12 +385,15 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 </div>
               </div>
 
-              {/* Scrollable Article Content */}
               <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-7 sm:py-5 space-y-5">
                 <div className="space-y-3.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
-                  {(selectedNews.articleBody && selectedNews.articleBody.length > 0
-                    ? selectedNews.articleBody
-                    : [selectedNews.summary]
+                  {(expandedArticle?.articleBody &&
+                  expandedArticle.articleBody.length > 0
+                    ? expandedArticle.articleBody
+                    : selectedNews.articleBody &&
+                        selectedNews.articleBody.length > 0
+                      ? selectedNews.articleBody
+                      : [selectedNews.summary]
                   ).map((paragraph, index) => (
                     <p key={index} className="leading-7">
                       {paragraph}
@@ -490,9 +406,13 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                     {t.keyTakeaways}
                   </h4>
                   <ul className="mt-2.5 space-y-2">
-                    {(selectedNews.keyPoints && selectedNews.keyPoints.length > 0
-                      ? selectedNews.keyPoints
-                      : t.defaultBullets
+                    {(expandedArticle?.keyPoints &&
+                    expandedArticle.keyPoints.length > 0
+                      ? expandedArticle.keyPoints
+                      : selectedNews.keyPoints &&
+                          selectedNews.keyPoints.length > 0
+                        ? selectedNews.keyPoints
+                        : t.defaultBullets
                     ).map((pt, idx) => (
                       <li
                         key={idx}
@@ -505,7 +425,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                   </ul>
                 </div>
 
-                {/* Direct Official Source Card */}
                 <div className="rounded-2xl border border-stone-200/80 bg-stone-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {t.verifiedGov} — Direct Link
@@ -522,7 +441,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
                 </div>
               </div>
 
-              {/* Clean Footer */}
               <div className="flex items-center justify-between gap-3 border-t border-stone-100 bg-stone-50/70 px-5 py-3.5 sm:px-7 sm:py-4 dark:border-slate-800 dark:bg-slate-900/80">
                 <button
                   type="button"
@@ -562,11 +480,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
               <ShieldCheck className="h-3 w-3" />
               {t.verifiedGov}
             </span>
-            {isTranslating && language !== "en" && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                {t.translating}
-              </span>
-            )}
           </div>
           <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
             {t.title}
@@ -578,7 +491,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
         <button
           type="button"
-          onClick={() => void fetchNews(true)}
+          onClick={() => void fetchNewsForLanguage(language, true)}
           disabled={!isOnline || loading}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -600,7 +513,7 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         </div>
       )}
 
-      {/* Single-Line Category Bar with Left/Right Scroll Controls */}
+      {/* Single-Line Category Bar */}
       <div className="relative flex items-center gap-1.5 rounded-2xl border border-stone-200/80 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
         <button
           type="button"
