@@ -22,7 +22,13 @@ interface GovNewsSectionProps {
   language: Language;
 }
 
-const NEWS_BUNDLE_STORAGE_KEY = "govguide_trilingual_news_30d_v1";
+interface StoredNewsBundle {
+  savedAt: number;
+  items: MultiLangNewsItem[];
+}
+
+const NEWS_BUNDLE_STORAGE_KEY = "govguide_trilingual_news_30d_v2";
+const AUTO_REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 const COPY: Record<
   Language,
@@ -30,6 +36,7 @@ const COPY: Record<
     title: string;
     subtitle: string;
     refresh: string;
+    updatingBg: string;
     loading: string;
     aiBadge: string;
     verifiedGov: string;
@@ -46,8 +53,9 @@ const COPY: Record<
   en: {
     title: "Official Government Notices & Updates (Last 30 Days)",
     subtitle:
-      "Verified announcements from .gov.lk, doenets.lk, news.lk & official state portals stored in English, Sinhala & Tamil. Tap any card to read full details.",
-    refresh: "Refresh Latest News",
+      "Auto-updated verified announcements from .gov.lk, doenets.lk, news.lk & official state portals in English, Sinhala & Tamil. Tap any card to read full details.",
+    refresh: "Refresh Now",
+    updatingBg: "Checking latest updates...",
     loading: "Fetching latest 30-day .gov.lk notices in all 3 languages...",
     aiBadge: "30-Day Verified .gov.lk Feed",
     verifiedGov: "Official State Source",
@@ -71,8 +79,9 @@ const COPY: Record<
   si: {
     title: "නිල රාජ්‍ය නිවේදන සහ යාවත්කාලීන කිරීම් (පසුගිය දින 30)",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් ලබාගත් නවතම නිවේදන. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
-    refresh: "නව පුවත් ලබාගන්න",
+      ".gov.lk, doenets.lk, news.lk සහ නිල රාජ්‍ය වෙබ් අඩවි වලින් ස්වයංක්‍රීයව යාවත්කාලීන වන නවතම නිවේදන. සම්පූර්ණ විස්තරය කියවීමට පුවත මත click කරන්න.",
+    refresh: "දැන් යාවත්කාලීන කරන්න",
+    updatingBg: "නව පුවත් පරීක්ෂා කරමින්...",
     loading: "පසුගිය දින 30 තුළ නිකුත් වූ නිල නිවේදන ලබා ගනිමින්...",
     aiBadge: "දින 30 නිල .gov.lk පුවත්",
     verifiedGov: "නිල රාජ්‍ය මූලාශ්‍රය",
@@ -96,8 +105,9 @@ const COPY: Record<
   ta: {
     title: "அதிகாரப்பூர்வ அரசாங்க அறிவிப்புகள் (கடந்த 30 நாட்கள்)",
     subtitle:
-      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரசு தளங்களிலிருந்து பெறப்பட்ட சமீபத்திய செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
-    refresh: "புதிய செய்திகளைப் பெறுக",
+      ".gov.lk, doenets.lk, news.lk மற்றும் அதிகாரப்பூர்வ அரசு தளங்களிலிருந்து தானாகப் புதுப்பிக்கப்படும் செய்திகள். முழு விவரங்களைப் படிக்க அட்டையை கிளிக் செய்யவும்.",
+    refresh: "இப்போது புதுப்பிக்கவும்",
+    updatingBg: "புதிய செய்திகள் சரிபார்க்கப்படுகின்றன...",
     loading: "கடந்த 30 நாட்களின் .gov.lk அறிவிப்புகளைப் பெறுகிறது...",
     aiBadge: "30-நாள் .gov.lk செய்திகள்",
     verifiedGov: "அதிகாரப்பூர்வ அரசு மூலம்",
@@ -120,9 +130,18 @@ const COPY: Record<
   },
 };
 
+function sortLatestFirst(items: MultiLangNewsItem[]): MultiLangNewsItem[] {
+  return [...items].sort((a, b) => {
+    const ta = Date.parse(a.date) || 0;
+    const tb = Date.parse(b.date) || 0;
+    return tb - ta;
+  });
+}
+
 export function GovNewsSection({ language }: GovNewsSectionProps) {
   const [bundleItems, setBundleItems] = useState<MultiLangNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [backgroundRefreshing, setBackgroundRefreshing] = useState(false);
   const [category, setCategory] = useState<"all" | NewsCategory>("all");
   const [visibleCount, setVisibleCount] = useState(6);
   const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
@@ -149,43 +168,39 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
     };
   }, [selectedNewsId]);
 
-  const loadTrilingualNews = async (forceRefresh = false) => {
-    if (!forceRefresh && typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem(NEWS_BUNDLE_STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved) as MultiLangNewsItem[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setBundleItems(parsed);
-            setLoading(false);
-            return;
-          }
-        }
-      } catch {
-        // ignore storage error
-      }
-    }
-
+  const fetchFromServerAndStore = async (silentBackground = false) => {
     if (!isOnline) {
       setLoading(false);
+      setBackgroundRefreshing(false);
       return;
     }
 
-    setLoading(true);
+    if (silentBackground) {
+      setBackgroundRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
     try {
       const res = await fetch(`/api/news?t=${Date.now()}`, {
         cache: "no-store",
       });
       if (res.ok) {
         const data = (await res.json()) as { items?: MultiLangNewsItem[] };
-        const validItems = Array.isArray(data.items) ? data.items : [];
+        const validItems = Array.isArray(data.items)
+          ? sortLatestFirst(data.items)
+          : [];
         if (validItems.length > 0) {
           setBundleItems(validItems);
           if (typeof window !== "undefined") {
             try {
+              const payload: StoredNewsBundle = {
+                savedAt: Date.now(),
+                items: validItems,
+              };
               localStorage.setItem(
                 NEWS_BUNDLE_STORAGE_KEY,
-                JSON.stringify(validItems)
+                JSON.stringify(payload)
               );
             } catch {
               // ignore quota error
@@ -197,13 +212,44 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
       // ignore
     } finally {
       setLoading(false);
+      setBackgroundRefreshing(false);
     }
   };
 
   useEffect(() => {
-    void loadTrilingualNews(false);
+    let hasCached = false;
+    let isStale = true;
+
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem(NEWS_BUNDLE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as StoredNewsBundle;
+          if (
+            parsed &&
+            Array.isArray(parsed.items) &&
+            parsed.items.length > 0
+          ) {
+            setBundleItems(sortLatestFirst(parsed.items));
+            setLoading(false);
+            hasCached = true;
+            const ageMs = Date.now() - (parsed.savedAt || 0);
+            isStale = ageMs >= AUTO_REFRESH_INTERVAL_MS;
+          }
+        }
+      } catch {
+        // ignore storage parse error
+      }
+    }
+
+    // If no cache exists, fetch immediately; if cache is older than 12h, silently refresh in background
+    if (!hasCached) {
+      void fetchFromServerAndStore(false);
+    } else if (isStale) {
+      void fetchFromServerAndStore(true);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isOnline]);
 
   useEffect(() => {
     setVisibleCount(6);
@@ -416,12 +462,14 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
 
         <button
           type="button"
-          onClick={() => void loadTrilingualNews(true)}
-          disabled={!isOnline || loading}
+          onClick={() => void fetchFromServerAndStore(false)}
+          disabled={!isOnline || loading || backgroundRefreshing}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-civic-maroon px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-civic-maroonDark disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          {t.refresh}
+          <RefreshCw
+            className={`h-4 w-4 ${loading || backgroundRefreshing ? "animate-spin" : ""}`}
+          />
+          {backgroundRefreshing ? t.updatingBg : t.refresh}
         </button>
       </div>
 
