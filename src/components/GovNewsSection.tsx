@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ExternalLink,
   Newspaper,
-  RefreshCw,
   ShieldCheck,
   WifiOff,
   X,
@@ -36,7 +35,6 @@ const COPY: Record<
   {
     title: string;
     subtitle: string;
-    updateNow: string;
     loading: string;
     aiBadge: string;
     verifiedGov: string;
@@ -55,7 +53,6 @@ const COPY: Record<
     title: "Official Sri Lanka Government News (news.lk & .gov.lk)",
     subtitle:
       "Auto-updated every 12 hours from news.lk & official .gov.lk state portals. Tap any news card to view details or open the official page.",
-    updateNow: "Update Now",
     loading: "Fetching latest official news from news.lk & .gov.lk...",
     aiBadge: "Official Feed — news.lk & .gov.lk",
     verifiedGov: "Verified State Portal",
@@ -81,7 +78,6 @@ const COPY: Record<
     title: "නිල රජයේ පුවත් සහ නිවේදන (sinhala.news.lk & .gov.lk)",
     subtitle:
       "රජයේ ප්‍රවෘත්ති දෙපාර්තමේන්තුව (sinhala.news.lk) සහ .gov.lk වෙබ් අඩවි වලින් පැය 12කට වරක් ස්වයංක්‍රීයව යාවත්කාලීන වේ.",
-    updateNow: "දැන් යාවත්කාලීන කරන්න",
     loading: "sinhala.news.lk සහ .gov.lk වෙතින් නවතම පුවත් ලබා ගනිමින්...",
     aiBadge: "නිල පුවත් — sinhala.news.lk & .gov.lk",
     verifiedGov: "නිල රාජ්‍ය වෙබ් අඩවිය",
@@ -107,7 +103,6 @@ const COPY: Record<
     title: "அதிகாரப்பூர்வ அரசாங்க செய்திகள் (tamil.news.lk & .gov.lk)",
     subtitle:
       "அரசாங்க தகவல் திணைக்களம் (tamil.news.lk) மற்றும் .gov.lk தளங்களிலிருந்து 12 மணிநேரத்திற்கு ஒருமுறை தானாகப் புதுப்பிக்கப்படுகிறது.",
-    updateNow: "இப்போது புதுப்பிக்கவும்",
     loading: "tamil.news.lk மற்றும் .gov.lk இலிருந்து செய்திகளைப் பெறுகிறது...",
     aiBadge: "நேரடி செய்திகள் — tamil.news.lk & .gov.lk",
     verifiedGov: "உத்தியோகபூர்வ அரசு தளம்",
@@ -432,17 +427,6 @@ export function GovNewsSection({ language }: GovNewsSectionProps) {
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
           {t.subtitle}
         </p>
-      </div>
-
-        <button
-          type="button"
-          onClick={() => void fetchDirectFeeds(false)}
-          disabled={!isOnline || loading}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#8D153A] to-[#B91C1C] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          {t.updateNow}
-        </button>
       </div>
 
       {!isOnline && (
