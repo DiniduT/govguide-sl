@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   Copy,
@@ -89,6 +89,10 @@ export function OfficialLetterGenerator({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setLetterLang(language);
+  }, [language]);
 
   async function handleGenerate(e: React.FormEvent) {
     e.preventDefault();
@@ -202,9 +206,9 @@ export function OfficialLetterGenerator({
         <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
           {(
             [
+              { code: "en", label: "English" },
               { code: "si", label: "සිංහල" },
               { code: "ta", label: "தமிழ்" },
-              { code: "en", label: "English" },
             ] as const
           ).map((item) => (
             <button
