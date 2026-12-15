@@ -1,4 +1,15 @@
-const CACHE_NAME = "govguide-offline-v6";
+import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export async function GET() {
+  const buildId =
+    process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 10) ||
+    process.env.VERCEL_DEPLOYMENT_ID ||
+    "v1";
+
+  const swCode = `const CACHE_NAME = "govguide-offline-${buildId}";
 const APP_SHELL = [
   "/",
   "/?source=pwa",
@@ -70,7 +81,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navigation requests (including Pull-to-Refresh while offline)
   const isNavigation =
     event.request.mode === "navigate" ||
     event.request.headers.get("accept")?.includes("text/html");
@@ -103,7 +113,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static JS/CSS/Images: Cache-First with Network Update
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(event.request)
@@ -123,3 +132,13 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+`;
+
+  return new NextResponse(swCode, {
+    headers: {
+      "Content-Type": "application/javascript; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      "Service-Worker-Allowed": "/",
+    },
+  });
+}
