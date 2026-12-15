@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  AlertTriangle,
   Bell,
   BellRing,
   CalendarPlus,
@@ -20,6 +21,36 @@ interface TrackedDoc {
 
 const EXPIRY_STORAGE_KEY = "govguide_doc_expiry_v1";
 
+async function triggerSystemNotification(title: string, body: string) {
+  if (typeof window === "undefined" || !("Notification" in window)) return false;
+  if (Notification.permission !== "granted") return false;
+
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && "showNotification" in reg) {
+        await reg.showNotification(title, {
+          body,
+          icon: "/app-icon-192.png",
+          badge: "/app-icon-192.png",
+          tag: "govguide-expiry-alert",
+        });
+        return true;
+      }
+    }
+  } catch {}
+
+  try {
+    new Notification(title, {
+      body,
+      icon: "/app-icon-192.png",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function openGoogleCalendarEvent(item: TrackedDoc) {
   const dateCompact = item.expiryDate.replace(/-/g, "");
   const title = `Renew ${item.type}${
@@ -34,7 +65,12 @@ function openGoogleCalendarEvent(item: TrackedDoc) {
     details,
   });
 
-  const baseUrl = ["https://", "calendar.", "google.", "com/calendar/render?"].join("");
+  const baseUrl = [
+    "https://",
+    "calendar.",
+    "google.",
+    "com/calendar/render?",
+  ].join("");
   window.open(baseUrl + params.toString(), "_blank", "noopener,noreferrer");
 }
 
@@ -46,6 +82,7 @@ export function DocumentExpiryTracker({ language }: { language: Language }) {
   const [notifStatus, setNotifStatus] = useState<
     "default" | "granted" | "denied" | "unsupported"
   >("default");
+  const [statusBanner, setStatusBanner] = useState<string>("");
 
   useEffect(() => {
     try {
@@ -68,10 +105,10 @@ export function DocumentExpiryTracker({ language }: { language: Language }) {
           });
           if (urgent.length > 0) {
             const first = urgent[0];
-            new Notification("GovGuide Document Renewal Alert", {
-              body: `${first.type} (${first.label}) expires on ${first.expiryDate}.`,
-              icon: "/app-icon-192.png",
-            });
+            void triggerSystemNotification(
+              "GovGuide Document Renewal Alert",
+              `${first.type} (${first.label}) expires on ${first.expiryDate}.`
+            );
           }
         }
       }
@@ -92,14 +129,28 @@ export function DocumentExpiryTracker({ language }: { language: Language }) {
   }
 
   async function requestBrowserNotifications() {
-    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setStatusBanner("Your browser does not support push notifications.");
+      return;
+    }
+
     const perm = await Notification.requestPermission();
     setNotifStatus(perm);
+
     if (perm === "granted") {
-      new Notification("GovGuide Reminders Enabled", {
-        body: "You will receive browser alerts when your saved documents are within 30 days of expiry.",
-        icon: "/app-icon-192.png",
-      });
+      const ok = await triggerSystemNotification(
+        "GovGuide Reminders Enabled",
+        "You will get alerts when any saved document is within 30 days of expiry."
+      );
+      setStatusBanner(
+        ok
+          ? "Alerts enabled! If you don't see a popup, check Windows 'Do Not Disturb' or use the Calendar button below."
+          : "Permission granted! Use the Calendar button below for guaranteed phone alarms."
+      );
+    } else if (perm === "denied") {
+      setStatusBanner(
+        "Notifications are blocked in browser site settings (click the lock/tune icon next to govguide.app in the address bar to allow)."
+      );
     }
   }
 
@@ -113,6 +164,17 @@ export function DocumentExpiryTracker({ language }: { language: Language }) {
       expiryDate: docExpiry,
     };
     saveDocsList([item, ...trackedDocs]);
+
+    const daysLeft = Math.ceil(
+      (new Date(item.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+    );
+    if (daysLeft <= 30 && notifStatus === "granted") {
+      void triggerSystemNotification(
+        "GovGuide Document Renewal Alert",
+        `${item.type} (${item.label}) expires in ${daysLeft} days (${item.expiryDate}).`
+      );
+    }
+
     setDocLabel("");
     setDocExpiry("");
   }
@@ -170,6 +232,13 @@ export function DocumentExpiryTracker({ language }: { language: Language }) {
           </button>
         )}
       </div>
+
+      {statusBanner && (
+        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{statusBanner}</span>
+        </div>
+      )}
 
       <form
         onSubmit={handleAddExpiryDoc}
