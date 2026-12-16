@@ -13,8 +13,8 @@ interface LiveArticle {
 
 const RSS_FEEDS_BY_LANG: Record<string, Array<{ url: string; source: string }>> = {
   en: [
-    { url: "https://news.lk", source: "news.lk (Gov Info Dept)" },
     { url: "https://dailynews.lk", source: "dailynews.lk" },
+    { url: "https://news.lk", source: "news.lk (Gov Info Dept)" },
   ],
   si: [
     { url: "https://dinamina.lk", source: "dinamina.lk" },
@@ -36,6 +36,8 @@ function stripHtmlAndDecode(raw: string): string {
     .replace(/&apos;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
+    .replace(/&#8211;/g, "-")
+    .replace(/&#8217;/g, "'")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -51,8 +53,12 @@ export async function GET(request: Request) {
     if (articles.length >= 6) break;
     try {
       const res = await fetch(feed.url, {
-        next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(4000),
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; GovGuideBot/1.0; +https://govguide.app)",
+          Accept: "application/rss+xml, application/xml, text/xml, */*",
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
       });
       if (!res.ok) continue;
 
@@ -73,7 +79,6 @@ export async function GET(request: Request) {
 
         if (!title || !url.startsWith("http")) continue;
 
-        // Keep summary strictly to a short 160-char snippet (no full article copying)
         const shortSummary =
           rawDesc.length > 160
             ? `${rawDesc.slice(0, 157)}...`
