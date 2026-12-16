@@ -13,16 +13,16 @@ interface LiveArticle {
 
 const RSS_FEEDS_BY_LANG: Record<string, Array<{ url: string; source: string }>> = {
   en: [
+    { url: "https://dailynews.lk" + "/category/local/feed/", source: "dailynews.lk" },
     { url: "https://dailynews.lk" + "/feed/", source: "dailynews.lk" },
-    { url: "https://news.lk" + "/news?format=feed&type=rss", source: "news.lk (Gov Info Dept)" },
   ],
   si: [
-    { url: "https://dinamina.lk" + "/feed/", source: "dinamina.lk" },
-    { url: "https://news.lk" + "/news?format=feed&type=rss", source: "news.lk (Gov Info Dept)" },
+    { url: "https://bbci.co.uk" + "/sinhala/rss.xml", source: "BBC Sinhala" },
+    { url: "https://ada.lk" + "/rss", source: "ada.lk" },
   ],
   ta: [
-    { url: "https://thinakaran.lk" + "/feed/", source: "thinakaran.lk" },
-    { url: "https://news.lk" + "/news?format=feed&type=rss", source: "news.lk (Gov Info Dept)" },
+    { url: "https://bbci.co.uk" + "/tamil/rss.xml", source: "BBC Tamil" },
+    { url: "https://virakesari.lk" + "/feed", source: "virakesari.lk" },
   ],
 };
 
@@ -48,6 +48,7 @@ export async function GET(request: Request) {
   const feeds = RSS_FEEDS_BY_LANG[lang] || RSS_FEEDS_BY_LANG.en;
 
   const articles: LiveArticle[] = [];
+  const seenTitles = new Set<string>();
 
   for (const feed of feeds) {
     if (articles.length >= 6) break;
@@ -65,7 +66,7 @@ export async function GET(request: Request) {
       const xml = await res.text();
       const itemMatches = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
 
-      for (let i = 0; i < Math.min(4, itemMatches.length); i++) {
+      for (let i = 0; i < Math.min(6, itemMatches.length); i++) {
         if (articles.length >= 6) break;
         const block = itemMatches[i];
         const titleMatch = block.match(/<title>([\s\S]*?)<\/title>/i);
@@ -77,15 +78,16 @@ export async function GET(request: Request) {
         const url = stripHtmlAndDecode(linkMatch?.[1] || "");
         const rawDesc = stripHtmlAndDecode(descMatch?.[1] || "");
 
-        if (!title || !url.startsWith("http")) continue;
+        if (!title || !url.startsWith("http") || seenTitles.has(title)) continue;
+        seenTitles.add(title);
 
         const shortSummary =
           rawDesc.length > 160
             ? `${rawDesc.slice(0, 157)}...`
-            : rawDesc || `Official release from ${feed.source}. Tap below to read on the source portal.`;
+            : rawDesc || `${feed.source} — සම්පූර්ණ පුවත කියවීමට පහත සබැඳිය භාවිතා කරන්න.`;
 
         articles.push({
-          id: `live-${feed.source}-${i}`,
+          id: `live-${lang}-${feed.source}-${i}`,
           title,
           summary: shortSummary,
           source: feed.source,
@@ -94,7 +96,7 @@ export async function GET(request: Request) {
         });
       }
     } catch {
-      // Skip unreachable feed and continue
+      // Skip slow/unreachable feed and continue
     }
   }
 
