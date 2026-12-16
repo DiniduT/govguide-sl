@@ -1,0 +1,18 @@
+# GovGuide LK — Sri Lankan Citizen Public Service Guide
+> Free trilingual (English, Sinhala, Tamil) citizen utility platform providing verified `.gov.lk` document checklists, official fees, downloadable forms, Divisional Secretariat office directories, postal codes, public holidays, and AI assistance for Sri Lankan government services.
+
+## Core Sections & Pages
+- [Home & Service Search](https://govguide.app): Instant trilingual search across Sri Lankan public services, quick citizen tools, and live checklist previews.
+- [All Services & Document Checklists](https://govguide.app): Step-by-step required originals, certified photocopies, processing times, fees, and official `.gov.lk` portal links.
+- [About GovGuide LK](https://govguide.app): Platform mission, independent status, and verified `.gov.lk` source policy.
+- [Privacy Policy](https://govguide.app): Data privacy and offline PWA storage practices.
+- [Terms of Service](https://govguide.app): Usage terms and official Government Information Center (1919) disclaimer.
+- [Sitemap](https://govguide.app): Complete XML index of all individual Sri Lankan government service pages.
+
+## Key Sri Lankan Public Services Covered
+- National Identity Card (NIC) First-Time Application, Renewal & Lost Replacement (Department for Registration of Persons - drp.gov.lk)
+- Sri Lanka All-Countries Passport & One-Day Service (Department of Immigration and Emigration - immigration.gov.lk)
+- Driving License New Application, Renewal & NTMI Medical Appointment (Department of Motor Traffic - dmt.gov.lk)
+- Certified Copies of Birth, Marriage & Death Certificates (Registrar General's Department - rgd.gov.lk)
+- Police Clearance Certificate Online Application (Sri Lanka Police - police.lk)
+- Divisional Secretariat (DS) Offices, Grama Niladhari Certificates, Postal Codes & Public Holidays

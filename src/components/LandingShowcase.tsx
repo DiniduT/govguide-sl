@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { HeroInstantSearch } from "./HeroInstantSearch";
 import {
   ArrowRight,
@@ -24,7 +25,11 @@ import {
 } from "lucide-react";
 import type { User } from "firebase/auth";
 import type { Language, ServiceRecord } from "@/lib/types";
-import { AppRatingWidget } from "./AppRatingWidget";
+
+const AppRatingWidget = dynamic(
+  () => import("./AppRatingWidget").then((m) => m.AppRatingWidget),
+  { ssr: false }
+);
 
 interface LandingShowcaseProps {
   lang: Language;

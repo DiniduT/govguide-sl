@@ -47,18 +47,44 @@ import type {
   ServicesKnowledgeBase,
 } from "@/lib/types";
 import { UI_STRINGS } from "@/lib/i18n";
+import dynamic from "next/dynamic";
 import { HotlineBanner } from "./HotlineBanner";
-import { ServiceDetailDrawer } from "./ServiceDetailDrawer";
-import { AiAssistantView } from "./AiAssistantView";
-import { PortalsView } from "./PortalsView";
-import { CitizenToolsView } from "./CitizenToolsView";
-import { HotlinesView } from "./HotlinesView";
 import { ThemeToggle } from "./ThemeToggle";
-import { AuthModal } from "./AuthModal";
 import { LandingShowcase } from "./LandingShowcase";
-import { GovNewsSection } from "./GovNewsSection";
-import { DsOfficesSection } from "./DsOfficesSection";
 import { AppUpdateBanner } from "./AppUpdateBanner";
+
+const ServiceDetailDrawer = dynamic(
+  () => import("./ServiceDetailDrawer").then((m) => m.ServiceDetailDrawer),
+  { ssr: false }
+);
+const AiAssistantView = dynamic(
+  () => import("./AiAssistantView").then((m) => m.AiAssistantView),
+  { ssr: false }
+);
+const PortalsView = dynamic(
+  () => import("./PortalsView").then((m) => m.PortalsView),
+  { ssr: false }
+);
+const CitizenToolsView = dynamic(
+  () => import("./CitizenToolsView").then((m) => m.CitizenToolsView),
+  { ssr: false }
+);
+const HotlinesView = dynamic(
+  () => import("./HotlinesView").then((m) => m.HotlinesView),
+  { ssr: false }
+);
+const GovNewsSection = dynamic(
+  () => import("./GovNewsSection").then((m) => m.GovNewsSection),
+  { ssr: false }
+);
+const DsOfficesSection = dynamic(
+  () => import("./DsOfficesSection").then((m) => m.DsOfficesSection),
+  { ssr: false }
+);
+const AuthModal = dynamic(
+  () => import("./AuthModal").then((m) => m.AuthModal),
+  { ssr: false }
+);
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { collection, doc, getDocs, setDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
