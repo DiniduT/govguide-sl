@@ -1475,7 +1475,16 @@ export function GovGuideApp({ initialData }: GovGuideAppProps) {
         )}
 
         {activeView === "news" && (
-          <GovNewsSection language={language} />
+          <GovNewsSection
+            language={language}
+            onSelectServiceSlug={(slug) => {
+              const found = services.find((s) => s.id === slug);
+              setActiveView("services");
+              if (found) {
+                setSelectedService(found);
+              }
+            }}
+          />
         )}
 
         {activeView === "services" && (

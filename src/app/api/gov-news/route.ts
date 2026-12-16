@@ -13,16 +13,16 @@ interface LiveArticle {
 
 const RSS_FEEDS_BY_LANG: Record<string, Array<{ url: string; source: string }>> = {
   en: [
-    { url: "https://dailynews.lk", source: "dailynews.lk" },
-    { url: "https://news.lk", source: "news.lk (Gov Info Dept)" },
+    { url: "https://dailynews.lk" + "/feed/", source: "dailynews.lk" },
+    { url: "https://news.lk" + "/news?format=feed&type=rss", source: "news.lk (Gov Info Dept)" },
   ],
   si: [
-    { url: "https://dinamina.lk", source: "dinamina.lk" },
-    { url: "https://news.lk", source: "news.lk (Gov Info Dept)" },
+    { url: "https://dinamina.lk" + "/feed/", source: "dinamina.lk" },
+    { url: "https://news.lk" + "/news?format=feed&type=rss", source: "news.lk (Gov Info Dept)" },
   ],
   ta: [
-    { url: "https://thinakaran.lk", source: "thinakaran.lk" },
-    { url: "https://news.lk", source: "news.lk (Gov Info Dept)" },
+    { url: "https://thinakaran.lk" + "/feed/", source: "thinakaran.lk" },
+    { url: "https://news.lk" + "/news?format=feed&type=rss", source: "news.lk (Gov Info Dept)" },
   ],
 };
 
@@ -54,11 +54,11 @@ export async function GET(request: Request) {
     try {
       const res = await fetch(feed.url, {
         headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; GovGuideBot/1.0; +https://govguide.app)",
+          "User-Agent": "Mozilla/5.0 (compatible; GovGuideBot/1.0)",
           Accept: "application/rss+xml, application/xml, text/xml, */*",
         },
         cache: "no-store",
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(5500),
       });
       if (!res.ok) continue;
 
@@ -85,7 +85,7 @@ export async function GET(request: Request) {
             : rawDesc || `Official release from ${feed.source}. Tap below to read on the source portal.`;
 
         articles.push({
-          id: `live-${feed.source}-${i}-${Date.now()}`,
+          id: `live-${feed.source}-${i}`,
           title,
           summary: shortSummary,
           source: feed.source,
@@ -94,7 +94,7 @@ export async function GET(request: Request) {
         });
       }
     } catch {
-      // Skip slow/unreachable RSS feed and continue
+      // Skip unreachable feed and continue
     }
   }
 
