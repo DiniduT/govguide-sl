@@ -173,14 +173,14 @@ export function OfficialLetterGenerator({
   }
 
   return (
-    <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] space-y-5 transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+    <section className="space-y-5 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#8D153A]/30 dark:border-slate-800/90 dark:bg-[#131A2A] dark:shadow-none dark:hover:border-amber-400/40 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8D153A]/10 text-[#8D153A] dark:bg-amber-400/15 dark:text-amber-400">
             <FileSignature className="h-5 w-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
                 {language === "si"
                   ? "AI නිල ඉල්ලුම් ලිපි සැකසීම (Official Letter Generator)"
@@ -192,7 +192,7 @@ export function OfficialLetterGenerator({
                 NEW
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               {language === "si"
                 ? "ග්‍රාම නිලධාරී, ප්‍රාදේශීය ලේකම් හෝ පොලිසිය වෙත දෙන නිල ලිපි තත්පර කිහිපයකින් සකස් කර Print / PDF ගන්න"
                 : language === "ta"
@@ -203,7 +203,7 @@ export function OfficialLetterGenerator({
         </div>
 
         {/* Letter Language Selector */}
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
+        <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
           {(
             [
               { code: "en", label: "English" },
@@ -215,7 +215,7 @@ export function OfficialLetterGenerator({
               key={item.code}
               type="button"
               onClick={() => setLetterLang(item.code)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+              className={`rounded-lg px-2.5 py-1.5 text-center text-xs font-bold transition ${
                 letterLang === item.code
                   ? "bg-[#8D153A] text-white dark:bg-amber-500 dark:text-slate-950"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
@@ -227,16 +227,19 @@ export function OfficialLetterGenerator({
         </div>
       </div>
 
-      {/* Quick Purpose Chips */}
-      <div className="flex flex-wrap gap-1.5">
+      {/* Quick Purpose Chips — Mobile 1-Col / Desktop 2x2 Aligned Grid */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {(QUICK_PURPOSES[letterLang] || QUICK_PURPOSES.en).map((qp) => (
           <button
             key={qp}
             type="button"
             onClick={() => setPurpose(qp)}
-            className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#8D153A]/40 hover:bg-rose-50/60 hover:text-[#8D153A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-400/40 dark:hover:text-amber-300"
+            className="flex w-full items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left text-xs font-semibold leading-snug text-slate-700 transition hover:border-[#8D153A]/40 hover:bg-rose-50/60 hover:text-[#8D153A] active:scale-[0.99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-400/40 dark:hover:text-amber-300"
           >
-            + {qp}
+            <span className="shrink-0 font-bold text-[#8D153A] dark:text-amber-400">
+              +
+            </span>
+            <span>{qp}</span>
           </button>
         ))}
       </div>
@@ -364,7 +367,7 @@ export function OfficialLetterGenerator({
         <button
           type="submit"
           disabled={loading || !purpose.trim()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95 active:scale-95 disabled:opacity-50 dark:from-amber-500 dark:to-amber-400 dark:text-slate-950"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8D153A] to-[#6B0F2B] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95 active:scale-95 disabled:opacity-50 dark:from-amber-500 dark:to-amber-400 dark:text-slate-950 sm:w-auto"
         >
           {loading ? (
             <>
