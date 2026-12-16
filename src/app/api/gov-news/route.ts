@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 
 export const runtime = "nodejs";
-export const revalidate = 3600; // Cache 1 hour: zero rate limits & instant language switching
+export const revalidate = 43200; // Auto-refresh twice a day (every 12 hours)
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
@@ -37,14 +37,14 @@ function cleanText(raw: string): string {
     .trim();
 }
 
-function isCommercialOrSportsNoise(text: string): boolean {
+function isNoise(text: string): boolean {
   const lower = text.toLowerCase();
-  return /(cricket|odi|t20|test match|premier league|football|rugby|olympic|yamaha|motor show|launches|brand)/.test(
+  return /(cricket|odi|t20|test match|premier league|football|rugby|olympic|yamaha|motor show|launches|brand|directory|contact us|home -)/.test(
     lower
   );
 }
 
-async function fetchSriLankaStateNews(): Promise<
+async function fetchTop6StateNews(): Promise<
   Array<{ id: string; title: string; summary: string; source: string; url: string }>
 > {
   const results: Array<{
@@ -56,7 +56,6 @@ async function fetchSriLankaStateNews(): Promise<
   }> = [];
   const seen = new Set<string>();
 
-  // 1. Primary: Serper.dev News Search for Sri Lanka Government & Public Service Updates
   if (process.env.SERPER_API_KEY) {
     try {
       const serperUrl = "https://" + "google." + "serper.dev" + "/news";
@@ -67,10 +66,10 @@ async function fetchSriLankaStateNews(): Promise<
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          q: "Sri Lanka government ministry OR cabinet OR exam OR passport OR public service",
+          q: "Sri Lanka government cabinet OR ministry OR passport OR examination OR public service",
           gl: "lk",
-          tbs: "qdr:w", // Past week
-          num: 8,
+          tbs: "qdr:w",
+          num: 10,
         }),
         signal: AbortSignal.timeout(6000),
       });
@@ -84,15 +83,16 @@ async function fetchSriLankaStateNews(): Promise<
             link?: string;
           }>;
         };
+
         for (const item of data.news || []) {
           if (results.length >= 6) break;
           const title = cleanText(item.title || "");
           const snippet = cleanText(item.snippet || "");
           const url = (item.link || "").trim();
-          const source = cleanText(item.source || "Sri Lanka News");
+          const source = cleanText(item.source || "Sri Lanka State News");
 
-          if (!title || title.length < 12 || !url.startsWith("http")) continue;
-          if (seen.has(title.toLowerCase()) || isCommercialOrSportsNoise(`${title} ${snippet}`)) {
+          if (!title || title.length < 15 || !url.startsWith("http")) continue;
+          if (seen.has(title.toLowerCase()) || isNoise(`${title} ${snippet}`)) {
             continue;
           }
           seen.add(title.toLowerCase());
@@ -102,10 +102,10 @@ async function fetchSriLankaStateNews(): Promise<
               ? snippet.length > 155
                 ? `${snippet.slice(0, 152)}...`
                 : snippet
-              : `Latest report from ${source}. Tap below to read on the official website.`;
+              : `Official news update from ${source}.`;
 
           results.push({
-            id: `serper-${results.length}-${Buffer.from(title).toString("base64").slice(0, 8)}`,
+            id: `state-news-${results.length}`,
             title,
             summary,
             source,
@@ -118,7 +118,6 @@ async function fetchSriLankaStateNews(): Promise<
     }
   }
 
-  // 2. Fallback: Direct RSS from dailynews.lk if Serper returned fewer than 6 items
   if (results.length < 6) {
     try {
       const rssUrl = "https://dailynews." + "lk/category/local/feed/";
@@ -139,8 +138,8 @@ async function fetchSriLankaStateNews(): Promise<
           const url = cleanText(block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1] || "");
           const desc = cleanText(block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] || "");
 
-          if (!title || title.length < 12 || !url.startsWith("http")) continue;
-          if (seen.has(title.toLowerCase()) || isCommercialOrSportsNoise(`${title} ${desc}`)) {
+          if (!title || title.length < 15 || !url.startsWith("http")) continue;
+          if (seen.has(title.toLowerCase()) || isNoise(`${title} ${desc}`)) {
             continue;
           }
           seen.add(title.toLowerCase());
@@ -153,7 +152,7 @@ async function fetchSriLankaStateNews(): Promise<
               : "Official news update reported by dailynews.lk.";
 
           results.push({
-            id: `rss-${results.length}-${Buffer.from(title).toString("base64").slice(0, 8)}`,
+            id: `state-news-${results.length}`,
             title,
             summary,
             source: "dailynews.lk",
@@ -182,71 +181,80 @@ async function translateNewsWithGroq(
     }));
   }
 
-  try {
-    const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
-      messages: [
-        {
-          role: "system",
-          content:
-            'You are a professional Sri Lankan news translator. Translate the given JSON array of English news items into natural, accurate Sinhala ("si") and Tamil ("ta"). Return ONLY a valid JSON array of the exact same length and order, where each object has keys: "si_title", "si_summary", "ta_title", "ta_summary". No markdown fences or extra text.',
-        },
-        {
-          role: "user",
-          content: JSON.stringify(
-            items.map((i) => ({ title: i.title, summary: i.summary }))
-          ),
-        },
-      ],
-      temperature: 0.1,
-      max_completion_tokens: 2048,
-    });
+  const models = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"];
 
-    const raw = (completion.choices?.[0]?.message?.content || "")
-      .replace(/<think>[\s\S]*?<\/think>/gi, "")
-      .replace(/^```json\s*/i, "")
-      .replace(/```$/i, "")
-      .trim();
+  for (const model of models) {
+    try {
+      const completion = await groq.chat.completions.create({
+        model,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content:
+              'Translate each Sri Lankan news item into accurate, natural Sinhala ("si") and Tamil ("ta"). Return ONLY a JSON object with a single key "translations" containing an array of the exact same length and order, where each object has keys: "si_title", "si_summary", "ta_title", "ta_summary".',
+          },
+          {
+            role: "user",
+            content: JSON.stringify({
+              items: items.map((i) => ({ title: i.title, summary: i.summary })),
+            }),
+          },
+        ],
+        temperature: 0.1,
+        max_completion_tokens: 2048,
+      });
 
-    const translated = JSON.parse(raw) as Array<{
-      si_title?: string;
-      si_summary?: string;
-      ta_title?: string;
-      ta_summary?: string;
-    }>;
+      const raw = (completion.choices?.[0]?.message?.content || "")
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .trim();
 
-    return items.map((item, idx) => {
-      const tr = translated[idx] || {};
-      return {
-        id: item.id,
-        source: item.source,
-        url: item.url,
-        title: {
-          en: item.title,
-          si: tr.si_title?.trim() || item.title,
-          ta: tr.ta_title?.trim() || item.title,
-        },
-        summary: {
-          en: item.summary,
-          si: tr.si_summary?.trim() || item.summary,
-          ta: tr.ta_summary?.trim() || item.summary,
-        },
+      const parsed = JSON.parse(raw) as {
+        translations?: Array<{
+          si_title?: string;
+          si_summary?: string;
+          ta_title?: string;
+          ta_summary?: string;
+        }>;
       };
-    });
-  } catch (err) {
-    console.error("Groq news translation error:", err);
-    return items.map((item) => ({
-      id: item.id,
-      source: item.source,
-      url: item.url,
-      title: { en: item.title, si: item.title, ta: item.title },
-      summary: { en: item.summary, si: item.summary, ta: item.summary },
-    }));
+
+      const list = parsed.translations || [];
+      if (list.length > 0 && list[0]?.si_title) {
+        return items.map((item, idx) => {
+          const tr = list[idx] || {};
+          return {
+            id: item.id,
+            source: item.source,
+            url: item.url,
+            title: {
+              en: item.title,
+              si: tr.si_title?.trim() || item.title,
+              ta: tr.ta_title?.trim() || item.title,
+            },
+            summary: {
+              en: item.summary,
+              si: tr.si_summary?.trim() || item.summary,
+              ta: tr.ta_summary?.trim() || item.summary,
+            },
+          };
+        });
+      }
+    } catch (err) {
+      console.error(`Groq translation failed on ${model}:`, err);
+    }
   }
+
+  return items.map((item) => ({
+    id: item.id,
+    source: item.source,
+    url: item.url,
+    title: { en: item.title, si: item.title, ta: item.title },
+    summary: { en: item.summary, si: item.summary, ta: item.summary },
+  }));
 }
 
 export async function GET() {
-  const englishNews = await fetchSriLankaStateNews();
+  const englishNews = await fetchTop6StateNews();
   const articles = await translateNewsWithGroq(englishNews);
 
   return NextResponse.json({
