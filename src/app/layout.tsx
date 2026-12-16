@@ -6,6 +6,7 @@ import {
   Noto_Serif_Tamil,
   Hind_Madurai,
 } from "next/font/google";
+import Script from "next/script";
 
 import MaintenanceOverlay from "@/components/MaintenanceOverlay";
 import type { Metadata, Viewport } from "next";
@@ -63,6 +64,9 @@ export const metadata: Metadata = {
       "mbyv-OE6CH0rF-wGzQxCyEZENpz3hM9s7s3ieY0VDIs",
       "Citw3gyfzFSrUJBzo0-U12hOx7XUHhuNiMcuTIc0Vwc",
     ],
+    other: {
+      "google-adsense-account": "ca-pub-1002108443793677",
+    },
   },
   title: {
     default:
@@ -269,6 +273,13 @@ export default function RootLayout({
         <AnimatedBackground />
         <ErrorBoundary>{children}</ErrorBoundary>
         <MaintenanceOverlay />
+        <Script
+          id="adsense-init"
+          async
+          strategy="lazyOnload"
+          src="https://googlesyndication.com"
+          crossOrigin="anonymous"
+        />
       </body>
     </html>
   );
