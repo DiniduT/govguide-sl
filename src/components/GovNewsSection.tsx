@@ -50,12 +50,11 @@ interface OfficialBulletin {
 
 interface LiveApiArticle {
   id: string;
-  title: string;
-  summary: string;
+  title: { en: string; si: string; ta: string };
+  summary: { en: string; si: string; ta: string };
   source: string;
   url: string;
   publishedAt?: string;
-  category?: string;
 }
 
 const OFFICIAL_BULLETINS: OfficialBulletin[] = [
@@ -581,31 +580,36 @@ export function GovNewsSection({
     let active = true;
     const loadOnce = async () => {
       try {
-        const res = await fetch(`/api/gov-news?lang=${language}`);
+        const res = await fetch("/api/gov-news");
         if (!res.ok) return;
         const data = (await res.json()) as { articles?: LiveApiArticle[] };
         if (!active || !Array.isArray(data.articles)) return;
 
         const mapped: OfficialBulletin[] = data.articles
           .slice(0, 6)
-          .map((art, idx) => {
-            const entry: LocalizedEntry = {
-              title: art.title,
-              summary: art.summary,
-              articleBody: [art.summary],
-            };
-            return {
-              id: art.id || `live-${idx}`,
-              category: "live_news",
-              source: art.source || "dailynews.lk",
-              url: art.url,
-              publishedDate: art.publishedAt,
-              isLive: true,
-              en: entry,
-              si: entry,
-              ta: entry,
-            };
-          });
+          .map((art, idx) => ({
+            id: art.id || `live-${idx}`,
+            category: "live_news",
+            source: art.source || "Sri Lanka State News",
+            url: art.url,
+            publishedDate: art.publishedAt,
+            isLive: true,
+            en: {
+              title: art.title.en,
+              summary: art.summary.en,
+              articleBody: [art.summary.en],
+            },
+            si: {
+              title: art.title.si,
+              summary: art.summary.si,
+              articleBody: [art.summary.si],
+            },
+            ta: {
+              title: art.title.ta,
+              summary: art.summary.ta,
+              articleBody: [art.summary.ta],
+            },
+          }));
 
         setLiveFeedItems(mapped);
       } catch {
@@ -617,7 +621,7 @@ export function GovNewsSection({
     return () => {
       active = false;
     };
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     if (!selectedNewsId) return;
