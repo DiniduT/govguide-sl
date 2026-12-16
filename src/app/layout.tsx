@@ -66,14 +66,22 @@ export const metadata: Metadata = {
   },
   title: {
     default:
-      "GovGuide — Sri Lankan Government Service, Form & Document Checklist Guide",
-    template: "%s | GovGuide",
+      "GovGuide LK — Sri Lankan Government Service, Form & Document Checklist Guide",
+    template: "%s | GovGuide LK",
   },
   description:
-    "GovGuide is Sri Lanka's free trilingual AI-powered public service guide in English, Sinhala, and Tamil. Find verified .gov.lk document checklists, fees, forms, and office locations for NIC, Passport, Driving License, Birth Certificate, Police Clearance, Divisional Secretariat, Postal Codes, Holidays, and 1919 GIC support.",
-  applicationName: "GovGuide",
+    "GovGuide LK is Sri Lanka's free trilingual AI-powered public service guide in English, Sinhala, and Tamil. Find verified .gov.lk document checklists, fees, forms, and office locations for NIC, Passport, Driving License, Birth Certificate, Police Clearance, Divisional Secretariat, Postal Codes, Holidays, and 1919 GIC support.",
+  applicationName: "GovGuide LK",
   alternates: {
     canonical: `${SITE_URL}/`,
+  },
+  icons: {
+    icon: [
+      { url: "/app-icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/app-icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/app-icon-192.png",
+    apple: [{ url: "/app-icon-192.png", sizes: "192x192", type: "image/png" }],
   },
   robots: {
     index: true,
@@ -88,6 +96,7 @@ export const metadata: Metadata = {
   },
   keywords: [
     "GovGuide",
+    "GovGuide LK",
     "GovGuide SL",
     "GovGuide Sri Lanka",
     "Sri Lanka government services",
@@ -159,19 +168,28 @@ export const metadata: Metadata = {
   ],
   manifest: "/manifest.json",
   openGraph: {
-    title: "GovGuide — Sri Lankan Government Service & Form Guide",
+    title: "GovGuide LK — Sri Lankan Government Service & Form Guide",
     description:
       "Step-by-step document checklists, official .gov.lk portals, fee breakdowns, DS offices, Postal Codes, Holidays, and AI assistant in Sinhala, Tamil, and English.",
     url: `${SITE_URL}/`,
-    siteName: "GovGuide",
+    siteName: "GovGuide LK",
+    images: [
+      {
+        url: "/app-icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "GovGuide LK Logo",
+      },
+    ],
     type: "website",
     locale: "en_LK",
   },
   twitter: {
-    card: "summary_large_image",
-    title: "GovGuide — Sri Lankan Government Service & Form Guide",
+    card: "summary",
+    title: "GovGuide LK — Sri Lankan Government Service & Form Guide",
     description:
       "Verified .gov.lk checklists, fees, forms & AI assistance for Sri Lankan citizens in English, Sinhala & Tamil.",
+    images: ["/app-icon-512.png"],
   },
 };
 
@@ -199,11 +217,6 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem('govguide-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
           }}
         />
-      </head>
-      <body
-        suppressHydrationWarning
-        className="relative min-h-screen bg-[#FAF9F6] text-zinc-900 antialiased dark:bg-[#0B0F19] dark:text-zinc-100"
-      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -213,14 +226,26 @@ export default function RootLayout({
                 {
                   "@type": "WebSite",
                   "@id": `${SITE_URL}/#website`,
-                  name: "GovGuide",
-                  alternateName: ["GovGuide Sri Lanka", "GovGuide SL"],
+                  name: "GovGuide LK",
+                  alternateName: ["GovGuide", "GovGuide Sri Lanka", "GovGuide SL"],
                   url: `${SITE_URL}/`,
                   inLanguage: ["en", "si", "ta"],
                 },
                 {
+                  "@type": "Organization",
+                  "@id": `${SITE_URL}/#organization`,
+                  name: "GovGuide LK",
+                  url: `${SITE_URL}/`,
+                  logo: {
+                    "@type": "ImageObject",
+                    url: `${SITE_URL}/app-icon-512.png`,
+                    width: 512,
+                    height: 512,
+                  },
+                },
+                {
                   "@type": "WebApplication",
-                  name: "GovGuide",
+                  name: "GovGuide LK",
                   url: `${SITE_URL}/`,
                   applicationCategory: "CitizenUtilityApplication",
                   operatingSystem: "Web, Android",
@@ -236,6 +261,11 @@ export default function RootLayout({
             }),
           }}
         />
+      </head>
+      <body
+        suppressHydrationWarning
+        className="relative min-h-screen bg-[#FAF9F6] text-zinc-900 antialiased dark:bg-[#0B0F19] dark:text-zinc-100"
+      >
         <AnimatedBackground />
         <ErrorBoundary>{children}</ErrorBoundary>
         <MaintenanceOverlay />
