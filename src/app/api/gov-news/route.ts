@@ -6,6 +6,12 @@ export const revalidate = 43200; // Auto-refresh twice a day (every 12 hours)
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
+const MODELS = [
+  "llama-3.3-70b-versatile",
+  "openai/gpt-oss-120b",
+  "qwen/qwen3-32b",
+];
+
 export interface TrilingualNewsItem {
   id: string;
   source: string;
@@ -99,8 +105,8 @@ async function fetchTop6StateNews(): Promise<
 
           const summary =
             snippet.length > 20
-              ? snippet.length > 155
-                ? `${snippet.slice(0, 152)}...`
+              ? snippet.length > 150
+                ? `${snippet.slice(0, 147)}...`
                 : snippet
               : `Official news update from ${source}.`;
 
@@ -146,8 +152,8 @@ async function fetchTop6StateNews(): Promise<
 
           const summary =
             desc.length > 25 && desc.toLowerCase() !== title.toLowerCase()
-              ? desc.length > 155
-                ? `${desc.slice(0, 152)}...`
+              ? desc.length > 150
+                ? `${desc.slice(0, 147)}...`
                 : desc
               : "Official news update reported by dailynews.lk.";
 
@@ -181,45 +187,46 @@ async function translateNewsWithGroq(
     }));
   }
 
-  const models = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"];
+  const systemPrompt = `You are a professional Sri Lankan government news translator.
+Translate the given JSON array of English news items into natural, accurate Sinhala ("si") and Tamil ("ta").
+RULES:
+1. Return ONLY a valid JSON array matching the exact length and order of the input array.
+2. Each object in the array MUST have exact keys: "si_title", "si_summary", "ta_title", "ta_summary".
+3. Do NOT include any markdown fences, explanations, or extra text outside the JSON array.`;
 
-  for (const model of models) {
+  const userPrompt = JSON.stringify(
+    items.map((i) => ({ title: i.title, summary: i.summary }))
+  );
+
+  for (const model of MODELS) {
     try {
       const completion = await groq.chat.completions.create({
         model,
-        response_format: { type: "json_object" },
         messages: [
-          {
-            role: "system",
-            content:
-              'Translate each Sri Lankan news item into accurate, natural Sinhala ("si") and Tamil ("ta"). Return ONLY a JSON object with a single key "translations" containing an array of the exact same length and order, where each object has keys: "si_title", "si_summary", "ta_title", "ta_summary".',
-          },
-          {
-            role: "user",
-            content: JSON.stringify({
-              items: items.map((i) => ({ title: i.title, summary: i.summary })),
-            }),
-          },
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
         ],
         temperature: 0.1,
-        max_completion_tokens: 2048,
+        max_completion_tokens: 4096,
       });
 
       const raw = (completion.choices?.[0]?.message?.content || "")
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/^```json\s*/i, "")
+        .replace(/```$/i, "")
         .trim();
 
-      const parsed = JSON.parse(raw) as {
-        translations?: Array<{
-          si_title?: string;
-          si_summary?: string;
-          ta_title?: string;
-          ta_summary?: string;
-        }>;
-      };
+      const arrayMatch = raw.match(/\[[\s\S]*\]/);
+      if (!arrayMatch) continue;
 
-      const list = parsed.translations || [];
-      if (list.length > 0 && list[0]?.si_title) {
+      const list = JSON.parse(arrayMatch[0]) as Array<{
+        si_title?: string;
+        si_summary?: string;
+        ta_title?: string;
+        ta_summary?: string;
+      }>;
+
+      if (Array.isArray(list) && list.length > 0 && list[0]?.si_title) {
         return items.map((item, idx) => {
           const tr = list[idx] || {};
           return {
@@ -240,7 +247,7 @@ async function translateNewsWithGroq(
         });
       }
     } catch (err) {
-      console.error(`Groq translation failed on ${model}:`, err);
+      console.error(`Groq news translation failed on ${model}:`, err);
     }
   }
 
