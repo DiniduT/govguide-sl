@@ -64,7 +64,7 @@ const OFFICIAL_BULLETINS: OfficialBulletin[] = [
     category: "identity",
     source: "immigration.gov.lk",
     url: "https://immigration.gov.lk",
-    relatedServiceSlug: "all-countries-passport",
+    relatedServiceSlug: "passport-all-countries",
     en: {
       title: "Passport Online Appointment System — Normal & One-Day Service Slots",
       summary:
@@ -98,7 +98,7 @@ const OFFICIAL_BULLETINS: OfficialBulletin[] = [
     category: "identity",
     source: "drp.gov.lk",
     url: "https://drp.gov.lk",
-    relatedServiceSlug: "new-nic",
+    relatedServiceSlug: "nic-application",
     en: {
       title: "National Identity Card (NIC) One-Day Service & Application Status Tracking",
       summary:
@@ -132,6 +132,7 @@ const OFFICIAL_BULLETINS: OfficialBulletin[] = [
     category: "exams",
     source: "doenets.lk",
     url: "https://doenets.lk",
+    relatedServiceSlug: "exam-certificate-doenets",
     en: {
       title: "Department of Examinations — Exam Results, Timetables & e-Certificates",
       summary:
@@ -300,7 +301,7 @@ const OFFICIAL_BULLETINS: OfficialBulletin[] = [
     category: "identity",
     source: "rgd.gov.lk",
     url: "https://rgd.gov.lk",
-    relatedServiceSlug: "birth-certificate",
+    relatedServiceSlug: "birth-certificate-copy",
     en: {
       title: "Online Birth, Marriage & Death Certificate Copies — Registrar General's Department",
       summary:
@@ -334,6 +335,7 @@ const OFFICIAL_BULLETINS: OfficialBulletin[] = [
     category: "welfare_finance",
     source: "wbb.gov.lk",
     url: "https://wbb.gov.lk",
+    relatedServiceSlug: "aswesuma-welfare",
     en: {
       title: "Aswesuma Welfare Benefit Status, Appeals & Beneficiary Portal",
       summary:
@@ -367,7 +369,7 @@ const OFFICIAL_BULLETINS: OfficialBulletin[] = [
     category: "welfare_finance",
     source: "epf.lk",
     url: "https://epf.lk",
-    relatedServiceSlug: "epf-etf-balance",
+    relatedServiceSlug: "epf-etf-refund",
     en: {
       title: "EPF & ETF Member Balance Inquiry & Online Claim Guidelines",
       summary:
@@ -575,7 +577,6 @@ export function GovNewsSection({
     setMounted(true);
   }, []);
 
-  // Fetch latest state news once on page open (no periodic auto-refresh)
   useEffect(() => {
     let active = true;
     const loadOnce = async () => {

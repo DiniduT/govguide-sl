@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { HeroInstantSearch } from "./HeroInstantSearch";
 import {
   ArrowRight,
   Bot,
@@ -219,7 +220,12 @@ const COPY: Record<
   },
 };
 
-const POPULAR_IDS = ["nic-first", "passport-normal", "birth-certificate", "driving-license"];
+const POPULAR_IDS = [
+  "nic-application",
+  "passport-all-countries",
+  "birth-certificate-copy",
+  "driving-license-renewal",
+];
 
 export function LandingShowcase({
   lang,
@@ -279,6 +285,7 @@ export function LandingShowcase({
             <p className="max-w-xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
               {t.heroDesc}
             </p>
+            <HeroInstantSearch lang={lang} services={services} onSelectService={onSelectService} />
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
