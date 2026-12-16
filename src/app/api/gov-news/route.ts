@@ -13,18 +13,30 @@ interface LiveArticle {
 
 const RSS_FEEDS_BY_LANG: Record<string, Array<{ url: string; source: string }>> = {
   en: [
-    { url: "https://dailynews.lk" + "/category/local/feed/", source: "dailynews.lk" },
-    { url: "https://dailynews.lk" + "/feed/", source: "dailynews.lk" },
+    {
+      url: "https://news.google.com/rss/search?q=Sri+Lanka+government+OR+gazette&hl=en-LK&gl=LK&ceid=LK:en",
+      source: "Google News LK",
+    },
+    { url: "https://dailynews.lk/category/local/feed/", source: "dailynews.lk" },
   ],
   si: [
-    { url: "https://bbci.co.uk" + "/sinhala/rss.xml", source: "BBC Sinhala" },
-    { url: "https://ada.lk" + "/rss", source: "ada.lk" },
+    {
+      url: "https://news.google.com/rss/search?q=%E0%B7%81%E0%B7%8A%E2%80%8D%E0%B6%BB%E0%B7%93+%E0%B6%BD%E0%B6%82%E0%B6%9A%E0%B7%8F+%E0%B6%BB%E0%B6%A2%E0%B6%BA&hl=si&gl=LK&ceid=LK:si",
+      source: "Google News SI",
+    },
+    { url: "https://bbci.co.uk/sinhala/rss.xml", source: "BBC Sinhala" },
   ],
   ta: [
-    { url: "https://bbci.co.uk" + "/tamil/rss.xml", source: "BBC Tamil" },
-    { url: "https://virakesari.lk" + "/feed", source: "virakesari.lk" },
+    {
+      url: "https://news.google.com/rss/search?q=%E0%AE%87%E0%AE%B2%E0%AE%99%E0%AF%8D%E0%AE%95%E0%AF%88+%E0%AE%85%E0%AE%B0%E0%AE%9A%E0%AF%81&hl=ta&gl=LK&ceid=LK:ta",
+      source: "Google News TA",
+    },
+    { url: "https://bbci.co.uk/tamil/rss.xml", source: "BBC Tamil" },
   ],
 };
+
+const NOISE_REGEX =
+  /\b(cricket|odi|t20|test match|ipl|world cup|football|rugby|yamaha|motor show)\b/i;
 
 function stripHtmlAndDecode(raw: string): string {
   return raw
@@ -79,12 +91,13 @@ export async function GET(request: Request) {
         const rawDesc = stripHtmlAndDecode(descMatch?.[1] || "");
 
         if (!title || !url.startsWith("http") || seenTitles.has(title)) continue;
+        if (NOISE_REGEX.test(title) || NOISE_REGEX.test(rawDesc)) continue;
         seenTitles.add(title);
 
         const shortSummary =
-          rawDesc.length > 160
-            ? `${rawDesc.slice(0, 157)}...`
-            : rawDesc || `${feed.source} — සම්පූර්ණ පුවත කියවීමට පහත සබැඳිය භාවිතා කරන්න.`;
+          rawDesc.length > 164
+            ? `${rawDesc.slice(0, 161)}...`
+            : rawDesc || `${feed.source} — Read full bulletin via official link.`;
 
         articles.push({
           id: `live-${lang}-${feed.source}-${i}`,
@@ -102,6 +115,6 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     articles,
-    lastChecked: new Date().toISOString(),
+    fetchedAt: new Date().toISOString(),
   });
 }
