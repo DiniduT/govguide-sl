@@ -1,9 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { useEffect, useMemo, useState } from "react";
+import {
+  collection,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
 import type { User } from "firebase/auth";
 import {
+  AlertCircle,
   CheckCircle2,
   ChevronDown,
   LogIn,
@@ -29,8 +38,6 @@ interface ReviewItem {
   createdAtMs: number;
 }
 
-const RATINGS_STORAGE_KEY = "govguide_citizen_ratings_v4";
-
 const COPY: Record<
   Language,
   {
@@ -44,6 +51,7 @@ const COPY: Record<
     submit: string;
     update: string;
     saved: string;
+    errorSave: string;
     showMore: string;
     showLess: string;
     emojis: string[];
@@ -62,6 +70,8 @@ const COPY: Record<
     submit: "Submit Review",
     update: "Update My Review",
     saved: "Your review has been published publicly for all citizens!",
+    errorSave:
+      "Could not save review. Please check Firebase Firestore permissions.",
     showMore: "Show More Reviews",
     showLess: "Show Less",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
@@ -79,6 +89,8 @@ const COPY: Record<
     submit: "අදහස යවන්න",
     update: "මගේ අදහස යාවත්කාලීන කරන්න",
     saved: "ඔබේ අදහස සියලුම පුරවැසියන්ට පෙනෙන පරිදි ප්‍රසිද්ධ විය!",
+    errorSave:
+      "අදහස සුරැකීමට නොහැකි විය. කරුණාකර Firebase Firestore Rules පරීක්ෂා කරන්න.",
     showMore: "තවත් අදහස් බලන්න",
     showLess: "අඩුවෙන් පෙන්වන්න",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
@@ -96,32 +108,12 @@ const COPY: Record<
     submit: "கருத்தைச் சமர்ப்பிக்கவும்",
     update: "என் கருத்தைப் புதுப்பிக்கவும்",
     saved: "உங்கள் கருத்து அனைத்து குடிமக்களுக்கும் தெரியும்படி வெளியிடப்பட்டுள்ளது!",
+    errorSave: "கருத்தைச் சேமிக்க முடியவில்லை. Firestore அனுமதிகளைச் சரிபார்க்கவும்.",
     showMore: "மேலும் கருத்துக்களைக் காண்க",
     showLess: "குறைவாகக் காட்டு",
     emojis: ["😕", "🙂", "😊", "😃", "🤩"],
   },
 };
-
-function readLocalRatings(): ReviewItem[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(RATINGS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as ReviewItem[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeLocalRatings(items: ReviewItem[]) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(RATINGS_STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    // ignore storage quota errors
-  }
-}
 
 export function AppRatingWidget({
   language,
@@ -135,51 +127,51 @@ export function AppRatingWidget({
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedBanner, setSavedBanner] = useState(false);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
   const t = COPY[language] || COPY.en;
 
-  const loadReviews = useCallback(async () => {
-    const localList = readLocalRatings();
-    if (localList.length > 0) {
-      setReviews(localList);
-    }
-
-    try {
-      const res = await fetch(`/api/ratings?t=${Date.now()}`, {
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { reviews?: ReviewItem[] };
-        const serverList = Array.isArray(data.reviews) ? data.reviews : [];
-
-        const mergedMap = new Map<string, ReviewItem>();
-        for (const item of localList) {
-          mergedMap.set(item.uid, item);
-        }
-        for (const item of serverList) {
-          const existing = mergedMap.get(item.uid);
-          if (!existing || item.createdAtMs >= existing.createdAtMs) {
-            mergedMap.set(item.uid, item);
-          }
-        }
-
-        const merged = Array.from(mergedMap.values()).sort(
-          (a, b) => b.createdAtMs - a.createdAtMs
-        );
-        setReviews(merged);
-        writeLocalRatings(merged);
-      }
-    } catch {
-      // keep localList if offline
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void loadReviews();
-  }, [loadReviews]);
+    if (!db) {
+      setLoading(false);
+      return;
+    }
+
+    const q = query(
+      collection(db, "ratings"),
+      orderBy("createdAtMs", "desc")
+    );
+
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const list: ReviewItem[] = [];
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (typeof d.rating === "number" && d.rating >= 1 && d.rating <= 5) {
+            list.push({
+              uid: d.uid || docSnap.id,
+              displayName: d.displayName || "Citizen",
+              photoURL: d.photoURL || null,
+              rating: d.rating,
+              comment: typeof d.comment === "string" ? d.comment : "",
+              createdAtMs:
+                typeof d.createdAtMs === "number" ? d.createdAtMs : Date.now(),
+            });
+          }
+        });
+        setReviews(list);
+        setLoading(false);
+      },
+      (err) => {
+        console.error("Firestore ratings read error:", err);
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -201,10 +193,11 @@ export function AppRatingWidget({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || rating === 0) return;
+    if (!user || rating === 0 || !db) return;
 
     setSaving(true);
     setSavedBanner(false);
+    setErrorBanner(null);
 
     const payload: ReviewItem = {
       uid: user.uid,
@@ -215,45 +208,21 @@ export function AppRatingWidget({
       createdAtMs: Date.now(),
     };
 
-    setReviews((prev) => {
-      const withoutCurrent = prev.filter((r) => r.uid !== user.uid);
-      const updated = [payload, ...withoutCurrent];
-      writeLocalRatings(updated);
-      return updated;
-    });
-    setSavedBanner(true);
-
     try {
-      const idToken = await user.getIdToken();
-
-      await fetch("/api/ratings", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${idToken}`,
-        },
-        body: JSON.stringify(payload),
+      await setDoc(doc(db, "ratings", user.uid), {
+        uid: payload.uid,
+        displayName: payload.displayName,
+        photoURL: payload.photoURL || "",
+        rating: payload.rating,
+        comment: payload.comment,
+        createdAtMs: payload.createdAtMs,
+        updatedAt: serverTimestamp(),
       });
 
-      if (db) {
-        try {
-          await setDoc(doc(db, "ratings", user.uid), {
-            uid: payload.uid,
-            displayName: payload.displayName,
-            photoURL: payload.photoURL || "",
-            rating: payload.rating,
-            comment: payload.comment,
-            createdAtMs: payload.createdAtMs,
-            createdAt: serverTimestamp(),
-          });
-        } catch {
-          // ignore if client rules are restrictive
-        }
-      }
-
-      await loadReviews();
-    } catch {
-      // already saved locally
+      setSavedBanner(true);
+    } catch (err) {
+      console.error("Firestore ratings write error:", err);
+      setErrorBanner(t.errorSave);
     } finally {
       setSaving(false);
     }
@@ -302,7 +271,10 @@ export function AppRatingWidget({
             </button>
           </div>
         ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} className="w-full max-w-md space-y-3">
+          <form
+            onSubmit={(e) => void handleSubmit(e)}
+            className="w-full max-w-md space-y-3"
+          >
             <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -358,6 +330,13 @@ export function AppRatingWidget({
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {t.saved}
+              </p>
+            )}
+
+            {errorBanner && (
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {errorBanner}
               </p>
             )}
           </form>
